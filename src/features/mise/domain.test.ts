@@ -95,15 +95,14 @@ describe("Regras de compras da Mise", () => {
     expect(result.rows.find((r) => r.product === "Arroz")?.amount).toBe(3);
     expect(result.rows.find((r) => r.product === "Sal")?.amount).toBe(0.04);
   });
-  it("agrega produtos da semana e conserva dias e fichas de origem", () => {
+  it("agrega produtos da semana numa só linha por produto e unidade", () => {
     const result = shopping(fixture(), "2026-11-23", "2026-11-29");
     expect(result.rows.find((r) => r.product === "Arroz")).toEqual({
       product: "Arroz",
       unit: "kg",
       amount: 7.5,
-      sources: ["Arroz"],
-      dates: ["2026-11-28", "2026-11-29"],
     });
+    expect(result.rows).toHaveLength(2);
   });
   it("agrega gramas e quilogramas após converter para kg", () => {
     const data = fixture();

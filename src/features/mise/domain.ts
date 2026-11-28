@@ -158,8 +158,6 @@ export type ShoppingRow = {
   product: string;
   unit: string;
   amount: number;
-  sources: string[];
-  dates: string[];
 };
 export function isWater(product: string) {
   const name = product
@@ -241,12 +239,8 @@ export function shopping(data: Data, start: string, end: string) {
         product: ingredient.product.trim(),
         unit,
         amount: 0,
-        sources: [],
-        dates: [],
       };
       row.amount += (amount * people) / base;
-      if (!row.sources.includes(recipe.name)) row.sources.push(recipe.name);
-      if (!row.dates.includes(item.date)) row.dates.push(item.date);
       map.set(key, row);
     }
   }

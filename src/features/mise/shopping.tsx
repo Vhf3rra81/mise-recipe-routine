@@ -92,8 +92,6 @@ export function Shopping() {
               <tr>
                 <th>PRODUTO</th>
                 <th>QUANTIDADE</th>
-                <th>FICHAS DE ORIGEM</th>
-                <th>DIAS DE PRODUÇÃO</th>
               </tr>
             </thead>
             <tbody>
@@ -104,10 +102,6 @@ export function Shopping() {
                   </td>
                   <td>
                     {quantity(r.amount)} {r.unit}
-                  </td>
-                  <td>{r.sources.join(", ")}</td>
-                  <td>
-                    <small>{r.dates.map((d) => formatDate(d)).join(", ")}</small>
                   </td>
                 </tr>
               ))}
