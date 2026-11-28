@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { today, formatDate, type Task } from "./domain";
+import { today, formatDate, decimal, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
 function blank(date: string): Task {
   return {
@@ -13,6 +13,8 @@ function blank(date: string): Task {
     time: "",
     type: "Produção",
     notes: "",
+    recipeId: "",
+    people: "",
   };
 }
 export function Tasks() {
@@ -23,8 +25,10 @@ export function Tasks() {
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Task | null>(null);
   const [busy, setBusy] = useState(false);
+  const [peopleError, setPeopleError] = useState("");
   function close() {
     setDraft(null);
+    setPeopleError("");
   }
   const filtered = data.tasks.filter(
     (t) => t.date === date && (shift === "Todos" || t.shift === shift),
@@ -109,6 +113,14 @@ export function Tasks() {
                         <p>
                           Hora de {t.type.toLowerCase()}: {t.time || "por definir"}
                         </p>
+                        {t.recipeId && (
+                          <p>
+                            Ficha:{" "}
+                            {data.recipes.find((r) => r.id === t.recipeId)?.name ||
+                              "ficha eliminada"}{" "}
+                            · {t.people || "?"} pessoas
+                          </p>
+                        )}
                         <p>{t.notes || "Sem notas adicionais."}</p>
                       </div>
                     )}
@@ -127,6 +139,11 @@ export function Tasks() {
           <form
             onSubmit={async (e) => {
               e.preventDefault();
+              if (draft.recipeId && !Number.isInteger(decimal(draft.people ?? "") ?? 0.5)) {
+                setPeopleError("Introduza um número inteiro de pessoas superior a zero.");
+                return;
+              }
+              setPeopleError("");
               setBusy(true);
               const ok = await save((d) => ({
                 ...d,
@@ -136,6 +153,41 @@ export function Tasks() {
               if (ok) close();
             }}
           >
+            <Field label="Ficha técnica (opcional)">
+              <select
+                value={draft.recipeId ?? ""}
+                onChange={(e) => {
+                  const recipe = data.recipes.find((r) => r.id === e.target.value);
+                  setDraft({
+                    ...draft,
+                    recipeId: e.target.value,
+                    name: recipe && !draft.name.trim() ? recipe.name : draft.name,
+                  });
+                }}
+              >
+                <option value="">Sem ficha técnica</option>
+                {data.recipes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {draft.recipeId && (
+              <Field label="Número de pessoas">
+                <input
+                  required
+                  inputMode="numeric"
+                  value={draft.people ?? ""}
+                  onChange={(e) => setDraft({ ...draft, people: e.target.value })}
+                />
+              </Field>
+            )}
+            {peopleError && (
+              <p className="warning" role="alert">
+                {peopleError}
+              </p>
+            )}
             <Field label="Nome da tarefa">
               <input
                 required

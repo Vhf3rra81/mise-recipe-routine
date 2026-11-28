@@ -20,6 +20,7 @@ export function Dashboard() {
   const date = today();
   const tasks = data.tasks.filter((t) => t.date === date);
   const productions = data.productions.filter((p) => p.date === date);
+  const peopleToday = tasks.reduce((n, t) => n + (Number(t.people) || 0), 0);
   const upcoming = tasks.slice().sort((a, b) => a.time.localeCompare(b.time));
   const stats = [
     {
@@ -49,10 +50,10 @@ export function Dashboard() {
     },
     {
       name: "Número de pessoas",
-      value: data.people[date] || "—",
-      detail: data.people[date] ? "Sincronizado com Mise-en-place" : "Por definir em Mise-en-place",
+      value: peopleToday || "—",
+      detail: peopleToday ? "Somado das tarefas de hoje" : "Por definir nas tarefas",
       icon: Users,
-      to: "/mise",
+      to: "/tarefas",
     },
   ];
   return (

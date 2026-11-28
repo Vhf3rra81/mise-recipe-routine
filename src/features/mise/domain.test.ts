@@ -10,13 +10,29 @@ import {
   normalizeIngredient,
   standardIngredientUnit,
   ingredientUnitForProduct,
+  taskIngredients,
   type Data,
+  type Task,
 } from "./domain";
 
+function task(id: string, date: string, people: string): Task {
+  return {
+    id,
+    name: "Almoço",
+    date,
+    shift: "Manhã",
+    time: "10:00",
+    type: "Produção",
+    notes: "",
+    recipeId: "r1",
+    people,
+  };
+}
 function fixture(): Data {
   return {
-    tasks: [],
-    people: { "2026-11-28": "20", "2026-11-29": "30" },
+    tasks: [task("t1", "2026-11-28", "20"), task("t2", "2026-11-29", "30")],
+    people: {},
+    productions: [],
     recipes: [
       {
         id: "r1",
@@ -30,28 +46,6 @@ function fixture(): Data {
           { id: "i1", product: "Arroz", quantity: "1,5", unit: "kg" },
           { id: "i2", product: "Sal", quantity: "20", unit: "g" },
         ],
-      },
-    ],
-    productions: [
-      {
-        id: "p1",
-        name: "Almoço",
-        date: "2026-11-28",
-        type: "Produção",
-        time: "10:00",
-        thawTime: "",
-        notes: "",
-        recipeId: "r1",
-      },
-      {
-        id: "p2",
-        name: "Almoço",
-        date: "2026-11-29",
-        type: "Produção",
-        time: "10:00",
-        thawTime: "",
-        notes: "",
-        recipeId: "r1",
       },
     ],
   };
@@ -122,10 +116,10 @@ describe("Regras de compras da Mise", () => {
   });
   it("não inventa quantidades quando faltam pessoas", () => {
     const data = fixture();
-    data.people = {};
+    data.tasks.forEach((t) => (t.people = ""));
     const result = shopping(data, "2026-11-28", "2026-11-28");
     expect(result.rows).toHaveLength(0);
-    expect(result.warnings[0]?.area).toBe("mise");
+    expect(result.warnings[0]?.area).toBe("tarefas");
   });
   it("não inventa quantidades quando falta rendimento", () => {
     const data = fixture();
@@ -152,7 +146,8 @@ describe("Regras de compras da Mise", () => {
   });
   it("recalcula ao alterar a fonte única de pessoas e ingredientes", () => {
     const data = fixture();
-    data.people["2026-11-28"] = "40";
+    const first = data.tasks[0];
+    if (first) first.people = "40";
     expect(
       shopping(data, "2026-11-28", "2026-11-28").rows.find((r) => r.product === "Arroz")?.amount,
     ).toBe(6);
@@ -164,9 +159,32 @@ describe("Regras de compras da Mise", () => {
   });
   it("inclui só produções planeadas no período", () => {
     const data = fixture();
-    const item = data.productions[0];
+    const item = data.tasks[0];
     if (item) item.type = "Descongelação";
     expect(shopping(data, "2026-11-28", "2026-11-28").rows).toHaveLength(0);
+  });
+  it("ignora sempre a água na lista de compras", () => {
+    const data = fixture();
+    data.recipes[0]?.ingredients.push(
+      { id: "w1", product: "Água", quantity: "2", unit: "L" },
+      { id: "w2", product: " agua ", quantity: "1", unit: "L" },
+    );
+    const result = shopping(data, "2026-11-28", "2026-11-28");
+    expect(result.rows.map((r) => r.product)).toEqual(["Arroz", "Sal"]);
+    expect(result.warnings).toHaveLength(0);
+  });
+  it("ignora tarefas sem ficha técnica associada", () => {
+    const data = fixture();
+    data.tasks.forEach((t) => (t.recipeId = ""));
+    expect(shopping(data, "2026-11-23", "2026-11-29")).toEqual({ rows: [], warnings: [] });
+  });
+  it("mostra no mise-en-place os ingredientes da tarefa para as suas pessoas", () => {
+    const data = fixture();
+    const result = taskIngredients(data, data.tasks[0] as Task);
+    expect(result?.rows).toEqual([
+      { product: "Arroz", unit: "kg", amount: 3 },
+      { product: "Sal", unit: "kg", amount: 0.04 },
+    ]);
   });
   it("aceita vírgulas decimais e rejeita valores não calculáveis", () => {
     expect(decimal("1,5")).toBe(1.5);

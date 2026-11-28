@@ -1319,3 +1319,16 @@ textarea {
   margin: 4rem auto;
   text-align: center;
 }
+
+.mise-ingredients {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.mise-ingredients li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed color-mix(in oklab, currentColor 18%, transparent);
+}

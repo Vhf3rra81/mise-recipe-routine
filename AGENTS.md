@@ -31,7 +31,7 @@ use the editor.
 
 ## Application architecture
 - Store local application records and attachment blobs in IndexedDB, committing before updating React state; this keeps the explicitly local mode durable and prevents false save confirmations.
-- Keep shopping calculations in a pure shared domain module and derive them from recipe IDs, planned production dates and the shared people map; this prevents divergent shopping data.
+- Keep shopping calculations in a pure shared domain module and derive them from daily tasks of type Produção that carry a recipe ID and their own people count, always excluding water; Mise-en-place only displays those tasks' scaled ingredients, so tasks are the single planning source.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
 - New recipes use compact ingredient rows with explicit add/remove controls; existing recipes retain the bulk-text editor, preserving stored quantities and the existing editing workflow.

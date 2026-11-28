@@ -14,7 +14,6 @@ export function Shopping() {
   const start = mode === "Dia" ? addDays(week, day) : week;
   const end = mode === "Dia" ? start : addDays(week, 6);
   const result = shopping(data, start, end);
-  const dates = Array.from({ length: mode === "Dia" ? 1 : 7 }, (_, i) => addDays(start, i));
   return (
     <Shell>
       <PageHeading
@@ -66,28 +65,21 @@ export function Shopping() {
           </p>
         </div>
         <Button variant="outline" asChild className="no-print">
-          <Link to="/mise">
+          <Link to="/tarefas">
             <Users />
-            Editar pessoas em Mise-en-place <ArrowRight />
+            Editar pessoas nas tarefas <ArrowRight />
           </Link>
         </Button>
       </section>
-      <div className="file-list">
-        {dates.map((d) => (
-          <span className="tag" key={d}>
-            {formatDate(d)} · {data.people[d] ? `${data.people[d]} pessoas` : "pessoas por definir"}
-          </span>
-        ))}
-      </div>
       <p className="hint mb-5">
-        Número de pessoas sincronizado com Mise-en-place. As unidades diferentes são mantidas
-        separadas.
+        Todos os ingredientes das tarefas de produção com ficha técnica entram automaticamente
+        nesta lista. A água nunca é incluída.
       </p>
       {result.warnings.map((w, i) => (
         <div className="warning" key={i}>
           {w.message}{" "}
           <Button variant="link" size="sm" asChild>
-            <Link to={w.area === "mise" ? "/mise" : "/fichas"}>
+            <Link to={w.area === "tarefas" ? "/tarefas" : "/fichas"}>
               Corrigir <ArrowRight />
             </Link>
           </Button>
@@ -126,11 +118,11 @@ export function Shopping() {
         <Empty
           icon={ShoppingBasket}
           title="Ainda sem necessidades calculadas"
-          text="Planeie uma produção com ficha técnica, ingredientes e número de pessoas para este período."
+          text="Crie tarefas de produção com ficha técnica e número de pessoas para este período."
         >
           <Button variant="outline" size="sm" asChild>
-            <Link to="/mise">
-              Planear produção <ArrowRight />
+            <Link to="/tarefas">
+              Criar tarefa <ArrowRight />
             </Link>
           </Button>
         </Empty>

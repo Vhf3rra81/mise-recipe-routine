@@ -18,6 +18,8 @@ export type Task = {
   time: string;
   type: string;
   notes: string;
+  recipeId?: string;
+  people?: string;
 };
 export type Production = {
   id: string;
@@ -159,28 +161,54 @@ export type ShoppingRow = {
   sources: string[];
   dates: string[];
 };
+export function isWater(product: string) {
+  const name = product
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLocaleLowerCase("pt-PT");
+  return name === "agua";
+}
+export type TaskIngredient = { product: string; unit: string; amount: number | null };
+/** Ingredientes da ficha associada à tarefa, escalados para as pessoas da tarefa. */
+export function taskIngredients(data: Data, task: Task) {
+  const recipe = data.recipes.find((r) => r.id === task.recipeId);
+  if (!recipe) return null;
+  const people = decimal(task.people ?? "");
+  const base = decimal(recipe.yield);
+  const rows: TaskIngredient[] = recipe.ingredients.map((stored) => {
+    const i = normalizeIngredient(stored);
+    const amount = decimal(i.quantity);
+    return {
+      product: i.product.trim(),
+      unit: i.unit,
+      amount: amount && people && base && standardIngredientUnit(i) ? (amount * people) / base : null,
+    };
+  });
+  return { recipe, people, base, rows };
+}
 export function shopping(data: Data, start: string, end: string) {
   const map = new Map<string, ShoppingRow>();
-  const warnings: { message: string; date: string; area: "mise" | "recipes" }[] = [];
-  for (const item of data.productions.filter(
-    (p) => p.type === "Produção" && p.date >= start && p.date <= end,
+  const warnings: { message: string; date: string; area: "tarefas" | "recipes" }[] = [];
+  for (const item of data.tasks.filter(
+    (t) => t.recipeId && t.type === "Produção" && t.date >= start && t.date <= end,
   )) {
     const recipe = data.recipes.find((r) => r.id === item.recipeId);
     if (!recipe) {
       warnings.push({
-        message: `${item.name}: falta uma ficha técnica associada.`,
+        message: `${item.name}: a ficha técnica associada já não existe.`,
         date: item.date,
-        area: "mise",
+        area: "tarefas",
       });
       continue;
     }
-    const people = decimal(data.people[item.date] ?? "");
+    const people = decimal(item.people ?? "");
     const base = decimal(recipe.yield);
     if (!people)
       warnings.push({
-        message: `${item.name}: defina o número de pessoas de ${formatDate(item.date)}.`,
+        message: `${item.name}: defina o número de pessoas na tarefa de ${formatDate(item.date)}.`,
         date: item.date,
-        area: "mise",
+        area: "tarefas",
       });
     if (!base)
       warnings.push({
@@ -197,6 +225,7 @@ export function shopping(data: Data, start: string, end: string) {
       });
     for (const storedIngredient of recipe.ingredients) {
       const ingredient = normalizeIngredient(storedIngredient);
+      if (isWater(ingredient.product)) continue;
       const amount = decimal(ingredient.quantity);
       if (!amount || !ingredient.product.trim() || !standardIngredientUnit(ingredient)) {
         warnings.push({
