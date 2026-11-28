@@ -29,14 +29,14 @@ export const navigation = [
   { to: "/mise", label: "Mise-en-place", icon: CookingPot },
   { to: "/compras", label: "Compras", icon: ShoppingBasket },
 ] as const;
+export function Wordmark() {
+  return <span className="wordmark" role="img" aria-label="Mise"><span aria-hidden="true">M<span className="knife-i"><svg viewBox="0 0 18 52" aria-hidden="true"><path d="M13 1C5 8 2 20 2 32h11V1Z" fill="currentColor"/><path d="M8 34h5v15a2.5 2.5 0 0 1-5 0V34Z" fill="currentColor"/><path d="M5 30h6M10.5 38v1m0 5v1" className="knife-detail"/></svg></span>se</span><span className="brand-line" aria-hidden="true"/></span>;
+}
 export function Brand() {
   return (
     <span className="brand">
       <ChefHat aria-hidden="true" />
-      <span>
-        M<span className="knife-i">i</span>se
-        <span className="brand-line" />
-      </span>
+      <Wordmark />
     </span>
   );
 }

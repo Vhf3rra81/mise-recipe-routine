@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, ClipboardList, BookOpen, CookingPot } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Brand, meta } from "@/features/mise/shared";
+import { Brand, Wordmark, meta } from "@/features/mise/shared";
 import kitchen from "@/assets/kitchen.jpg";
 export const Route = createFileRoute("/")({
   head: () =>
@@ -32,7 +32,7 @@ function Index() {
           />
           <div>
             <span className="eyebrow">A SUA COZINHA, EM ORDEM</span>
-            <h1>Mise</h1>
+            <h1><Wordmark /></h1>
             <h2>
               Menos improviso.
               <br />
