@@ -153,7 +153,13 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="workspace">
         <header className="topbar no-print">
-          <span>O seu espaço de cozinha</span>
+          {installed ? (
+            <Link to="/plano" className="topbar-brand" aria-label="Mise, Plano de hoje">
+              <Brand />
+            </Link>
+          ) : (
+            <span>O seu espaço de cozinha</span>
+          )}
           <div>
             <CalendarDays size={16} />
             <span>{formatDate(today(), true)}</span>

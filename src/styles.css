@@ -1201,6 +1201,36 @@ textarea {
   width: 21px;
   height: 21px;
 }
+.installed-app .topbar {
+  height: auto;
+  min-height: 56px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 8px
+    max(16px, env(safe-area-inset-left, 0px));
+  gap: 12px;
+}
+.installed-app .topbar > .topbar-brand {
+  display: flex;
+  flex-shrink: 0;
+}
+.installed-app .topbar > div {
+  width: auto;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.installed-app .topbar-brand .wordmark {
+  font-size: 26px;
+}
+@media (max-width: 640px) {
+  .installed-app .topbar > div > svg,
+  .installed-app .topbar > div > span:nth-of-type(1) {
+    display: none;
+  }
+}
+.installed-app .main-content {
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
 .installed-app .workspace {
   width: 100%;
   margin-left: 0;
