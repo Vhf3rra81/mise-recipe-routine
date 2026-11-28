@@ -9,6 +9,7 @@ import {
   ingredientsToText,
   normalizeIngredient,
   standardIngredientUnit,
+  ingredientUnitForProduct,
   type Data,
 } from "./domain";
 
@@ -179,6 +180,26 @@ describe("Regras de compras da Mise", () => {
   });
 });
 describe("Unidades de ingredientes", () => {
+  it("assume kg automaticamente para alimentos sólidos", () => {
+    expect(["Cenoura", "Arroz", "Sal", "Leite em pó"].map(ingredientUnitForProduct)).toEqual([
+      "kg",
+      "kg",
+      "kg",
+      "kg",
+    ]);
+  });
+  it("assume L automaticamente para alimentos líquidos", () => {
+    expect(
+      ["Azeite", "Água", "Leite", "Vinho branco", "Óleo de girassol"].map(ingredientUnitForProduct),
+    ).toEqual(["L", "L", "L", "L", "L"]);
+  });
+  it("não adivinha unidades para alimentos desconhecidos ou ambíguos", () => {
+    expect(
+      ["Ingrediente especial", "Leite de coco", "Água em gelatina", ""].map(
+        ingredientUnitForProduct,
+      ),
+    ).toEqual(["", "", "", ""]);
+  });
   it("regista sólidos em kg sem perder o peso em gramas", () => {
     const item = normalizeIngredient({ id: "a", product: "Sal", quantity: "0,5", unit: "g" });
     expect(item.unit).toBe("kg");

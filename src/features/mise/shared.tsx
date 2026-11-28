@@ -327,12 +327,21 @@ export function Modal({
     </Dialog>
   );
 }
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({
+  label,
+  children,
+  voice = true,
+}: {
+  label: string;
+  children: ReactNode;
+  voice?: boolean;
+}) {
   const id = useId();
   const control = isValidElement(children)
     ? cloneElement(children as ReactElement<VoiceControlProps>, { id })
     : null;
   const canDictate =
+    voice &&
     control &&
     ["input", "textarea", "select"].includes(String(control.type)) &&
     !["file", "hidden", "password", "email", "checkbox", "radio"].includes(

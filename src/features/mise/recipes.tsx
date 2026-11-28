@@ -11,6 +11,7 @@ import {
   type Recipe,
 } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
+import { IngredientRows, emptyIngredient } from "./ingredient-rows";
 export function newRecipe(): Recipe {
   return {
     id: crypto.randomUUID(),
@@ -102,6 +103,10 @@ export function RecipeEditor({
   const { save } = useMise();
   const [draft, setDraft] = useState(initial);
   const [text, setText] = useState(() => ingredientsToText(initial.ingredients));
+  const isNew = !initial.name;
+  const [ingredientRows, setIngredientRows] = useState(() =>
+    initial.ingredients.length ? initial.ingredients.map(normalizeIngredient) : [emptyIngredient()],
+  );
   const [files, setFiles] = useState<{ id: string; file: File }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -134,7 +139,11 @@ export function RecipeEditor({
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
-          const ingredients = ingredientsFromText(text);
+          const ingredients = isNew
+            ? ingredientRows
+                .filter((item) => item.product.trim())
+                .map((item) => normalizeIngredient({ ...item, product: item.product.trim() }))
+            : ingredientsFromText(text);
           if (ingredients.some((i) => !standardIngredientUnit(i))) {
             setError(
               "Use kg para sólidos e L para líquidos. Para ingredientes em unidades, indique o peso ou volume total; não é possível converter uma contagem automaticamente.",
@@ -161,7 +170,7 @@ export function RecipeEditor({
           }
         }}
       >
-        <Field label="Nome da ficha">
+        <Field label="Nome da ficha" voice={!isNew}>
           <input
             required
             value={draft.name}
@@ -169,14 +178,14 @@ export function RecipeEditor({
           />
         </Field>
         <div className="form-grid">
-          <Field label="Categoria">
+          <Field label="Categoria" voice={!isNew}>
             <input
               value={draft.category}
               placeholder="Ex.: Prato principal"
               onChange={(e) => setDraft({ ...draft, category: e.target.value })}
             />
           </Field>
-          <Field label="Rendimento / base de pessoas">
+          <Field label="Rendimento / base de pessoas" voice={!isNew}>
             <input
               inputMode="decimal"
               value={draft.yield}
@@ -193,47 +202,56 @@ export function RecipeEditor({
         <div className="section-title">
           <h2>Ingredientes</h2>
         </div>
-        <div className="ingredient-block">
-          <Field label="Produtos">
-            <textarea
-              value={text.products}
-              placeholder={"Cenoura\nAzeite"}
-              onChange={(e) => setText({ ...text, products: e.target.value })}
-            />
-          </Field>
-          <Field label="Quantidades">
-            <textarea
-              value={text.quantities}
-              inputMode="decimal"
-              placeholder={"0,5\n0,03"}
-              onChange={(e) => setText({ ...text, quantities: e.target.value })}
-            />
-          </Field>
-          <Field label="Unidades (kg / L)">
-            <textarea
-              value={text.units}
-              placeholder={"kg\nL"}
-              onChange={(e) => setText({ ...text, units: e.target.value })}
-            />
-          </Field>
-        </div>
-        <p className="hint">
-          Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de
-          Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.
-        </p>
-        {ingredientsFromText(text).some((i) => !decimal(i.quantity)) && (
+        {isNew ? (
+          <IngredientRows ingredients={ingredientRows} onChange={setIngredientRows} />
+        ) : (
+          <>
+            <div className="ingredient-block">
+              <Field label="Produtos">
+                <textarea
+                  value={text.products}
+                  placeholder={"Cenoura\nAzeite"}
+                  onChange={(e) => setText({ ...text, products: e.target.value })}
+                />
+              </Field>
+              <Field label="Quantidades">
+                <textarea
+                  value={text.quantities}
+                  inputMode="decimal"
+                  placeholder={"0,5\n0,03"}
+                  onChange={(e) => setText({ ...text, quantities: e.target.value })}
+                />
+              </Field>
+              <Field label="Unidades (kg / L)">
+                <textarea
+                  value={text.units}
+                  placeholder={"kg\nL"}
+                  onChange={(e) => setText({ ...text, units: e.target.value })}
+                />
+              </Field>
+            </div>
+            <p className="hint">
+              Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de
+              Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.
+            </p>
+          </>
+        )}
+        {(isNew
+          ? ingredientRows.filter((item) => item.product.trim())
+          : ingredientsFromText(text)
+        ).some((i) => !decimal(i.quantity)) && (
           <p className="warning">
             As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em
             Compras.
           </p>
         )}
-        <Field label="Instruções de preparação">
+        <Field label="Instruções de preparação" voice={!isNew}>
           <textarea
             value={draft.instructions}
             onChange={(e) => setDraft({ ...draft, instructions: e.target.value })}
           />
         </Field>
-        <Field label="Notas">
+        <Field label="Notas" voice={!isNew}>
           <textarea
             value={draft.notes}
             onChange={(e) => setDraft({ ...draft, notes: e.target.value })}

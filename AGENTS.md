@@ -34,12 +34,13 @@ use the editor.
 - Keep shopping calculations in a pure shared domain module and derive them from recipe IDs, planned production dates and the shared people map; this prevents divergent shopping data.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
-- Ingredient lines use a pure bulk-text converter: creation and editing both show three small parallel text areas (products, quantities, units); this preserves the stored ingredient shape and existing quantities without one-by-one entry.
+- New recipes use compact ingredient rows with explicit add/remove controls; existing recipes retain the bulk-text editor, preserving stored quantities and the existing editing workflow.
+- Infer ingredient units through a pure known-food matcher, leaving ambiguous products for explicit selection; this avoids guessing weight or volume from an unknown name.
 - Normalize ingredient measurements through the shared pure domain helper for editing, saving, display and shopping; convert compatible measurements only, requiring explicit weight or volume for legacy counts to prevent invented quantities.
 
 - Accounts use Lovable Cloud email/password auth only to gate access; kitchen data stays in IndexedDB and the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
 - Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.
 - The landing install icon uses the browser's install prompt when available and otherwise opens platform-specific home-screen instructions; this keeps installation accessible without pretending previews can install.
-- Content fields share browser speech recognition through Field and VoiceInput, with pure value conversion and explicit saving; this keeps dictation consistent without bypassing validation or local write permissions.
+- Content fields share browser speech recognition through Field and VoiceInput with an explicit opt-out for new recipes; this keeps dictation consistent elsewhere without bypassing validation or local write permissions.
 - Admin rights live in `public.user_roles`; Cloud RPCs and `has_role` validate the signed JWT's password authentication timestamp, while AuthProvider uses the verified deadline to gate the UI and queued local writes; this prevents token refresh or local storage from extending administrative access.
 - Installed navigation uses a hydrated shell class based on display-mode or iOS navigator.standalone; this keeps bottom tabs working when iOS does not report the display-mode media query.

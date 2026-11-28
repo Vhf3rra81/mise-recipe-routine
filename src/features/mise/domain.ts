@@ -98,6 +98,30 @@ export function normalizeIngredient(ingredient: Ingredient): Ingredient {
 export function standardIngredientUnit(ingredient: Ingredient) {
   return ingredient.unit === "kg" || ingredient.unit === "L";
 }
+// Match known foods only; unknown or ambiguous preparations need an explicit unit.
+export function ingredientUnitForProduct(product: string): "kg" | "L" | "" {
+  const name = product
+    .trim()
+    .toLocaleLowerCase("pt-PT")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ");
+  if (
+    /^(agua|azeite|oleo|vinagre|leite|vinho|cerveja|sumo|caldo|natas)(\s+(de|do|da|dos|das|integral|magro|meio-gordo|tinto|branco|verde|vegetal|virgem|extra|fresco|fresca)\b.*)?$/.test(
+      name,
+    ) &&
+    !/\b(po|condensado|gelatina|coco)\b/.test(name)
+  )
+    return "L";
+  if (
+    /^(arroz|sal|acucar|farinha|cenoura|cenouras|alho|cebola|cebolas|batata|batatas|tomate|tomates|ovo|ovos|manteiga|queijo|frango|carne|peixe|bacalhau|salmao|atum|porco|vaca|massa|feijao|grao|lentilhas|ervilhas|brocolos|couve|alface|cogumelos|pimento|courgette|abobora|maca|pera|banana|laranja|limao|pao|chocolate)(\s+.*)?$/.test(
+      name,
+    )
+  )
+    return "kg";
+  if (/^leite em po$/.test(name)) return "kg";
+  return "";
+}
 export type IngredientText = { products: string; quantities: string; units: string };
 const lines = (value: string) => value.split(/\r?\n/).map((line) => line.trim());
 export function ingredientsFromText({ products, quantities, units }: IngredientText): Ingredient[] {
