@@ -1,5 +1,6 @@
 import { cloneElement, isValidElement, useId, type ReactNode, type ReactElement } from "react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useAuth } from "./auth";
 import {
   ArrowUpRight,
   BookOpen,
@@ -13,6 +14,7 @@ import {
   ChevronRight,
   Pencil,
   Trash2,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -43,6 +45,21 @@ export function Brand() {
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const store = useMise();
+  const auth = useAuth();
+  const navigate = useNavigate();
+  async function leave() {
+    await auth.signOut();
+    navigate({ to: "/", replace: true });
+  }
+  if (auth.ready && !auth.user && !auth.trial) {
+    return (
+      <div className="access-gate">
+        <Brand />
+        <p>Entre com a sua conta ou experimente a Mise sem conta.</p>
+        <Button asChild><Link to="/">Entrar ou criar conta</Link></Button>
+      </div>
+    );
+  }
   return (
     <div className="app-shell">
       <aside className="sidebar no-print">
@@ -82,11 +99,21 @@ export function Shell({ children }: { children: ReactNode }) {
           <div>
             <CalendarDays size={16} />
             <span>{formatDate(today(), true)}</span>
-            <span className="avatar">M</span>
+            <span className="session-tag">{auth.user ? auth.name : "Versão de experiência"}</span>
+            <span className="avatar">{(auth.name || "M").charAt(0).toUpperCase()}</span>
+            <Button variant="outline" size="sm" onClick={() => void leave()}>
+              <LogOut /> Fechar sessão
+            </Button>
           </div>
         </header>
         <main className="main-content">
-          {!store.ready ? <p role="status">A abrir o seu caderno de cozinha…</p> : children}
+          {auth.trial && (
+            <p className="trial-banner no-print" role="note">
+              Versão de experiência: pode ver tudo, mas nada é gravado.{" "}
+              <Link to="/">Criar conta</Link> para usar a Mise a 100%.
+            </p>
+          )}
+          {!store.ready || !auth.ready ? <p role="status">A abrir o seu caderno de cozinha…</p> : children}
         </main>
         <footer className="workspace-footer no-print">
           <span>Mise · Feito para o ritmo da sua cozinha</span>

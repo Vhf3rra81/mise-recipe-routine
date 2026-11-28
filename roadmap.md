@@ -9,4 +9,6 @@
 - [x] Importação de ficheiros web por endereço, mantendo ficheiros/pastas locais.
 - [x] Plano de hoje apenas como resumo, sem ações de adicionar.
 
-Limites verificados: modo local sem contas/sincronização; anexos sem extração automática; importação web de documentos públicos depende de permissão de transferência do site (CORS), com alternativa local; voz depende de suporte/permissão e não foi ensaiada com microfone real; chamada de impressão verificada, diálogo do sistema não observável no ensaio automático.
+Limites verificados: modo local sem contas/sincronização; anexos sem extração automática; importação web de documentos públicos depende de permissão de transferência do site (CORS), com alternativa local; voz depende de suporte/permissão e não foi ensaiada com microfone real; chamada de impressão verificada, diálogo do sistema não observável no ensaio automático.- [x] Botão «Fechar sessão» no topo da aplicação
+- [x] Entrada com utilizador e palavra-passe na página de apresentação
+- [x] Criar conta (e-mail e palavra-passe) para acesso completo; sem conta, versão de experiência só de leitura, sem gravar

@@ -1,3 +1,4 @@
+import { useAuth } from "./auth";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { emptyData, type Data } from "./domain";
 function openDB(): Promise<IDBDatabase> {
@@ -78,6 +79,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const auth = useAuth();
   useEffect(() => {
     readData()
       .then((d) => {
@@ -91,6 +93,10 @@ export function MiseProvider({ children }: { children: ReactNode }) {
       });
   }, []);
   async function save(update: (d: Data) => Data, files: { id: string; file: File }[] = []) {
+    if (!auth.user) {
+      setNotice("Versão de experiência: crie conta para gravar alterações.");
+      return false;
+    }
     let ok = false;
     const task = queue.current.then(async () => {
       try {
