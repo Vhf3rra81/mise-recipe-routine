@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, CookingPot, Users, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, CookingPot, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { today, monday, addDays, days, formatDate, quantity, taskIngredients } from "./domain";
 import { useMise } from "./store";
@@ -82,11 +82,6 @@ export function Planning() {
                 <h3 className="item-name flex items-center gap-2">
                   <CookingPot size={18} className="shrink-0" /> {t.name}
                 </h3>
-                <p className="item-meta">
-                  {t.time || "Hora por definir"} · {t.type} ·{" "}
-                  <Users className="inline" size={14} />{" "}
-                  {info?.people ? `${t.people} pessoas` : "pessoas por definir na tarefa"}
-                </p>
                 {!info ? (
                   <p className="warning">A ficha técnica desta tarefa já não existe.</p>
                 ) : info.rows.length ? (
@@ -101,7 +96,7 @@ export function Planning() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="warning">A ficha «{info.recipe.name}» não tem ingredientes.</p>
+                  <p className="warning">Esta tarefa não tem ingredientes para calcular.</p>
                 )}
               </div>
             </section>
