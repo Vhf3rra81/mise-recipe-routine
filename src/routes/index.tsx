@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, ClipboardList, BookOpen, CookingPot } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Brand, Wordmark, meta } from "@/features/mise/shared";
+import { Brand, Wordmark, CopyrightNotice, meta } from "@/features/mise/shared";
 import { SignInPanel } from "@/features/mise/sign-in";
 import kitchen from "@/assets/kitchen.jpg";
 export const Route = createFileRoute("/")({
@@ -81,6 +81,9 @@ function Index() {
           navegador elimina os registos; guarde cópias dos seus ficheiros importantes.
         </div>
       </main>
+      <footer className="workspace-footer">
+        <CopyrightNotice />
+      </footer>
     </div>
   );
 }

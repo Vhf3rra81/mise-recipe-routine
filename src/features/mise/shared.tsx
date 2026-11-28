@@ -42,6 +42,9 @@ export function Brand() {
     </span>
   );
 }
+export function CopyrightNotice() {
+  return <span>© 2026 Vitor Hugo Ferreira · Mise. Todos os direitos reservados.</span>;
+}
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const store = useMise();
@@ -123,7 +126,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {!store.ready || !auth.ready ? <p role="status">A abrir o seu caderno de cozinha…</p> : children}
         </main>
         <footer className="workspace-footer no-print">
-          <span>Mise · Feito para o ritmo da sua cozinha</span>
+          <CopyrightNotice />
           <span>
             <span className="status-dot" /> Dados guardados apenas neste navegador
           </span>
