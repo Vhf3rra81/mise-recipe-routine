@@ -255,3 +255,16 @@ export function shopping(data: Data, start: string, end: string) {
     warnings,
   };
 }
+function unionById<T extends { id: string }>(base: T[] = [], extra: T[] = []) {
+  const ids = new Set(base.map((x) => x.id));
+  return [...base, ...extra.filter((x) => !ids.has(x.id))];
+}
+/** Junta os dados deste aparelho aos da conta; em caso de conflito, a conta prevalece. */
+export function mergeData(account: Partial<Data>, device: Partial<Data>): Data {
+  return {
+    recipes: unionById(account.recipes, device.recipes),
+    tasks: unionById(account.tasks, device.tasks),
+    productions: unionById(account.productions, device.productions),
+    people: { ...(device.people ?? {}), ...(account.people ?? {}) },
+  };
+}

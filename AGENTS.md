@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Store local application records and attachment blobs in IndexedDB, committing before updating React state; this keeps the explicitly local mode durable and prevents false save confirmations.
+- Kitchen data lives per account in `public.kitchen_data` (one JSON row per user, owner-only RLS); the store fetches the latest row, applies the update, upserts, then mirrors to IndexedDB before updating React state; each device merges its local data into the account once (flag `linked:<uid>`); attachment blobs stay in IndexedDB. This syncs devices without false save confirmations.
 - Keep shopping calculations in a pure shared domain module and derive them from daily tasks of type Produção that carry a recipe ID and their own people count, always excluding water; Mise-en-place only displays those tasks' scaled ingredients, so tasks are the single planning source.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
@@ -38,7 +38,7 @@ use the editor.
 - Infer ingredient units through a pure known-food matcher, leaving ambiguous products for explicit selection; this avoids guessing weight or volume from an unknown name.
 - Normalize ingredient measurements through the shared pure domain helper for editing, saving, display and shopping; convert compatible measurements only, requiring explicit weight or volume for legacy counts to prevent invented quantities.
 
-- Accounts use Lovable Cloud email/password auth only to gate access; kitchen data stays in IndexedDB and the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
+- Accounts use Lovable Cloud email/password auth; the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
 - Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.
 - The landing install icon uses the browser's install prompt when available and otherwise opens platform-specific home-screen instructions; this keeps installation accessible without pretending previews can install.
 - Content fields share browser speech recognition through Field and VoiceInput with an explicit opt-out for new recipes; this keeps dictation consistent elsewhere without bypassing validation or local write permissions.

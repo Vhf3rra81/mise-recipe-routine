@@ -144,7 +144,7 @@ export function Shell({ children }: { children: ReactNode }) {
             com uma boa preparação.
           </p>
           <div className="local-tag">
-            <HardDrive /> Modo local
+            <HardDrive /> Dados na conta
           </div>
           <Link to="/">
             Apresentação <ArrowUpRight size={14} />
@@ -194,7 +194,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <footer className="workspace-footer no-print">
           <CopyrightNotice />
           <span>
-            <span className="status-dot" /> Dados guardados apenas neste navegador
+            <span className="status-dot" /> {auth.user ? "Dados sincronizados com a sua conta" : "Versão de experiência: nada é gravado"}
           </span>
         </footer>
       </div>

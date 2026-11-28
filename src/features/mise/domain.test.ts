@@ -256,3 +256,12 @@ describe("Unidades de ingredientes", () => {
     expect(original).toEqual({ id: "a", product: "Azeite", quantity: "250", unit: "ml" });
   });
 });
+import { mergeData as merge } from "./domain";
+describe("Sincronização com a conta", () => {
+  it("junta tarefas do aparelho às da conta sem duplicar e a conta prevalece", () => {
+    const t = (id: string, name: string) =>
+      ({ id, name, date: "2026-01-01", shift: "Manhã", time: "", type: "Produção", notes: "" });
+    const r = merge({ tasks: [t("a", "Conta")] }, { tasks: [t("a", "Aparelho"), t("b", "Nova")] });
+    expect(r.tasks.map((x) => x.name)).toEqual(["Conta", "Nova"]);
+  });
+});

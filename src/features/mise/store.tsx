@@ -1,6 +1,40 @@
 import { useAuth } from "./auth";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { emptyData, type Data } from "./domain";
+import { emptyData, mergeData, type Data } from "./domain";
+import { supabase } from "@/integrations/supabase/client";
+async function readFlag(key: string): Promise<boolean> {
+  const db = await openDB();
+  return new Promise((resolve) => {
+    const tx = db.transaction("records", "readonly");
+    const req = tx.objectStore("records").get(key);
+    req.onsuccess = () => resolve(!!req.result);
+    req.onerror = () => resolve(false);
+    tx.oncomplete = () => db.close();
+  });
+}
+async function writeFlag(key: string) {
+  const db = await openDB();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction("records", "readwrite");
+    tx.objectStore("records").put(true, key);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(new Error("Não foi possível guardar.")); };
+  });
+}
+async function fetchAccount(userId: string): Promise<Data | null> {
+  const { data, error } = await supabase
+    .from("kitchen_data").select("data").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error("Não foi possível ler os dados da conta. Verifique a ligação à internet.");
+  return data ? mergeData(data.data as Partial<Data>, {}) : null;
+}
+async function pushAccount(userId: string, next: Data) {
+  const { error } = await supabase.from("kitchen_data").upsert({
+    user_id: userId,
+    data: next as never,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw new Error("Não foi possível guardar na conta. Verifique a ligação à internet.");
+}
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open("mise-local", 1);
@@ -80,6 +114,48 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState("");
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const auth = useAuth();
+  const userId = auth.user?.id ?? null;
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    async function sync(first: boolean) {
+      const task = queue.current.then(async () => {
+        try {
+          const account = await fetchAccount(userId!);
+          const linkKey = `linked:${userId}`;
+          let next: Data;
+          if (first && !(await readFlag(linkKey))) {
+            next = mergeData(account ?? {}, await readData());
+            await pushAccount(userId!, next);
+            await writeFlag(linkKey);
+          } else {
+            next = account ?? current.current;
+            if (!account) await pushAccount(userId!, next);
+          }
+          await persist(next);
+          if (!alive) return;
+          current.current = next;
+          setData(next);
+          setError("");
+        } catch (e) {
+          if (alive) setError(e instanceof Error ? e.message : "Sem ligação à conta.");
+        }
+      });
+      queue.current = task;
+      await task;
+    }
+    void sync(true);
+    const refresh = () => {
+      if (document.visibilityState === "visible") void sync(false);
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [userId]);
   useEffect(() => {
     readData()
       .then((d) => {
@@ -104,12 +180,15 @@ export function MiseProvider({ children }: { children: ReactNode }) {
           setNotice("Entre novamente para guardar alterações.");
           return;
         }
-        const next = update(current.current);
+        const uid = auth.user?.id;
+        const latest = uid ? ((await fetchAccount(uid)) ?? current.current) : current.current;
+        const next = update(latest);
+        if (uid) await pushAccount(uid, next);
         await persist(next, files);
         current.current = next;
         setData(next);
         setError("");
-        setNotice("Alterações guardadas neste navegador.");
+        setNotice("Alterações guardadas na sua conta.");
         ok = true;
       } catch (e) {
         setError(e instanceof Error ? e.message : "Não foi possível guardar.");

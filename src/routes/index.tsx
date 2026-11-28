@@ -78,9 +78,9 @@ function Index() {
           ))}
         </section>
         <div className="local-explanation">
-          <strong>Conta e dados locais.</strong> A conta serve para entrar; os dados e ficheiros ficam
-          guardados apenas neste navegador, sem sincronização entre dispositivos. Limpar os dados do
-          navegador elimina os registos; guarde cópias dos seus ficheiros importantes.
+          <strong>Dados na sua conta.</strong> Tarefas, fichas e planeamento ficam guardados na sua
+          conta e aparecem iguais no telemóvel, na app instalada e no computador. Os ficheiros
+          anexados às fichas ficam apenas no aparelho onde foram adicionados.
         </div>
         <p className="install-hint">
           No telemóvel, abra o menu do navegador e escolha «Adicionar ao ecrã principal» para ter a
