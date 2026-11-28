@@ -157,11 +157,9 @@ export function Tasks() {
               <select
                 value={draft.recipeId ?? ""}
                 onChange={(e) => {
-                  const recipe = data.recipes.find((r) => r.id === e.target.value);
                   setDraft({
                     ...draft,
                     recipeId: e.target.value,
-                    name: recipe && !draft.name.trim() ? recipe.name : draft.name,
                   });
                 }}
               >
