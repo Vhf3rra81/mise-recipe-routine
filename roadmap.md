@@ -1,5 +1,5 @@
 # Mise
-- [ ] Tarefas com ficha técnica e número de pessoas; Mise-en-place só com ingredientes; Compras automáticas sem água.
+- [x] Tarefas com ficha técnica e número de pessoas; Mise-en-place só com ingredientes; Compras automáticas sem água.
 - [x] Retirar «Pesquisar ficha técnica» de «Adicionar ao mise-en-place»; seleção, associação, gravação e recarregamento verificados.
 - [ ] Esclarecer «Adicionar ao exemplo» — aguarda resposta do utilizador.
 - [x] Nova ficha: botão «Adicionar ingrediente», três caixas de uma linha, sem microfones; kg/L automáticos para alimentos reconhecidos e seleção manual para desconhecidos; gravação, recarregamento, edição e telemóvel verificados; 27 testes aprovados.
