@@ -1,4 +1,5 @@
 # Mise
+- [ ] Padronizar ingredientes em kg e L no registo, apresentação e Compras; converter g/ml sem inventar pesos de produtos contados.
 - [x] Entrada de administrador por palavra-passe, sessão de uma hora e nova autenticação após expirar; prazo, recarregamento e renovação verificados em testes e regras de autorização ensaiadas na Cloud. A conta do titular já tem palavra-passe; não foi ensaiada a entrada com a sua palavra-passe real.
 - [x] Repor as abas no fundo da aplicação instalada, incluindo iOS e Android; deteção iOS e display-mode, navegação e ecrãs de 320–890 px verificados por simulação de instalação.
 - [x] Retirar Quantidades e Unidades apenas de Nova ficha, mantendo-as na edição; gravação, recarregamento e edição de Produtos verificados com conta temporária.

@@ -35,6 +35,7 @@ use the editor.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
 - Ingredient lines use a pure bulk-text converter: creation and editing both show three small parallel text areas (products, quantities, units); this preserves the stored ingredient shape and existing quantities without one-by-one entry.
+- Normalize ingredient measurements through the shared pure domain helper for editing, saving, display and shopping; convert compatible measurements only, requiring explicit weight or volume for legacy counts to prevent invented quantities.
 
 - Accounts use Lovable Cloud email/password auth only to gate access; kitchen data stays in IndexedDB and the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
 - Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.

@@ -6,6 +6,8 @@ import {
   addDays,
   ingredientsFromText,
   ingredientsToText,
+  normalizeIngredient,
+  standardIngredientUnit,
   type Data,
 } from "./domain";
 
@@ -60,9 +62,9 @@ describe("Ingredientes em caixas de texto", () => {
       units: "g\nun\nml",
     });
     expect(list.map((i) => [i.product, i.quantity, i.unit])).toEqual([
-      ["Cenoura", "500", "g"],
+      ["Cenoura", "0,5", "kg"],
       ["Alho", "2", "un"],
-      ["Azeite", "30", "ml"],
+      ["Azeite", "0,03", "L"],
     ]);
   });
 
@@ -83,7 +85,7 @@ describe("Ingredientes em caixas de texto", () => {
       { id: "a", product: "Cenoura", quantity: "500", unit: "g" },
       { id: "b", product: "Alho", quantity: "2", unit: "un" },
     ]);
-    expect(text).toEqual({ products: "Cenoura\nAlho", quantities: "500\n2", units: "g\nun" });
+    expect(text).toEqual({ products: "Cenoura\nAlho", quantities: "0,5\n2", units: "kg\nun" });
   });
 
   it("mantém as quantidades tal como foram escritas para a regra de compras", () => {
@@ -95,7 +97,7 @@ describe("Regras de compras da Mise", () => {
   it("calcula quantidade da ficha × pessoas / rendimento, não uma porção fixa", () => {
     const result = shopping(fixture(), "2026-11-28", "2026-11-28");
     expect(result.rows.find((r) => r.product === "Arroz")?.amount).toBe(3);
-    expect(result.rows.find((r) => r.product === "Sal")?.amount).toBe(40);
+    expect(result.rows.find((r) => r.product === "Sal")?.amount).toBe(0.04);
   });
   it("agrega produtos da semana e conserva dias e fichas de origem", () => {
     const result = shopping(fixture(), "2026-11-23", "2026-11-29");
@@ -107,17 +109,14 @@ describe("Regras de compras da Mise", () => {
       dates: ["2026-11-28", "2026-11-29"],
     });
   });
-  it("não soma unidades incompatíveis", () => {
+  it("agrega gramas e quilogramas após converter para kg", () => {
     const data = fixture();
     data.recipes[0]?.ingredients.push({ id: "i3", product: "Arroz", quantity: "500", unit: "g" });
     expect(
       shopping(data, "2026-11-28", "2026-11-28")
         .rows.filter((r) => r.product === "Arroz")
         .map((r) => [r.unit, r.amount]),
-    ).toEqual([
-      ["kg", 3],
-      ["g", 1000],
-    ]);
+    ).toEqual([["kg", 4]]);
   });
   it("não inventa quantidades quando faltam pessoas", () => {
     const data = fixture();
@@ -176,5 +175,43 @@ describe("Regras de compras da Mise", () => {
     expect(monday("2026-11-28")).toBe("2026-11-23");
     expect(addDays(monday("2026-11-28"), 6)).toBe("2026-11-29");
     expect(addDays(monday("2027-01-03"), 6)).toBe("2027-01-03");
+  });
+});
+describe("Unidades de ingredientes", () => {
+  it("regista sólidos em kg sem perder o peso em gramas", () => {
+    const item = normalizeIngredient({ id: "a", product: "Sal", quantity: "0,5", unit: "g" });
+    expect(item.unit).toBe("kg");
+    expect(decimal(item.quantity)).toBe(0.0005);
+  });
+  it("regista líquidos em L, incluindo a grafia e conversão de ml", () => {
+    const items = ingredientsFromText({
+      products: "Água\nAzeite",
+      quantities: "2\n30",
+      units: "l\nml",
+    });
+    expect(items.map((i) => [i.quantity, i.unit])).toEqual([
+      ["2", "L"],
+      ["0,03", "L"],
+    ]);
+  });
+  it("não inventa peso para produtos contados em unidades", () => {
+    const original = { id: "a", product: "Ovo", quantity: "2", unit: "un" };
+    const item = normalizeIngredient(original);
+    expect(item).toEqual(original);
+    expect(standardIngredientUnit(item)).toBe(false);
+    const data = fixture();
+    data.recipes[0]?.ingredients.push(original);
+    const result = shopping(data, "2026-11-28", "2026-11-28");
+    expect(result.rows.some((row) => row.product === "Ovo")).toBe(false);
+    expect(result.warnings).toHaveLength(1);
+  });
+  it("apresenta líquidos nas compras em L sem alterar os dados locais", () => {
+    const data = fixture();
+    const original = { id: "a", product: "Azeite", quantity: "250", unit: "ml" };
+    data.recipes[0]?.ingredients.push(original);
+    expect(
+      shopping(data, "2026-11-28", "2026-11-28").rows.find((r) => r.product === "Azeite"),
+    ).toMatchObject({ amount: 0.5, unit: "L" });
+    expect(original).toEqual({ id: "a", product: "Azeite", quantity: "250", unit: "ml" });
   });
 });

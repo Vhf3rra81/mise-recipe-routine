@@ -2,7 +2,14 @@ import { useRef, useState, type ReactNode } from "react";
 import { BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise, openFile } from "./store";
-import { decimal, ingredientsFromText, ingredientsToText, type Recipe } from "./domain";
+import {
+  decimal,
+  ingredientsFromText,
+  ingredientsToText,
+  normalizeIngredient,
+  standardIngredientUnit,
+  type Recipe,
+} from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
 export function newRecipe(): Recipe {
   return {
@@ -26,10 +33,15 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
       </p>
       {recipe.ingredients.length > 0 ? (
         <ul>
-          {recipe.ingredients.map((i) => (
+          {recipe.ingredients.map(normalizeIngredient).map((i) => (
             <li key={i.id}>
-              {i.product} — {i.quantity || "quantidade por definir"} {i.unit}
-              {!decimal(i.quantity) && <span className="text-terracotta"> · não calculável</span>}
+              {i.product} —{" "}
+              {standardIngredientUnit(i)
+                ? `${i.quantity || "quantidade por definir"} ${i.unit}`
+                : "peso em kg ou volume em L por definir"}
+              {(!decimal(i.quantity) || !standardIngredientUnit(i)) && (
+                <span className="text-terracotta"> · não calculável</span>
+              )}
             </li>
           ))}
         </ul>
@@ -123,6 +135,13 @@ export function RecipeEditor({
           e.preventDefault();
           setBusy(true);
           const ingredients = ingredientsFromText(text);
+          if (ingredients.some((i) => !standardIngredientUnit(i))) {
+            setError(
+              "Use kg para sólidos e L para líquidos. Para ingredientes em unidades, indique o peso ou volume total; não é possível converter uma contagem automaticamente.",
+            );
+            setBusy(false);
+            return;
+          }
           if (draft.yield && !decimal(draft.yield)) {
             setError("Introduza uma base de pessoas superior a zero.");
             setBusy(false);
@@ -178,7 +197,7 @@ export function RecipeEditor({
           <Field label="Produtos">
             <textarea
               value={text.products}
-              placeholder={"Cenoura\nAlho"}
+              placeholder={"Cenoura\nAzeite"}
               onChange={(e) => setText({ ...text, products: e.target.value })}
             />
           </Field>
@@ -186,14 +205,14 @@ export function RecipeEditor({
             <textarea
               value={text.quantities}
               inputMode="decimal"
-              placeholder={"500\n2"}
+              placeholder={"0,5\n0,03"}
               onChange={(e) => setText({ ...text, quantities: e.target.value })}
             />
           </Field>
-          <Field label="Unidades">
+          <Field label="Unidades (kg / L)">
             <textarea
               value={text.units}
-              placeholder={"g\nun"}
+              placeholder={"kg\nL"}
               onChange={(e) => setText({ ...text, units: e.target.value })}
             />
           </Field>

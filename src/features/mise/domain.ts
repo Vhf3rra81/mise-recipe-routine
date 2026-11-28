@@ -76,6 +76,28 @@ export function decimal(value: string): number | null {
 export function quantity(n: number) {
   return new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 3 }).format(n);
 }
+// Never infer a weight from a count, or a volume from a weight.
+export function normalizeIngredient(ingredient: Ingredient): Ingredient {
+  const unit = ingredient.unit.trim().toLocaleLowerCase("pt-PT");
+  const mass = ["kg", "quilograma", "quilogramas", "quilo", "quilos"];
+  const volume = ["l", "litro", "litros"];
+  if (mass.includes(unit)) return { ...ingredient, unit: "kg" };
+  if (volume.includes(unit)) return { ...ingredient, unit: "L" };
+  const smallMass = ["g", "grama", "gramas"];
+  const smallVolume = ["ml", "mililitro", "mililitros"];
+  const amount = decimal(ingredient.quantity);
+  if (amount && (smallMass.includes(unit) || smallVolume.includes(unit))) {
+    return {
+      ...ingredient,
+      quantity: String(amount / 1000).replace(".", ","),
+      unit: smallMass.includes(unit) ? "kg" : "L",
+    };
+  }
+  return ingredient;
+}
+export function standardIngredientUnit(ingredient: Ingredient) {
+  return ingredient.unit === "kg" || ingredient.unit === "L";
+}
 export type IngredientText = { products: string; quantities: string; units: string };
 const lines = (value: string) => value.split(/\r?\n/).map((line) => line.trim());
 export function ingredientsFromText({ products, quantities, units }: IngredientText): Ingredient[] {
@@ -87,20 +109,23 @@ export function ingredientsFromText({ products, quantities, units }: IngredientT
   for (let i = 0; i < count; i++) {
     const product = productLines[i] ?? "";
     if (!product) continue;
-    out.push({
-      id: crypto.randomUUID(),
-      product,
-      quantity: quantityLines[i] ?? "",
-      unit: unitLines[i] ?? "",
-    });
+    out.push(
+      normalizeIngredient({
+        id: crypto.randomUUID(),
+        product,
+        quantity: quantityLines[i] ?? "",
+        unit: unitLines[i] ?? "",
+      }),
+    );
   }
   return out;
 }
 export function ingredientsToText(ingredients: Ingredient[]): IngredientText {
+  const normalized = ingredients.map(normalizeIngredient);
   return {
-    products: ingredients.map((i) => i.product).join("\n"),
-    quantities: ingredients.map((i) => i.quantity).join("\n"),
-    units: ingredients.map((i) => i.unit).join("\n"),
+    products: normalized.map((i) => i.product).join("\n"),
+    quantities: normalized.map((i) => i.quantity).join("\n"),
+    units: normalized.map((i) => i.unit).join("\n"),
   };
 }
 export type ShoppingRow = {
@@ -146,17 +171,18 @@ export function shopping(data: Data, start: string, end: string) {
         date: item.date,
         area: "recipes",
       });
-    for (const ingredient of recipe.ingredients) {
+    for (const storedIngredient of recipe.ingredients) {
+      const ingredient = normalizeIngredient(storedIngredient);
       const amount = decimal(ingredient.quantity);
-      if (!amount || !ingredient.product.trim() || !ingredient.unit.trim()) {
+      if (!amount || !ingredient.product.trim() || !standardIngredientUnit(ingredient)) {
         warnings.push({
-          message: `${recipe.name} — ${ingredient.product || "ingrediente"}: quantidade ou unidade por preencher/interpretar.`,
+          message: `${recipe.name} — ${ingredient.product || "ingrediente"}: indique uma quantidade válida em kg (sólidos) ou L (líquidos).`,
           date: item.date,
           area: "recipes",
         });
         continue;
       }
-      const unit = ingredient.unit.trim().toLocaleLowerCase("pt-PT");
+      const unit = ingredient.unit;
       const key = `${ingredient.product.trim().toLocaleLowerCase("pt-PT")}|${unit}`;
       const row = map.get(key) ?? {
         product: ingredient.product.trim(),
