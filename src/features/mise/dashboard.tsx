@@ -33,7 +33,6 @@ export function Dashboard() {
     {
       name: "Em produção",
       value:
-        productions.filter((p) => p.type === "Produção").length +
         tasks.filter((t) => t.type === "Produção").length,
       detail: "Preparações planeadas",
       icon: CookingPot,
@@ -42,7 +41,6 @@ export function Dashboard() {
     {
       name: "Descongelação",
       value:
-        productions.filter((p) => p.type === "Descongelação").length +
         tasks.filter((t) => t.type === "Descongelação").length,
       detail: "Para o serviço de hoje",
       icon: Snowflake,
