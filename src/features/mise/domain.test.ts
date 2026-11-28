@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   shopping,
   decimal,
+  quantity,
   monday,
   addDays,
   ingredientsFromText,
@@ -182,6 +183,7 @@ describe("Unidades de ingredientes", () => {
     const item = normalizeIngredient({ id: "a", product: "Sal", quantity: "0,5", unit: "g" });
     expect(item.unit).toBe("kg");
     expect(decimal(item.quantity)).toBe(0.0005);
+    expect(quantity(0.0005)).toBe("0,0005");
   });
   it("regista líquidos em L, incluindo a grafia e conversão de ml", () => {
     const items = ingredientsFromText({

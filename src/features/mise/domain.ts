@@ -74,7 +74,7 @@ export function decimal(value: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 export function quantity(n: number) {
-  return new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 3 }).format(n);
+  return new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 12 }).format(n);
 }
 // Never infer a weight from a count, or a volume from a weight.
 export function normalizeIngredient(ingredient: Ingredient): Ingredient {
