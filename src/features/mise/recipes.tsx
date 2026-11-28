@@ -317,7 +317,6 @@ export function Recipes() {
   const [importOpen, setImportOpen] = useState(false);
   const [webURL, setWebURL] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const folder = useRef<HTMLInputElement>(null);
   async function importFiles(list: FileList | File[] | null) {
     if (!list?.length) return;
     setImporting(true);
@@ -449,7 +448,7 @@ export function Recipes() {
       <Modal
         open={importOpen}
         onClose={() => { if (!importing) setImportOpen(false); }}
-        title="Importar fichas e ficheiros"
+        title="Importar receitas"
         description="Importe qualquer formato. Cada ficheiro pode criar uma ficha ou ser associado a uma existente."
       >
         <Field label="Destino dos ficheiros">
@@ -467,10 +466,6 @@ export function Recipes() {
             <Upload />
             {importing ? "A importar…" : "Escolher ficheiros"}
           </Button>
-          <Button disabled={importing} variant="outline" onClick={() => folder.current?.click()}>
-            <FolderOpen />
-            Escolher pasta
-          </Button>
         </div>
         <input
           hidden
@@ -479,16 +474,8 @@ export function Recipes() {
           multiple
           onChange={(e) => void importFiles(e.target.files)}
         />
-        <input
-          hidden
-          ref={folder}
-          type="file"
-          multiple
-          {...{ webkitdirectory: "" }}
-          onChange={(e) => void importFiles(e.target.files)}
-        />
         <p className="hint">
-          A seleção de pastas depende do navegador. Os ficheiros ficam guardados localmente, sem
+          Os ficheiros ficam guardados localmente, sem
           interpretação automática dos ingredientes.
         </p>
         <form onSubmit={(e) => { e.preventDefault(); void importWebFile(); }}>
