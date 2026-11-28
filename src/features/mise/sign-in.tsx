@@ -23,7 +23,9 @@ export function SignInPanel() {
   if (auth.user) {
     return (
       <div className="signin-panel">
-        <p>Sessão iniciada como <strong>{auth.name}</strong>.</p>
+        <p>
+          Sessão iniciada como <strong>{auth.name}</strong>.
+        </p>
         <Button onClick={() => navigate({ to: "/plano" })}>Abrir a Mise</Button>
       </div>
     );
@@ -34,10 +36,14 @@ export function SignInPanel() {
     setInfo("");
     const parsed = schema.safeParse(form);
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Dados inválidos.");
-    if (mode === "criar" && !parsed.data.username) return setError("Indique um nome de utilizador.");
+    if (mode === "criar" && !parsed.data.username)
+      return setError("Indique um nome de utilizador.");
     setBusy(true);
     const { username, email, password } = parsed.data;
-    const err = mode === "entrar" ? await auth.signIn(email, password) : await auth.signUp(username, email, password);
+    const err =
+      mode === "entrar"
+        ? await auth.signIn(email, password)
+        : await auth.signUp(username, email, password);
     setBusy(false);
     if (err) return setError(err);
     if (mode === "criar") {
@@ -45,23 +51,73 @@ export function SignInPanel() {
       setMode("entrar");
     } else navigate({ to: "/plano" });
   }
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [k]: e.target.value });
   return (
-    <form className="signin-panel" onSubmit={submit} aria-label={mode === "entrar" ? "Entrar" : "Criar conta"}>
+    <form
+      className="signin-panel"
+      onSubmit={submit}
+      aria-label={mode === "entrar" ? "Entrar" : "Criar conta"}
+    >
       <h3>{mode === "entrar" ? "Entrar na Mise" : "Criar conta"}</h3>
       {mode === "criar" && (
-        <label>Nome de utilizador<VoiceInput label="Nome de utilizador"><Input id="username" autoComplete="username" value={form.username} onChange={set("username")} /></VoiceInput></label>
+        <label>
+          Nome de utilizador
+          <VoiceInput label="Nome de utilizador">
+            <Input
+              id="username"
+              autoComplete="username"
+              value={form.username}
+              onChange={set("username")}
+            />
+          </VoiceInput>
+        </label>
       )}
-      <label>E-mail<Input type="email" autoComplete="email" value={form.email} onChange={set("email")} /></label>
-      <label>Palavra-passe<Input type="password" autoComplete={mode === "entrar" ? "current-password" : "new-password"} value={form.password} onChange={set("password")} /></label>
-      {error && <p role="alert" className="signin-error">{error}</p>}
-      {info && <p role="status" className="signin-info">{info}</p>}
-      <Button type="submit" disabled={busy}>{busy ? "Aguarde…" : mode === "entrar" ? "Entrar" : "Criar conta"}</Button>
-      <Button type="button" variant="link" onClick={() => { setMode(mode === "entrar" ? "criar" : "entrar"); setError(""); }}>
+      <label>
+        E-mail
+        <Input type="email" autoComplete="email" value={form.email} onChange={set("email")} />
+      </label>
+      <label>
+        Palavra-passe
+        <Input
+          type="password"
+          autoComplete={mode === "entrar" ? "current-password" : "new-password"}
+          value={form.password}
+          onChange={set("password")}
+        />
+      </label>
+      {error && (
+        <p role="alert" className="signin-error">
+          {error}
+        </p>
+      )}
+      {info && (
+        <p role="status" className="signin-info">
+          {info}
+        </p>
+      )}
+      <Button type="submit" disabled={busy}>
+        {busy ? "Aguarde…" : mode === "entrar" ? "Entrar" : "Criar conta"}
+      </Button>
+      <Button
+        type="button"
+        variant="link"
+        onClick={() => {
+          setMode(mode === "entrar" ? "criar" : "entrar");
+          setError("");
+        }}
+      >
         {mode === "entrar" ? "Primeira vez? Criar conta" : "Já tem conta? Entrar"}
       </Button>
       <div className="signin-trial">
-        <Button type="button" variant="outline" onClick={() => { auth.startTrial(); navigate({ to: "/plano" }); }}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            auth.startTrial();
+            navigate({ to: "/plano" });
+          }}
+        >
           Experimentar sem conta
         </Button>
         <small>Versão de experiência: pode ver todas as áreas, mas nada é gravado.</small>

@@ -33,7 +33,22 @@ export const navigation = [
   { to: "/compras", label: "Compras", icon: ShoppingBasket },
 ] as const;
 export function Wordmark() {
-  return <span className="wordmark" role="img" aria-label="Mise"><span aria-hidden="true">M<span className="knife-i"><svg viewBox="0 0 18 52" aria-hidden="true"><path d="M13 1C5 8 2 20 2 32h11V1Z" fill="currentColor"/><path d="M8 34h5v15a2.5 2.5 0 0 1-5 0V34Z" fill="currentColor"/><path d="M5 30h6M10.5 38v1m0 5v1" className="knife-detail"/></svg></span>se</span><span className="brand-line" aria-hidden="true"/></span>;
+  return (
+    <span className="wordmark" role="img" aria-label="Mise">
+      <span aria-hidden="true">
+        M
+        <span className="knife-i">
+          <svg viewBox="0 0 18 52" aria-hidden="true">
+            <path d="M13 1C5 8 2 20 2 32h11V1Z" fill="currentColor" />
+            <path d="M8 34h5v15a2.5 2.5 0 0 1-5 0V34Z" fill="currentColor" />
+            <path d="M5 30h6M10.5 38v1m0 5v1" className="knife-detail" />
+          </svg>
+        </span>
+        se
+      </span>
+      <span className="brand-line" aria-hidden="true" />
+    </span>
+  );
 }
 export function Brand() {
   return (
@@ -60,7 +75,9 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="access-gate">
         <Brand />
         <p>Entre com a sua conta ou experimente a Mise sem conta.</p>
-        <Button asChild><Link to="/">Entrar ou criar conta</Link></Button>
+        <Button asChild>
+          <Link to="/">Entrar ou criar conta</Link>
+        </Button>
       </div>
     );
   }
@@ -124,7 +141,11 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link to="/">Criar conta</Link> para usar a Mise a 100%.
             </p>
           )}
-          {!store.ready || !auth.ready ? <p role="status">A abrir o seu caderno de cozinha…</p> : children}
+          {!store.ready || !auth.ready ? (
+            <p role="status">A abrir o seu caderno de cozinha…</p>
+          ) : (
+            children
+          )}
         </main>
         <footer className="workspace-footer no-print">
           <CopyrightNotice />
@@ -273,12 +294,20 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   const control = isValidElement(children)
     ? cloneElement(children as ReactElement<VoiceControlProps>, { id })
     : null;
-  const canDictate = control && ["input", "textarea", "select"].includes(String(control.type))
-    && !["file", "hidden", "password", "email", "checkbox", "radio"].includes(control.props.type ?? "");
+  const canDictate =
+    control &&
+    ["input", "textarea", "select"].includes(String(control.type)) &&
+    !["file", "hidden", "password", "email", "checkbox", "radio"].includes(
+      control.props.type ?? "",
+    );
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      {canDictate && control ? <VoiceInput label={label}>{control}</VoiceInput> : control ?? children}
+      {canDictate && control ? (
+        <VoiceInput label={label}>{control}</VoiceInput>
+      ) : (
+        (control ?? children)
+      )}
     </div>
   );
 }

@@ -3,7 +3,9 @@ import { voiceValue } from "./voice-values";
 
 describe("Introdução por voz", () => {
   it("preserva nomes, instruções e notas", () => {
-    expect(voiceValue("Saltear os legumes durante cinco minutos.", "text")).toBe("Saltear os legumes durante cinco minutos.");
+    expect(voiceValue("Saltear os legumes durante cinco minutos.", "text")).toBe(
+      "Saltear os legumes durante cinco minutos.",
+    );
   });
   it("converte pessoas e quantidades ditadas em português", () => {
     expect(voiceValue("vinte e quatro", "numeric")).toBe("24");
@@ -14,7 +16,9 @@ describe("Introdução por voz", () => {
     expect(voiceValue("muitas pessoas", "numeric")).toBeNull();
   });
   it("converte datas sem aceitar dias inexistentes", () => {
-    expect(voiceValue("vinte e oito de novembro de dois mil e vinte e seis", "date")).toBe("2026-11-28");
+    expect(voiceValue("vinte e oito de novembro de dois mil e vinte e seis", "date")).toBe(
+      "2026-11-28",
+    );
     expect(voiceValue("28/11/2026", "date")).toBe("2026-11-28");
     expect(voiceValue("31 de fevereiro de 2026", "date")).toBeNull();
   });
@@ -25,9 +29,16 @@ describe("Introdução por voz", () => {
     expect(voiceValue("vinte e cinco horas", "time")).toBeNull();
   });
   it("seleciona apenas opções existentes e inequívocas", () => {
-    expect(voiceValue("manhã", "select", [{ label: "Manhã", value: "Manhã" }, { label: "Noite", value: "Noite" }])).toBe("Manhã");
+    expect(
+      voiceValue("manhã", "select", [
+        { label: "Manhã", value: "Manhã" },
+        { label: "Noite", value: "Noite" },
+      ]),
+    ).toBe("Manhã");
     expect(voiceValue("segunda", "select", [{ label: "Segunda-feira", value: "0" }])).toBe("0");
     expect(voiceValue("Sopa", "select", [{ label: "Sopa", value: "recipe-id" }])).toBe("recipe-id");
-    expect(voiceValue("Outra receita", "select", [{ label: "Sopa", value: "recipe-id" }])).toBeNull();
+    expect(
+      voiceValue("Outra receita", "select", [{ label: "Sopa", value: "recipe-id" }]),
+    ).toBeNull();
   });
 });
