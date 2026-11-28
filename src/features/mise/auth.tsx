@@ -18,7 +18,9 @@ type Auth = {
   signUp: (name: string, email: string, password: string) => Promise<string>;
   signOut: () => Promise<void>;
 };
-const Ctx = createContext<Auth | null>(null);
+// Mantém o mesmo contexto entre recarregamentos do editor, para não perder a sessão.
+const g = globalThis as { __miseAuthCtx?: ReturnType<typeof createContext<Auth | null>> };
+const Ctx = (g.__miseAuthCtx ??= createContext<Auth | null>(null));
 
 function message(e: { message: string } | null) {
   if (!e) return "";
