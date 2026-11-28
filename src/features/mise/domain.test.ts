@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { shopping, decimal, monday, addDays, type Data } from "./domain";
+import {
+  shopping,
+  decimal,
+  monday,
+  addDays,
+  ingredientsFromText,
+  ingredientsToText,
+  type Data,
+} from "./domain";
 
 function fixture(): Data {
   return {
@@ -44,6 +52,45 @@ function fixture(): Data {
     ],
   };
 }
+describe("Ingredientes em caixas de texto", () => {
+  it("lê uma linha por ingrediente a partir das três caixas", () => {
+    const list = ingredientsFromText({
+      products: "Cenoura\nAlho\nAzeite",
+      quantities: "500\n2\n30",
+      units: "g\nun\nml",
+    });
+    expect(list.map((i) => [i.product, i.quantity, i.unit])).toEqual([
+      ["Cenoura", "500", "g"],
+      ["Alho", "2", "un"],
+      ["Azeite", "30", "ml"],
+    ]);
+  });
+
+  it("ignora linhas sem produto e completa quantidades e unidades em falta", () => {
+    const list = ingredientsFromText({
+      products: "Cenoura\n\nAlho",
+      quantities: "500",
+      units: "",
+    });
+    expect(list.map((i) => [i.product, i.quantity, i.unit])).toEqual([
+      ["Cenoura", "500", ""],
+      ["Alho", "", ""],
+    ]);
+  });
+
+  it("converte a lista existente de volta às três caixas", () => {
+    const text = ingredientsToText([
+      { id: "a", product: "Cenoura", quantity: "500", unit: "g" },
+      { id: "b", product: "Alho", quantity: "2", unit: "un" },
+    ]);
+    expect(text).toEqual({ products: "Cenoura\nAlho", quantities: "500\n2", units: "g\nun" });
+  });
+
+  it("mantém as quantidades tal como foram escritas para a regra de compras", () => {
+    const list = ingredientsFromText({ products: "Cenoura", quantities: "1,5", units: "kg" });
+    expect(decimal(list[0]?.quantity ?? "")).toBe(1.5);
+  });
+});
 describe("Regras de compras da Mise", () => {
   it("calcula quantidade da ficha × pessoas / rendimento, não uma porção fixa", () => {
     const result = shopping(fixture(), "2026-11-28", "2026-11-28");

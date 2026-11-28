@@ -10,6 +10,8 @@
 - [x] Testes das regras e verificação dos fluxos em computador/telemóvel.
 - [x] Importação de ficheiros web por endereço, mantendo ficheiros/pastas locais.
 - [x] Plano de hoje apenas como resumo, sem ações de adicionar.
+- [x] Ingredientes em três caixas (Produtos, Quantidades, Unidades), uma linha por ingrediente, sem adicionar produto a produto.
+- [x] Nas fichas técnicas, apenas «Nova ficha» como criação; retirar a importação de fichas.
 
 Limites verificados: modo local sem contas/sincronização; anexos sem extração automática; importação web de documentos públicos depende de permissão de transferência do site (CORS), com alternativa local; voz depende de suporte/permissão e não foi ensaiada com microfone real; chamada de impressão verificada, diálogo do sistema não observável no ensaio automático.- [x] Botão «Fechar sessão» no topo da aplicação
 - [x] Entrada com utilizador e palavra-passe na página de apresentação

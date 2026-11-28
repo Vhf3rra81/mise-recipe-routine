@@ -701,14 +701,13 @@ textarea {
   background: var(--paper);
   color: var(--terracotta);
 }
-.ingredient-line {
+.ingredient-block {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 36px;
-  gap: 8px;
-  align-items: end;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 15px;
 }
-.ingredient-line .field {
-  margin: 6px 0;
+.ingredient-block textarea {
+  min-height: 110px;
 }
 .file-list {
   display: flex;
@@ -1075,14 +1074,12 @@ textarea {
     width: calc(100% - 24px);
     padding: 22px 17px;
   }
-  .ingredient-line {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px;
-    gap: 5px;
+  .ingredient-block {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
-  .ingredient-line .field:first-child {
-    grid-column: 1 / -1;
-  }
-  .ingredient-line input {
+  .ingredient-block textarea {
+    min-height: 88px;
     padding: 8px 5px;
     font-size: 11px;
   }
@@ -1127,7 +1124,8 @@ textarea {
     inset: auto 0 0;
     width: 100%;
     height: calc(72px + env(safe-area-inset-bottom, 0px));
-    padding: 6px max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px));
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+      max(8px, env(safe-area-inset-left, 0px));
     border: 0;
     border-top: 1px solid var(--border);
   }

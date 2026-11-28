@@ -1,10 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
-import { BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X, Globe } from "lucide-react";
+import { BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise, openFile } from "./store";
-import { decimal, type Recipe, type Ingredient } from "./domain";
+import { decimal, ingredientsFromText, ingredientsToText, type Recipe } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
-import { downloadRecipeFile } from "./import-file";
 export function newRecipe(): Recipe {
   return {
     id: crypto.randomUUID(),
@@ -16,9 +15,6 @@ export function newRecipe(): Recipe {
     notes: "",
     attachments: [],
   };
-}
-function ingredient(): Ingredient {
-  return { id: crypto.randomUUID(), product: "", quantity: "", unit: "g" };
 }
 export function RecipeDetails({ recipe }: { recipe: Recipe }) {
   const { notify } = useMise();
@@ -93,6 +89,7 @@ export function RecipeEditor({
 }) {
   const { save } = useMise();
   const [draft, setDraft] = useState(initial);
+  const [text, setText] = useState(() => ingredientsToText(initial.ingredients));
   const [files, setFiles] = useState<{ id: string; file: File }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -114,12 +111,6 @@ export function RecipeEditor({
       ],
     }));
   }
-  function changeIngredient(id: string, key: keyof Ingredient, value: string) {
-    setDraft((d) => ({
-      ...d,
-      ingredients: d.ingredients.map((i) => (i.id === id ? { ...i, [key]: value } : i)),
-    }));
-  }
   return (
     <Modal
       open
@@ -131,18 +122,22 @@ export function RecipeEditor({
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
+          const ingredients = ingredientsFromText(text);
           if (draft.yield && !decimal(draft.yield)) {
             setError("Introduza uma base de pessoas superior a zero.");
             setBusy(false);
             return;
           }
           const ok = await save(
-            (d) => ({ ...d, recipes: [...d.recipes.filter((r) => r.id !== draft.id), draft] }),
+            (d) => ({
+              ...d,
+              recipes: [...d.recipes.filter((r) => r.id !== draft.id), { ...draft, ingredients }],
+            }),
             files.filter((f) => draft.attachments.some((a) => a.id === f.id)),
           );
           setBusy(false);
           if (ok) {
-            onSaved?.(draft);
+            onSaved?.({ ...draft, ingredients });
             onClose();
           }
         }}
@@ -178,60 +173,36 @@ export function RecipeEditor({
         )}
         <div className="section-title">
           <h2>Ingredientes</h2>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              setDraft({ ...draft, ingredients: [...draft.ingredients, ingredient()] })
-            }
-          >
-            <Plus />
-            Ingrediente
-          </Button>
         </div>
-        {draft.ingredients.map((i) => (
-          <div className="ingredient-line" key={i.id}>
-            <Field label="Produto">
-              <input
-                required
-                value={i.product}
-                onChange={(e) => changeIngredient(i.id, "product", e.target.value)}
-              />
-            </Field>
-            <Field label="Quantidade">
-              <input
-                value={i.quantity}
-                inputMode="decimal"
-                onChange={(e) => changeIngredient(i.id, "quantity", e.target.value)}
-              />
-            </Field>
-            <Field label="Unidade">
-              <input
-                value={i.unit}
-                list="units"
-                onChange={(e) => changeIngredient(i.id, "unit", e.target.value)}
-              />
-            </Field>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Eliminar ingrediente"
-              onClick={() =>
-                setDraft({ ...draft, ingredients: draft.ingredients.filter((x) => x.id !== i.id) })
-              }
-            >
-              <X />
-            </Button>
-          </div>
-        ))}
-        <datalist id="units">
-          {["g", "kg", "ml", "l", "un", "dose", "colher"].map((u) => (
-            <option key={u} value={u} />
-          ))}
-        </datalist>
-        {draft.ingredients.some((i) => !decimal(i.quantity)) && (
+        <div className="ingredient-block">
+          <Field label="Produtos">
+            <textarea
+              value={text.products}
+              placeholder={"Cenoura\nAlho"}
+              onChange={(e) => setText({ ...text, products: e.target.value })}
+            />
+          </Field>
+          <Field label="Quantidades">
+            <textarea
+              value={text.quantities}
+              inputMode="decimal"
+              placeholder={"500\n2"}
+              onChange={(e) => setText({ ...text, quantities: e.target.value })}
+            />
+          </Field>
+          <Field label="Unidades">
+            <textarea
+              value={text.units}
+              placeholder={"g\nun"}
+              onChange={(e) => setText({ ...text, units: e.target.value })}
+            />
+          </Field>
+        </div>
+        <p className="hint">
+          Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de
+          Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.
+        </p>
+        {ingredientsFromText(text).some((i) => !decimal(i.quantity)) && (
           <p className="warning">
             As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em
             Compras.
@@ -311,60 +282,7 @@ export function Recipes() {
   const [draft, setDraft] = useState<Recipe | null>(null);
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Recipe | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [importError, setImportError] = useState("");
-  const [target, setTarget] = useState("new");
-  const [importOpen, setImportOpen] = useState(false);
-  const [webURL, setWebURL] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  async function importFiles(list: FileList | File[] | null) {
-    if (!list?.length) return;
-    setImporting(true);
-    setImportError("");
-    const files = Array.from(list).map((file) => ({ id: crypto.randomUUID(), file }));
-    const ok = await save((d) => {
-      const recipes = [...d.recipes];
-      for (const f of files) {
-        const attachment = {
-          id: f.id,
-          name: f.file.name,
-          type: f.file.type || f.file.name.split(".").pop() || "ficheiro",
-        };
-        if (target === "new") {
-          recipes.push({
-            ...newRecipe(),
-            name: f.file.name.replace(/\.[^.]+$/, ""),
-            attachments: [attachment],
-          });
-        } else {
-          const index = recipes.findIndex((r) => r.id === target);
-          const r = recipes[index];
-          if (r) recipes[index] = { ...r, attachments: [...r.attachments, attachment] };
-          else throw new Error("A ficha selecionada já não está disponível.");
-        }
-      }
-      return { ...d, recipes };
-    }, files);
-    setImporting(false);
-    if (ok) {
-      setImportOpen(false);
-      notify(
-        `${files.length} ficheiro(s) importado(s) e guardado(s). Preencha rendimento e ingredientes para calcular as compras.`,
-      );
-    } else setImportError("Importação não concluída. Verifique o armazenamento e tente novamente.");
-  }
-  async function importWebFile() {
-    setImporting(true);
-    setImportError("");
-    try {
-      const file = await downloadRecipeFile(webURL);
-      await importFiles([file]);
-    } catch (e) {
-      setImportError(e instanceof Error ? e.message : "Não foi possível importar o ficheiro web.");
-    } finally {
-      setImporting(false);
-    }
-  }
   const recipes = data.recipes.filter((r) =>
     `${r.name} ${r.category}`
       .toLocaleLowerCase("pt-PT")
@@ -379,10 +297,6 @@ export function Recipes() {
         description="As suas receitas, ingredientes e documentos. Sempre à mão."
         art="recipes"
       >
-        <Button variant="outline" onClick={() => setImportOpen(true)}>
-          <Upload />
-          Importar
-        </Button>
         <Button onClick={() => setDraft(newRecipe())}>
           <Plus />
           Nova ficha
@@ -440,67 +354,11 @@ export function Recipes() {
           text={
             search
               ? "Experimente outro nome ou categoria."
-              : "Crie uma ficha ou importe os documentos da sua cozinha."
+              : "Crie uma ficha para registar uma receita da sua cozinha."
           }
         />
       )}
       {draft && <RecipeEditor initial={draft} onClose={() => setDraft(null)} />}
-      <Modal
-        open={importOpen}
-        onClose={() => { if (!importing) setImportOpen(false); }}
-        title="Importar receitas"
-        description="Importe qualquer formato. Cada ficheiro pode criar uma ficha ou ser associado a uma existente."
-      >
-        <Field label="Destino dos ficheiros">
-          <select disabled={importing} value={target} onChange={(e) => setTarget(e.target.value)}>
-            <option value="new">Criar uma ficha por ficheiro</option>
-            {data.recipes.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <div className="heading-actions">
-          <Button disabled={importing} onClick={() => input.current?.click()}>
-            <Upload />
-            {importing ? "A importar…" : "Escolher ficheiros"}
-          </Button>
-        </div>
-        <input
-          hidden
-          ref={input}
-          type="file"
-          multiple
-          onChange={(e) => void importFiles(e.target.files)}
-        />
-        <p className="hint">
-          Os ficheiros ficam guardados localmente, sem
-          interpretação automática dos ingredientes.
-        </p>
-        <form onSubmit={(e) => { e.preventDefault(); void importWebFile(); }}>
-          <Field label="Endereço web do ficheiro">
-            <input
-              type="url"
-              required
-              disabled={importing}
-              value={webURL}
-              placeholder="https://…/ficha.pdf"
-              onChange={(e) => setWebURL(e.target.value)}
-            />
-          </Field>
-          <Button disabled={importing || !webURL.trim()} type="submit" variant="outline">
-            <Globe />
-            {importing ? "A importar…" : "Importar da web"}
-          </Button>
-          <p className="hint">Endereço direto de um documento público. Se o site bloquear a transferência, descarregue o ficheiro e importe-o do seu dispositivo.</p>
-        </form>
-        {importError && (
-          <p className="warning" role="alert">
-            {importError}
-          </p>
-        )}
-      </Modal>
       <ConfirmDelete
         open={!!remove}
         onClose={() => setRemove(null)}

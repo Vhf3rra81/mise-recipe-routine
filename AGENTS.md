@@ -33,7 +33,8 @@ use the editor.
 - Store local application records and attachment blobs in IndexedDB, committing before updating React state; this keeps the explicitly local mode durable and prevents false save confirmations.
 - Keep shopping calculations in a pure shared domain module and derive them from recipe IDs, planned production dates and the shared people map; this prevents divergent shopping data.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
-- Download web attachments in the browser without credentials and save them through the existing IndexedDB transaction; this preserves local mode and exposes cross-origin failures without pretending a URL was imported.
+- Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
+- Ingredient lines are entered in bulk through three parallel text areas (products, quantities, units) converted by a pure domain helper; this avoids one-by-one product entry while keeping the stored ingredient shape unchanged.
 
 - Accounts use Lovable Cloud email/password auth only to gate access; kitchen data stays in IndexedDB and the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
 - Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.

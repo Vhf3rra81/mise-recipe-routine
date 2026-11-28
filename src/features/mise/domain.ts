@@ -76,6 +76,33 @@ export function decimal(value: string): number | null {
 export function quantity(n: number) {
   return new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 3 }).format(n);
 }
+export type IngredientText = { products: string; quantities: string; units: string };
+const lines = (value: string) => value.split(/\r?\n/).map((line) => line.trim());
+export function ingredientsFromText({ products, quantities, units }: IngredientText): Ingredient[] {
+  const productLines = lines(products);
+  const quantityLines = lines(quantities);
+  const unitLines = lines(units);
+  const count = Math.max(productLines.length, quantityLines.length, unitLines.length);
+  const out: Ingredient[] = [];
+  for (let i = 0; i < count; i++) {
+    const product = productLines[i] ?? "";
+    if (!product) continue;
+    out.push({
+      id: crypto.randomUUID(),
+      product,
+      quantity: quantityLines[i] ?? "",
+      unit: unitLines[i] ?? "",
+    });
+  }
+  return out;
+}
+export function ingredientsToText(ingredients: Ingredient[]): IngredientText {
+  return {
+    products: ingredients.map((i) => i.product).join("\n"),
+    quantities: ingredients.map((i) => i.quantity).join("\n"),
+    units: ingredients.map((i) => i.unit).join("\n"),
+  };
+}
 export type ShoppingRow = {
   product: string;
   unit: string;
