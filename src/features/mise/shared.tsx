@@ -1,0 +1,291 @@
+import { cloneElement, isValidElement, useId, type ReactNode, type ReactElement } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
+import {
+  ArrowUpRight,
+  BookOpen,
+  CalendarDays,
+  ChefHat,
+  ClipboardList,
+  CookingPot,
+  Leaf,
+  ShoppingBasket,
+  HardDrive,
+  ChevronRight,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import kitchen from "@/assets/kitchen.jpg";
+import tasksArt from "@/assets/tasks.jpg";
+import recipesArt from "@/assets/recipes.jpg";
+import shoppingArt from "@/assets/shopping.jpg";
+import { formatDate, today } from "./domain";
+import { useMise } from "./store";
+export const navigation = [
+  { to: "/plano", label: "Plano de hoje", icon: CalendarDays },
+  { to: "/tarefas", label: "Tarefas diárias", icon: ClipboardList },
+  { to: "/fichas", label: "Fichas técnicas", icon: BookOpen },
+  { to: "/mise", label: "Mise-en-place", icon: CookingPot },
+  { to: "/compras", label: "Compras", icon: ShoppingBasket },
+] as const;
+export function Brand() {
+  return (
+    <span className="brand">
+      <ChefHat aria-hidden="true" />
+      <span>
+        M<span className="knife-i">i</span>se
+        <span className="brand-line" />
+      </span>
+    </span>
+  );
+}
+export function Shell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const store = useMise();
+  return (
+    <div className="app-shell">
+      <aside className="sidebar no-print">
+        <Link to="/" aria-label="Mise, início">
+          <Brand />
+        </Link>
+        <div className="sidebar-caption">A SUA COZINHA, EM ORDEM</div>
+        <nav aria-label="Navegação principal">
+          {navigation.map((n) => (
+            <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild key={n.to}>
+              <Link to={n.to} className={pathname === n.to ? "nav-item active" : "nav-item"}>
+                <n.icon />
+                <span>{n.label}</span>
+                {pathname === n.to && <ChevronRight className="nav-chevron" />}
+              </Link>
+            </Button>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <Leaf />
+          <p>
+            Um bom serviço começa
+            <br />
+            com uma boa preparação.
+          </p>
+          <div className="local-tag">
+            <HardDrive /> Modo local
+          </div>
+          <Link to="/">
+            Apresentação <ArrowUpRight size={14} />
+          </Link>
+        </div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar no-print">
+          <span>O seu espaço de cozinha</span>
+          <div>
+            <CalendarDays size={16} />
+            <span>{formatDate(today(), true)}</span>
+            <span className="avatar">M</span>
+          </div>
+        </header>
+        <main className="main-content">
+          {!store.ready ? <p role="status">A abrir o seu caderno de cozinha…</p> : children}
+        </main>
+        <footer className="workspace-footer no-print">
+          <span>Mise · Feito para o ritmo da sua cozinha</span>
+          <span>
+            <span className="status-dot" /> Dados guardados apenas neste navegador
+          </span>
+        </footer>
+      </div>
+      {store.error && (
+        <div className="toast error" role="alert">
+          {store.error}
+          <Button variant="ghost" size="sm" onClick={() => window.location.reload()}>
+            Tentar novamente
+          </Button>
+        </div>
+      )}
+      {store.notice && (
+        <div className="toast" role="status">
+          {store.notice}
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Fechar mensagem"
+            onClick={() => store.notify("")}
+          >
+            ×
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+export function PageHeading({
+  eyebrow,
+  title,
+  description,
+  children,
+  art = "plan",
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  children?: ReactNode;
+  art?: string;
+}) {
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow">{eyebrow}</div>
+          <h1>{title}</h1>
+          <p>{description}</p>
+        </div>
+        <div className="heading-actions no-print">{children}</div>
+      </div>
+      <div className={`kitchen-band art-${art}`}>
+        <img
+          src={
+            art === "tasks"
+              ? tasksArt
+              : art === "recipes"
+                ? recipesArt
+                : art === "shopping"
+                  ? shoppingArt
+                  : kitchen
+          }
+          width={1536}
+          height={768}
+          alt=""
+        />
+        <div>
+          <span className="eyebrow">
+            {art === "plan" ? "CADA COISA NO SEU LUGAR" : "O CADERNO DA SUA COZINHA"}
+          </span>
+          <h2>
+            {art === "plan"
+              ? "Preparar bem. Servir melhor."
+              : art === "tasks"
+                ? "Tudo pronto, a seu tempo."
+                : art === "recipes"
+                  ? "O saber que fica."
+                  : art === "mise"
+                    ? "Antes do primeiro pedido."
+                    : "Só o que a cozinha precisa."}
+          </h2>
+          <p>
+            {art === "plan"
+              ? "Um olhar sobre o dia, para uma cozinha mais tranquila."
+              : "Do planeamento ao serviço, sem perder o fio à meada."}
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
+export function Empty({
+  icon: Icon = ClipboardList,
+  title,
+  text,
+  children,
+}: {
+  icon?: typeof ClipboardList;
+  title: string;
+  text: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="empty">
+      <Icon />
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {children}
+    </div>
+  );
+}
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        if (!v) onClose();
+      }}
+    >
+      <DialogContent className="mise-modal">
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {isValidElement(children)
+        ? cloneElement(children as ReactElement<{ id: string }>, { id })
+        : children}
+    </div>
+  );
+}
+export function Actions({ edit, remove }: { edit: () => void; remove: () => void }) {
+  return (
+    <div className="item-actions">
+      <Button variant="ghost" size="icon" aria-label="Editar" title="Editar" onClick={edit}>
+        <Pencil />
+      </Button>
+      <Button variant="ghost" size="icon" aria-label="Eliminar" title="Eliminar" onClick={remove}>
+        <Trash2 />
+      </Button>
+    </div>
+  );
+}
+export function ConfirmDelete({
+  open,
+  onClose,
+  onConfirm,
+  text,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  text: string;
+}) {
+  return (
+    <Modal open={open} onClose={onClose} title="Confirmar eliminação" description={text}>
+      <div className="form-actions">
+        <Button variant="outline" onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button variant="destructive" onClick={onConfirm}>
+          Eliminar
+        </Button>
+      </div>
+    </Modal>
+  );
+}
+export function meta(title: string, description: string) {
+  return {
+    meta: [
+      { title: `${title} · Mise` },
+      { name: "description", content: description },
+      { property: "og:title", content: `${title} · Mise` },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  };
+}

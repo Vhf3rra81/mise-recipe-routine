@@ -1,0 +1,151 @@
+export type Ingredient = { id: string; product: string; quantity: string; unit: string };
+export type Attachment = { id: string; name: string; type: string };
+export type Recipe = {
+  id: string;
+  name: string;
+  category: string;
+  yield: string;
+  ingredients: Ingredient[];
+  instructions: string;
+  notes: string;
+  attachments: Attachment[];
+};
+export type Task = {
+  id: string;
+  name: string;
+  date: string;
+  shift: string;
+  time: string;
+  type: string;
+  notes: string;
+};
+export type Production = {
+  id: string;
+  name: string;
+  date: string;
+  type: string;
+  time: string;
+  thawTime: string;
+  notes: string;
+  recipeId: string;
+};
+export type Data = {
+  recipes: Recipe[];
+  tasks: Task[];
+  productions: Production[];
+  people: Record<string, string>;
+};
+export const emptyData: Data = { recipes: [], tasks: [], productions: [], people: {} };
+export const days = [
+  "Segunda-feira",
+  "Terça-feira",
+  "Quarta-feira",
+  "Quinta-feira",
+  "Sexta-feira",
+  "Sábado",
+  "Domingo",
+];
+export function isoDate(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+export function today() {
+  return isoDate(new Date());
+}
+export function monday(value: string) {
+  const d = new Date(`${value}T12:00:00`);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return isoDate(d);
+}
+export function addDays(value: string, count: number) {
+  const d = new Date(`${value}T12:00:00`);
+  d.setDate(d.getDate() + count);
+  return isoDate(d);
+}
+export function formatDate(value: string, long = false) {
+  return new Date(`${value}T12:00:00`).toLocaleDateString(
+    "pt-PT",
+    long ? { day: "numeric", month: "long", year: "numeric" } : { day: "2-digit", month: "short" },
+  );
+}
+export function decimal(value: string): number | null {
+  const clean = value.trim().replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(clean)) return null;
+  const n = Number(clean);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+export function quantity(n: number) {
+  return new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 3 }).format(n);
+}
+export type ShoppingRow = {
+  product: string;
+  unit: string;
+  amount: number;
+  sources: string[];
+  dates: string[];
+};
+export function shopping(data: Data, start: string, end: string) {
+  const map = new Map<string, ShoppingRow>();
+  const warnings: { message: string; date: string; area: "mise" | "recipes" }[] = [];
+  for (const item of data.productions.filter(
+    (p) => p.type === "Produção" && p.date >= start && p.date <= end,
+  )) {
+    const recipe = data.recipes.find((r) => r.id === item.recipeId);
+    if (!recipe) {
+      warnings.push({
+        message: `${item.name}: falta uma ficha técnica associada.`,
+        date: item.date,
+        area: "mise",
+      });
+      continue;
+    }
+    const people = decimal(data.people[item.date] ?? "");
+    const base = decimal(recipe.yield);
+    if (!people)
+      warnings.push({
+        message: `${item.name}: defina o número de pessoas de ${formatDate(item.date)}.`,
+        date: item.date,
+        area: "mise",
+      });
+    if (!base)
+      warnings.push({
+        message: `${recipe.name}: falta um rendimento válido.`,
+        date: item.date,
+        area: "recipes",
+      });
+    if (!people || !base) continue;
+    if (!recipe.ingredients.length)
+      warnings.push({
+        message: `${recipe.name}: não tem ingredientes calculáveis.`,
+        date: item.date,
+        area: "recipes",
+      });
+    for (const ingredient of recipe.ingredients) {
+      const amount = decimal(ingredient.quantity);
+      if (!amount || !ingredient.product.trim() || !ingredient.unit.trim()) {
+        warnings.push({
+          message: `${recipe.name} — ${ingredient.product || "ingrediente"}: quantidade ou unidade por preencher/interpretar.`,
+          date: item.date,
+          area: "recipes",
+        });
+        continue;
+      }
+      const unit = ingredient.unit.trim().toLocaleLowerCase("pt-PT");
+      const key = `${ingredient.product.trim().toLocaleLowerCase("pt-PT")}|${unit}`;
+      const row = map.get(key) ?? {
+        product: ingredient.product.trim(),
+        unit,
+        amount: 0,
+        sources: [],
+        dates: [],
+      };
+      row.amount += (amount * people) / base;
+      if (!row.sources.includes(recipe.name)) row.sources.push(recipe.name);
+      if (!row.dates.includes(item.date)) row.dates.push(item.date);
+      map.set(key, row);
+    }
+  }
+  return {
+    rows: [...map.values()].sort((a, b) => a.product.localeCompare(b.product, "pt-PT")),
+    warnings,
+  };
+}
