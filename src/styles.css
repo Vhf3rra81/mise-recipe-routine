@@ -707,7 +707,8 @@ textarea {
   gap: 0 15px;
 }
 .ingredient-block textarea {
-  min-height: 110px;
+  min-height: 64px;
+  max-height: 140px;
 }
 .file-list {
   display: flex;
@@ -1087,7 +1088,8 @@ textarea {
     gap: 0;
   }
   .ingredient-block textarea {
-    min-height: 88px;
+    min-height: 56px;
+    max-height: 120px;
     padding: 8px 5px;
     font-size: 11px;
   }
