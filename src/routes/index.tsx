@@ -3,6 +3,7 @@ import { CalendarDays, ClipboardList, BookOpen, CookingPot } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Brand, Wordmark, CopyrightNotice, meta } from "@/features/mise/shared";
 import { SignInPanel } from "@/features/mise/sign-in";
+import { InstallButton } from "@/features/mise/install";
 import kitchen from "@/assets/kitchen.jpg";
 export const Route = createFileRoute("/")({
   head: () =>
@@ -17,6 +18,7 @@ function Index() {
     <div className="landing">
       <header className="landing-nav">
         <Brand />
+        <InstallButton />
       </header>
       <main>
         <section className="landing-hero">
