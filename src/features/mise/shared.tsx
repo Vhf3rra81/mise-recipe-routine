@@ -122,6 +122,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <CalendarDays size={16} />
             <span>{formatDate(today(), true)}</span>
             <span className="session-tag">{auth.user ? auth.name : "Versão de experiência"}</span>
+            {auth.admin && <span className="session-tag">Administrador</span>}
             <span className="avatar">{(auth.name || "M").charAt(0).toUpperCase()}</span>
             <Button
               variant="outline"

@@ -39,3 +39,4 @@ use the editor.
 - Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.
 - The landing install icon uses the browser's install prompt when available and otherwise opens platform-specific home-screen instructions; this keeps installation accessible without pretending previews can install.
 - Content fields share browser speech recognition through Field and VoiceInput, with pure value conversion and explicit saving; this keeps dictation consistent without bypassing validation or local write permissions.
+- Admin rights live in `public.user_roles` (granted by a trigger to the owner's confirmed email); the owner email signs in by emailed magic link instead of a password; this keeps privileges server-side and passwordless access tied to mailbox ownership.
