@@ -1,18 +1,16 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Printer, ShoppingBasket, Users, ArrowRight } from "lucide-react";
+import { Printer, ShoppingBasket, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { today, monday, addDays, days, formatDate, shopping, quantity } from "./domain";
+import { today, monday, addDays, formatDate, shopping, quantity } from "./domain";
 import { WeekNav } from "./planning";
-import { Shell, PageHeading, Field, Empty } from "./shared";
+import { Shell, PageHeading, Empty } from "./shared";
 export function Shopping() {
   const { data } = useMise();
   const [week, setWeek] = useState(() => monday(today()));
-  const [mode, setMode] = useState("Dia");
-  const [day, setDay] = useState(() => (new Date().getDay() + 6) % 7);
-  const start = mode === "Dia" ? addDays(week, day) : week;
-  const end = mode === "Dia" ? start : addDays(week, 6);
+  const start = week;
+  const end = addDays(week, 6);
   const result = shopping(data, start, end);
   return (
     <Shell>
@@ -28,48 +26,15 @@ export function Shopping() {
         </Button>
       </PageHeading>
       <div className="toolbar no-print">
-        <div className="heading-actions">
-          {["Dia", "Semana"].map((m) => (
-            <Button
-              variant={m === mode ? "default" : "outline"}
-              key={m}
-              onClick={() => setMode(m)}
-              aria-pressed={mode === m}
-            >
-              {m}
-            </Button>
-          ))}
-        </div>
         <WeekNav week={week} setWeek={setWeek} />
-        {mode === "Dia" && (
-          <Field label="Dia da semana">
-            <select value={day} onChange={(e) => setDay(Number(e.target.value))}>
-              {days.map((d, i) => (
-                <option key={d} value={i}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
       </div>
       <section className="people-strip">
         <div>
-          <h2>
-            {mode === "Dia"
-              ? formatDate(start, true)
-              : `${formatDate(start)} — ${formatDate(end, true)}`}
-          </h2>
+          <h2>{`${formatDate(start)} — ${formatDate(end, true)}`}</h2>
           <p className="hint">
             Lista derivada da produção planeada · {result.rows.length} produtos
           </p>
         </div>
-        <Button variant="outline" asChild className="no-print">
-          <Link to="/tarefas">
-            <Users />
-            Editar pessoas nas tarefas <ArrowRight />
-          </Link>
-        </Button>
       </section>
       <p className="hint mb-5">
         Todos os ingredientes das tarefas de produção com ficha técnica entram automaticamente
