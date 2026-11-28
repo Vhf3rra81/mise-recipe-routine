@@ -1,4 +1,5 @@
 # Mise
+- [x] Ícone de instalação: «Instalar Mise» no Android e «Adicionar ao ecrã principal» no iOS.
 - [x] Identidade, apresentação e cinco áreas navegáveis.
 - [x] Gravação local durável de dados e anexos.
 - [x] Tarefas com edição, filtros e voz revista.

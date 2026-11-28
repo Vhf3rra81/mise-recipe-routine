@@ -59,13 +59,15 @@ export function InstallButton() {
   }
 
   if (installed) return null;
+  const label = ios ? "Adicionar ao ecrã principal" : "Instalar Mise";
+  const Icon = ios ? Share : Download;
   return (
     <>
-      <Button variant="outline" size="icon" aria-label="Instalar Mise" title="Instalar Mise"
+      <Button variant="outline" size="icon" aria-label={label} title={label}
         disabled={busy} onClick={() => void install()} className="shrink-0">
-        <Download aria-hidden="true" />
+        <Icon aria-hidden="true" />
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Instalar Mise"
+      <Modal open={open} onClose={() => setOpen(false)} title={label}
         description="Adicionar a Mise ao ecrã principal do telemóvel.">
         <div className="space-y-4 text-sm leading-relaxed">
           {ios ? (
