@@ -101,8 +101,15 @@ export function Shell({ children }: { children: ReactNode }) {
             <span>{formatDate(today(), true)}</span>
             <span className="session-tag">{auth.user ? auth.name : "Versão de experiência"}</span>
             <span className="avatar">{(auth.name || "M").charAt(0).toUpperCase()}</span>
-            <Button variant="outline" size="sm" onClick={() => void leave()}>
-              <LogOut /> Fechar sessão
+            <Button
+              variant="outline"
+              size="icon"
+              className="logout-button"
+              onClick={() => void leave()}
+              aria-label="Fechar sessão"
+              title="Fechar sessão"
+            >
+              <LogOut />
             </Button>
           </div>
         </header>
