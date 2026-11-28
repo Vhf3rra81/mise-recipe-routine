@@ -443,12 +443,7 @@ export function Recipes() {
               ? "Experimente outro nome ou categoria."
               : "Crie uma ficha ou importe os documentos da sua cozinha."
           }
-        >
-          <Button variant="outline" size="sm" onClick={() => setDraft(newRecipe())}>
-            <Plus />
-            Criar primeira ficha
-          </Button>
-        </Empty>
+        />
       )}
       {draft && <RecipeEditor initial={draft} onClose={() => setDraft(null)} />}
       <Modal
