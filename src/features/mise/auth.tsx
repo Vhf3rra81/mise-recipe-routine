@@ -1,18 +1,26 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useCallback,
+  useState,
+  type ReactNode,
+} from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { adminSessionActive } from "./admin-session";
 
 const TRIAL_KEY = "mise-trial";
-/** Conta do titular: entra por link enviado ao e-mail, sem palavra-passe. */
-export const OWNER_EMAIL = "chefe_vitorferreira@outlook.pt";
-export const isOwnerEmail = (email: string) => email.trim().toLowerCase() === OWNER_EMAIL;
 type Auth = {
   ready: boolean;
   user: User | null;
   trial: boolean;
   name: string;
   admin: boolean;
-  sendLink: (email: string) => Promise<string>;
+  sessionMessage: string;
+  reauthEmail: string;
+  canWrite: () => boolean;
   startTrial: () => void;
   signIn: (email: string, password: string) => Promise<string>;
   signUp: (name: string, email: string, password: string) => Promise<string>;
@@ -39,49 +47,139 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [trial, setTrial] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [sessionMessage, setSessionMessage] = useState("");
+  const [reauthEmail, setReauthEmail] = useState("");
+  const access = useRef<{ user: User | null; admin: boolean; deadline: number | null }>({
+    user: null,
+    admin: false,
+    deadline: null,
+  });
+  const generation = useRef(0);
+  const expire = useCallback(() => {
+    generation.current += 1;
+    setReauthEmail(access.current.user?.email ?? "");
+    access.current = { user: null, admin: false, deadline: null };
+    setUser(null);
+    setAdmin(false);
+    setDeadline(null);
+    setTrial(false);
+    window.sessionStorage.removeItem(TRIAL_KEY);
+    setSessionMessage(
+      "A sessão de administrador terminou. Introduza novamente a sua palavra-passe.",
+    );
+    void supabase.auth.signOut({ scope: "local" });
+  }, []);
+  const validateSession = useCallback(async () => {
+    const version = ++generation.current;
+    try {
+      const { data: identity, error: identityError } = await supabase.auth.getUser();
+      const nextUser = identityError ? null : identity.user;
+      let nextAdmin = false;
+      let nextDeadline: number | null = null;
+      if (nextUser) {
+        const { data: role, error: roleError } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", nextUser.id)
+          .eq("role", "admin")
+          .maybeSingle();
+        if (roleError) throw roleError;
+        if (role) {
+          const { data: date, error } = await supabase.rpc("current_admin_session_deadline");
+          if (error) throw error;
+          nextDeadline = date ? Date.parse(date) : null;
+          if (version !== generation.current) return;
+          if (!adminSessionActive(nextDeadline)) {
+            access.current = { user: nextUser, admin: true, deadline: nextDeadline };
+            expire();
+            setReady(true);
+            return;
+          }
+          nextAdmin = true;
+        }
+      }
+      if (version !== generation.current) return;
+      access.current = { user: nextUser, admin: nextAdmin, deadline: nextDeadline };
+      setUser(nextUser);
+      setAdmin(nextAdmin);
+      setDeadline(nextDeadline);
+      if (nextUser) {
+        setTrial(false);
+        window.sessionStorage.removeItem(TRIAL_KEY);
+        setSessionMessage("");
+      }
+    } catch {
+      if (version !== generation.current) return;
+      access.current = { user: null, admin: false, deadline: null };
+      setUser(null);
+      setAdmin(false);
+      setDeadline(null);
+      setSessionMessage("Não foi possível verificar a sessão. Tente entrar novamente.");
+    }
+    if (version === generation.current) setReady(true);
+  }, [expire]);
   useEffect(() => {
-    if (!user) return setAdmin(false);
-    supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("role", "admin")
-      .maybeSingle()
-      .then(({ data: r }) => setAdmin(!!r));
-  }, [user]);
+    if (!admin || deadline === null) return;
+    const check = () => {
+      if (!adminSessionActive(deadline)) expire();
+    };
+    const timer = window.setTimeout(check, Math.max(0, deadline - Date.now()));
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [admin, deadline, expire]);
   useEffect(() => {
     setTrial(window.sessionStorage.getItem(TRIAL_KEY) === "1");
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "TOKEN_REFRESHED") return;
-      setUser(session?.user ?? null);
+    let queued: number | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "INITIAL_SESSION") return;
+      if (event === "SIGNED_OUT") {
+        generation.current += 1;
+        access.current = { user: null, admin: false, deadline: null };
+        setUser(null);
+        setAdmin(false);
+        setDeadline(null);
+        setReady(true);
+        return;
+      }
+      // Auth callbacks run inside an auth lock: defer queries until it is released.
+      window.clearTimeout(queued);
+      queued = window.setTimeout(() => void validateSession(), 0);
     });
-    supabase.auth.getUser().then(({ data: d }) => {
-      setUser(d.user ?? null);
-      setReady(true);
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
+    void validateSession();
+    return () => {
+      generation.current += 1;
+      window.clearTimeout(queued);
+      data.subscription.unsubscribe();
+    };
+  }, [validateSession]);
   const value: Auth = {
     ready,
     user,
     trial: !user && trial,
     name: (user?.user_metadata?.["username"] as string | undefined) ?? user?.email ?? "",
     admin,
-    async sendLink(email) {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
-        options: { emailRedirectTo: window.location.origin + "/plano" },
-      });
-      if (!error) window.sessionStorage.removeItem(TRIAL_KEY);
-      return message(error);
+    sessionMessage,
+    reauthEmail,
+    canWrite() {
+      const current = access.current;
+      return !!current.user && (!current.admin || adminSessionActive(current.deadline));
     },
     startTrial() {
       window.sessionStorage.setItem(TRIAL_KEY, "1");
       setTrial(true);
     },
     async signIn(email, password) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (!error) window.sessionStorage.removeItem(TRIAL_KEY);
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (!error) {
+        window.sessionStorage.removeItem(TRIAL_KEY);
+        await validateSession();
+      }
       return message(error);
     },
     async signUp(username, email, password) {
@@ -93,6 +191,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return message(error);
     },
     async signOut() {
+      generation.current += 1;
+      access.current = { user: null, admin: false, deadline: null };
+      setUser(null);
+      setAdmin(false);
+      setDeadline(null);
+      setSessionMessage("");
       window.sessionStorage.removeItem(TRIAL_KEY);
       setTrial(false);
       await supabase.auth.signOut();

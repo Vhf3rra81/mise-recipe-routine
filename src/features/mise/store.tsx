@@ -93,13 +93,17 @@ export function MiseProvider({ children }: { children: ReactNode }) {
       });
   }, []);
   async function save(update: (d: Data) => Data, files: { id: string; file: File }[] = []) {
-    if (!auth.user) {
+    if (!auth.canWrite()) {
       setNotice("Versão de experiência: crie conta para gravar alterações.");
       return false;
     }
     let ok = false;
     const task = queue.current.then(async () => {
       try {
+        if (!auth.canWrite()) {
+          setNotice("Entre novamente para guardar alterações.");
+          return;
+        }
         const next = update(current.current);
         await persist(next, files);
         current.current = next;
@@ -117,7 +121,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   }
   useEffect(() => {
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(''), 5000);
+    const timer = window.setTimeout(() => setNotice(""), 5000);
     return () => window.clearTimeout(timer);
   }, [notice]);
   return (

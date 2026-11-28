@@ -8,6 +8,20 @@
       "when": 1795902123842,
       "tag": "0000_admin_role",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795903089648,
+      "tag": "0001_admin_password_session_window",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795903432412,
+      "tag": "0002_verify_admin_password_deadline",
+      "breakpoints": true
     }
   ]
 }

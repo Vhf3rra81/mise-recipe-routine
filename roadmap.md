@@ -1,4 +1,7 @@
 # Mise
+- [x] Entrada de administrador por palavra-passe, sessão de uma hora e nova autenticação após expirar; prazo, recarregamento e renovação verificados em testes e regras de autorização ensaiadas na Cloud. A conta do titular já tem palavra-passe; não foi ensaiada a entrada com a sua palavra-passe real.
+- [x] Repor as abas no fundo da aplicação instalada, incluindo iOS e Android; deteção iOS e display-mode, navegação e ecrãs de 320–890 px verificados por simulação de instalação.
+- [x] Retirar Quantidades e Unidades apenas de Nova ficha, mantendo-as na edição; gravação, recarregamento e edição de Produtos verificados com conta temporária.
 - [x] Introdução por voz em todos os campos de conteúdo, com revisão antes de guardar; 26 testes aprovados e fluxo verificado com conta temporária e transcrição simulada (receita, tarefa, pessoas, produção, recarregamento e Compras), em computador e telemóvel. Microfone real não ensaiado; depende de suporte e permissão do navegador. E-mail e palavra-passe permanecem sem ditado.
 - [x] Ícone de instalação: «Instalar Mise» no Android e «Adicionar ao ecrã principal» no iOS.
 - [x] Identidade, apresentação e cinco áreas navegáveis.

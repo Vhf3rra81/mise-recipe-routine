@@ -174,7 +174,7 @@ export function RecipeEditor({
         <div className="section-title">
           <h2>Ingredientes</h2>
         </div>
-        <div className="ingredient-block">
+        <div className={initial.name ? "ingredient-block" : undefined}>
           <Field label="Produtos">
             <textarea
               value={text.products}
@@ -182,27 +182,33 @@ export function RecipeEditor({
               onChange={(e) => setText({ ...text, products: e.target.value })}
             />
           </Field>
-          <Field label="Quantidades">
-            <textarea
-              value={text.quantities}
-              inputMode="decimal"
-              placeholder={"500\n2"}
-              onChange={(e) => setText({ ...text, quantities: e.target.value })}
-            />
-          </Field>
-          <Field label="Unidades">
-            <textarea
-              value={text.units}
-              placeholder={"g\nun"}
-              onChange={(e) => setText({ ...text, units: e.target.value })}
-            />
-          </Field>
+          {initial.name && (
+            <>
+              <Field label="Quantidades">
+                <textarea
+                  value={text.quantities}
+                  inputMode="decimal"
+                  placeholder={"500\n2"}
+                  onChange={(e) => setText({ ...text, quantities: e.target.value })}
+                />
+              </Field>
+              <Field label="Unidades">
+                <textarea
+                  value={text.units}
+                  placeholder={"g\nun"}
+                  onChange={(e) => setText({ ...text, units: e.target.value })}
+                />
+              </Field>
+            </>
+          )}
         </div>
-        <p className="hint">
-          Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de
-          Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.
-        </p>
-        {ingredientsFromText(text).some((i) => !decimal(i.quantity)) && (
+        {initial.name && (
+          <p className="hint">
+            Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de
+            Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.
+          </p>
+        )}
+        {initial.name && ingredientsFromText(text).some((i) => !decimal(i.quantity)) && (
           <p className="warning">
             As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em
             Compras.

@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { isOwnerEmail, useAuth } from "./auth";
+import { useAuth } from "./auth";
 import { VoiceInput } from "./voice-input";
 
 const schema = z.object({
@@ -16,7 +16,7 @@ export function SignInPanel() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"entrar" | "criar">("entrar");
-  const [form, setForm] = useState({ username: "", email: "", password: "" });
+  const [form, setForm] = useState({ username: "", email: auth.reauthEmail, password: "" });
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,15 +34,6 @@ export function SignInPanel() {
     e.preventDefault();
     setError("");
     setInfo("");
-    if (mode === "entrar" && isOwnerEmail(form.email)) {
-      setBusy(true);
-      const err = await auth.sendLink(form.email);
-      setBusy(false);
-      if (err) return setError(err);
-      return setInfo(
-        "Enviámos um link de entrada para o seu e-mail. Abra-o para entrar, sem palavra-passe.",
-      );
-    }
     const parsed = schema.safeParse(form);
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Dados inválidos.");
     if (mode === "criar" && !parsed.data.username)
@@ -69,6 +60,11 @@ export function SignInPanel() {
       aria-label={mode === "entrar" ? "Entrar" : "Criar conta"}
     >
       <h3>{mode === "entrar" ? "Entrar na Mise" : "Criar conta"}</h3>
+      {auth.sessionMessage && (
+        <p role="status" className="signin-info">
+          {auth.sessionMessage}
+        </p>
+      )}
       {mode === "criar" && (
         <label>
           Nome de utilizador
@@ -86,7 +82,7 @@ export function SignInPanel() {
         E-mail
         <Input type="email" autoComplete="email" value={form.email} onChange={set("email")} />
       </label>
-      {!(mode === "entrar" && isOwnerEmail(form.email)) && (
+      {
         <label>
           Palavra-passe
           <Input
@@ -96,7 +92,7 @@ export function SignInPanel() {
             onChange={set("password")}
           />
         </label>
-      )}
+      }
       {error && (
         <p role="alert" className="signin-error">
           {error}
@@ -108,13 +104,7 @@ export function SignInPanel() {
         </p>
       )}
       <Button type="submit" disabled={busy}>
-        {busy
-          ? "Aguarde…"
-          : mode === "entrar"
-            ? isOwnerEmail(form.email)
-              ? "Enviar link de entrada"
-              : "Entrar"
-            : "Criar conta"}
+        {busy ? "Aguarde…" : mode === "entrar" ? "Entrar" : "Criar conta"}
       </Button>
       <Button
         type="button"

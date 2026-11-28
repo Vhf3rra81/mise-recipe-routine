@@ -989,8 +989,9 @@ textarea {
     margin: 0;
   }
   .topbar {
-    height: 49px;
-    padding: 0 18px;
+    height: auto;
+    min-height: 49px;
+    padding: 8px 18px;
     font-size: 10px;
   }
   .topbar > span {
@@ -999,12 +1000,19 @@ textarea {
   .topbar > div {
     width: 100%;
     justify-content: center;
+    flex-wrap: wrap;
   }
   .avatar {
     display: none;
   }
   .main-content {
     padding: 25px 18px 35px;
+  }
+  .people-strip > a {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: 36px;
   }
   .page-heading {
     flex-wrap: wrap;
@@ -1114,60 +1122,58 @@ textarea {
     width: 28px;
   }
 }
-@media (display-mode: standalone) {
-  .app-shell {
-    min-height: 100dvh;
-    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-  }
-  .sidebar {
-    position: fixed;
-    inset: auto 0 0;
-    width: 100%;
-    height: calc(72px + env(safe-area-inset-bottom, 0px));
-    padding: 6px max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
-      max(8px, env(safe-area-inset-left, 0px));
-    border: 0;
-    border-top: 1px solid var(--border);
-  }
-  .sidebar > a,
-  .sidebar-caption,
-  .sidebar-bottom,
-  .sidebar .nav-chevron,
-  .sidebar .nav-full-label {
-    display: none;
-  }
-  .sidebar .nav-short-label {
-    display: inline;
-  }
-  .sidebar nav {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
-    margin: 0;
-    width: 100%;
-  }
-  .sidebar .nav-item {
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    height: 60px;
-    min-width: 0;
-    padding: 6px 2px;
-    font-size: 10px;
-    line-height: 1.2;
-    border-radius: 5px;
-  }
-  .sidebar .nav-item svg {
-    width: 21px;
-    height: 21px;
-  }
-  .workspace {
-    width: 100%;
-    margin-left: 0;
-  }
-  .toast {
-    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-  }
+.app-shell.installed-app {
+  min-height: 100dvh;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+.installed-app .sidebar {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  height: calc(72px + env(safe-area-inset-bottom, 0px));
+  padding: 6px max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+    max(8px, env(safe-area-inset-left, 0px));
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.installed-app .sidebar > a,
+.installed-app .sidebar-caption,
+.installed-app .sidebar-bottom,
+.installed-app .sidebar .nav-chevron,
+.installed-app .sidebar .nav-full-label {
+  display: none;
+}
+.installed-app .sidebar .nav-short-label {
+  display: inline;
+}
+.installed-app .sidebar nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  width: 100%;
+}
+.installed-app .sidebar .nav-item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  height: 60px;
+  min-width: 0;
+  padding: 6px 2px;
+  font-size: 10px;
+  line-height: 1.2;
+  border-radius: 5px;
+}
+.installed-app .sidebar .nav-item svg {
+  width: 21px;
+  height: 21px;
+}
+.installed-app .workspace {
+  width: 100%;
+  margin-left: 0;
+}
+.installed-app ~ .toast {
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
 }
 @media (prefers-reduced-motion: no-preference) {
   .main-content {
@@ -1256,6 +1262,8 @@ textarea {
 .session-tag {
   font-size: 0.8rem;
   color: var(--muted-foreground);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .logout-button {
   margin-left: 4px;

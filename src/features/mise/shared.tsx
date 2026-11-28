@@ -1,6 +1,16 @@
-import { cloneElement, isValidElement, useId, type ReactNode, type ReactElement } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  useState,
+  useEffect,
+  type ReactNode,
+  type ReactElement,
+} from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "./auth";
+import { SignInPanel } from "./sign-in";
+import { installedMode } from "./installed-mode";
 import {
   ArrowUpRight,
   BookOpen,
@@ -66,6 +76,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const store = useMise();
   const auth = useAuth();
   const navigate = useNavigate();
+  const [installed, setInstalled] = useState(false);
+  useEffect(() => {
+    const display = window.matchMedia(
+      "(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)",
+    );
+    const update = () =>
+      setInstalled(
+        installedMode("standalone" in navigator && navigator.standalone === true, display.matches),
+      );
+    update();
+    display.addEventListener("change", update);
+    return () => display.removeEventListener("change", update);
+  }, []);
   async function leave() {
     await auth.signOut();
     navigate({ to: "/", replace: true });
@@ -74,7 +97,11 @@ export function Shell({ children }: { children: ReactNode }) {
     return (
       <div className="access-gate">
         <Brand />
-        <p>Entre com a sua conta ou experimente a Mise sem conta.</p>
+        {auth.sessionMessage ? (
+          <SignInPanel />
+        ) : (
+          <p>Entre com a sua conta ou experimente a Mise sem conta.</p>
+        )}
         <Button asChild>
           <Link to="/">Entrar ou criar conta</Link>
         </Button>
@@ -82,7 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <div className="app-shell">
+    <div className={installed ? "app-shell installed-app" : "app-shell"}>
       <aside className="sidebar no-print">
         <Link to="/" aria-label="Mise, início">
           <Brand />
@@ -91,10 +118,19 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav aria-label="Navegação principal">
           {navigation.map((n) => (
             <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild key={n.to}>
-              <Link to={n.to} aria-label={n.label} aria-current={pathname === n.to ? "page" : undefined} className={pathname === n.to ? "nav-item active" : "nav-item"}>
+              <Link
+                to={n.to}
+                aria-label={n.label}
+                aria-current={pathname === n.to ? "page" : undefined}
+                className={pathname === n.to ? "nav-item active" : "nav-item"}
+              >
                 <n.icon />
-                <span className="nav-full-label" aria-hidden="true">{n.label}</span>
-                <span className="nav-short-label" aria-hidden="true">{n.shortLabel}</span>
+                <span className="nav-full-label" aria-hidden="true">
+                  {n.label}
+                </span>
+                <span className="nav-short-label" aria-hidden="true">
+                  {n.shortLabel}
+                </span>
                 {pathname === n.to && <ChevronRight className="nav-chevron" />}
               </Link>
             </Button>

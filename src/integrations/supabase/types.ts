@@ -37,6 +37,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_password_deadline: { Args: never; Returns: string }
+      current_admin_session_deadline: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
