@@ -72,7 +72,6 @@ export function Planning() {
   const date = addDays(week, day);
   const [draft, setDraft] = useState<Production | null>(null);
   const [recipeDraft, setRecipeDraft] = useState<Recipe | null>(null);
-  const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Production | null>(null);
   const [peopleDraft, setPeopleDraft] = useState<string | null>(null);
@@ -306,32 +305,18 @@ export function Planning() {
                 />
               </Field>
             </div>
-            <Field label="Pesquisar ficha técnica">
-              <input
-                type="search"
-                placeholder="Nome ou categoria"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </Field>
             <Field label="Ficha técnica associada">
               <select
                 value={draft.recipeId}
                 onChange={(e) => setDraft({ ...draft, recipeId: e.target.value })}
               >
                 <option value="">Selecionar ficha técnica</option>
-                {data.recipes
-                  .filter(
-                    (r) =>
-                      r.id === draft.recipeId ||
-                      `${r.name} ${r.category}`.toLowerCase().includes(search.toLowerCase()),
-                  )
-                  .map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                      {r.attachments.length ? " · com anexos" : ""}
-                    </option>
-                  ))}
+                {data.recipes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                    {r.attachments.length ? " · com anexos" : ""}
+                  </option>
+                ))}
               </select>
             </Field>
             {!data.recipes.length && (

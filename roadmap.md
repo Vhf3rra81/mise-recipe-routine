@@ -1,4 +1,6 @@
 # Mise
+- [x] Retirar «Pesquisar ficha técnica» de «Adicionar ao mise-en-place»; seleção, associação, gravação e recarregamento verificados.
+- [ ] Esclarecer «Adicionar ao exemplo» — aguarda resposta do utilizador.
 - [x] Nova ficha: botão «Adicionar ingrediente», três caixas de uma linha, sem microfones; kg/L automáticos para alimentos reconhecidos e seleção manual para desconhecidos; gravação, recarregamento, edição e telemóvel verificados; 27 testes aprovados.
 - [x] Ingredientes em kg e L no registo, apresentação e Compras; conversão de g/ml, persistência e validação de contagens verificadas em testes e numa ficha gravada.
 - [x] Entrada de administrador por palavra-passe, sessão de uma hora e nova autenticação após expirar; prazo, recarregamento e renovação verificados em testes e regras de autorização ensaiadas na Cloud. A conta do titular já tem palavra-passe; não foi ensaiada a entrada com a sua palavra-passe real.
