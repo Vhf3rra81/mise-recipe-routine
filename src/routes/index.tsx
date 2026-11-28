@@ -80,6 +80,10 @@ function Index() {
           guardados apenas neste navegador, sem sincronização entre dispositivos. Limpar os dados do
           navegador elimina os registos; guarde cópias dos seus ficheiros importantes.
         </div>
+        <p className="install-hint">
+          No telemóvel, abra o menu do navegador e escolha «Adicionar ao ecrã principal» para ter a
+          Mise como aplicação, com o seu ícone.
+        </p>
       </main>
       <footer className="workspace-footer">
         <CopyrightNotice />

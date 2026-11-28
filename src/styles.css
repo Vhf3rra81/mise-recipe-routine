@@ -883,6 +883,13 @@ textarea {
   line-height: 1.9;
   color: var(--muted-foreground);
 }
+.install-hint {
+  border-top: 1px solid var(--border);
+  padding: 16px 0 4px;
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--muted-foreground);
+}
 @media (min-width: 1500px) {
   .main-content {
     padding-top: 45px;

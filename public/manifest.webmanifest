@@ -1,0 +1,56 @@
+{
+  "name": "Mise · A sua cozinha, em ordem",
+  "short_name": "Mise",
+  "description": "Organização da cozinha profissional: plano de hoje, tarefas diárias, fichas técnicas, mise-en-place e compras.",
+  "id": "/",
+  "lang": "pt-PT",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f6f0e5",
+  "theme_color": "#355a3e",
+  "categories": ["food", "productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Plano de hoje",
+      "short_name": "Plano",
+      "url": "/plano",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tarefas diárias",
+      "short_name": "Tarefas",
+      "url": "/tarefas",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Compras",
+      "short_name": "Compras",
+      "url": "/compras",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
