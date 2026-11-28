@@ -26,11 +26,11 @@ import { formatDate, today } from "./domain";
 import { useMise } from "./store";
 import { VoiceInput, type VoiceControlProps } from "./voice-input";
 export const navigation = [
-  { to: "/plano", label: "Plano de hoje", icon: CalendarDays },
-  { to: "/tarefas", label: "Tarefas diárias", icon: ClipboardList },
-  { to: "/fichas", label: "Fichas técnicas", icon: BookOpen },
-  { to: "/mise", label: "Mise-en-place", icon: CookingPot },
-  { to: "/compras", label: "Compras", icon: ShoppingBasket },
+  { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
+  { to: "/tarefas", label: "Tarefas diárias", shortLabel: "Tarefas", icon: ClipboardList },
+  { to: "/fichas", label: "Fichas técnicas", shortLabel: "Fichas", icon: BookOpen },
+  { to: "/mise", label: "Mise-en-place", shortLabel: "Mise", icon: CookingPot },
+  { to: "/compras", label: "Compras", shortLabel: "Compras", icon: ShoppingBasket },
 ] as const;
 export function Wordmark() {
   return (
@@ -91,9 +91,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav aria-label="Navegação principal">
           {navigation.map((n) => (
             <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild key={n.to}>
-              <Link to={n.to} className={pathname === n.to ? "nav-item active" : "nav-item"}>
+              <Link to={n.to} aria-label={n.label} aria-current={pathname === n.to ? "page" : undefined} className={pathname === n.to ? "nav-item active" : "nav-item"}>
                 <n.icon />
-                <span>{n.label}</span>
+                <span className="nav-full-label" aria-hidden="true">{n.label}</span>
+                <span className="nav-short-label" aria-hidden="true">{n.shortLabel}</span>
                 {pathname === n.to && <ChevronRight className="nav-chevron" />}
               </Link>
             </Button>

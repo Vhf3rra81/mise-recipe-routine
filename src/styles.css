@@ -265,6 +265,9 @@
 .nav-chevron {
   margin-left: auto;
 }
+.nav-short-label {
+  display: none;
+}
 .sidebar-bottom {
   margin-top: auto;
   padding: 30px 8px 0;
@@ -1112,6 +1115,60 @@ textarea {
   }
   .landing-nav .brand > svg {
     width: 28px;
+  }
+}
+@media (display-mode: standalone) {
+  .app-shell {
+    min-height: 100dvh;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  .sidebar {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    height: calc(72px + env(safe-area-inset-bottom, 0px));
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px));
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .sidebar > a,
+  .sidebar-caption,
+  .sidebar-bottom,
+  .sidebar .nav-chevron,
+  .sidebar .nav-full-label {
+    display: none;
+  }
+  .sidebar .nav-short-label {
+    display: inline;
+  }
+  .sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    width: 100%;
+  }
+  .sidebar .nav-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    height: 60px;
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: 10px;
+    line-height: 1.2;
+    border-radius: 5px;
+  }
+  .sidebar .nav-item svg {
+    width: 21px;
+    height: 21px;
+  }
+  .workspace {
+    width: 100%;
+    margin-left: 0;
+  }
+  .toast {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 }
 @media (prefers-reduced-motion: no-preference) {
