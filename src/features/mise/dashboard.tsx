@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import {
-  Plus,
   CalendarDays,
   ClipboardList,
   BookOpen,
@@ -62,14 +61,7 @@ export function Dashboard() {
         eyebrow="O SEU DIA, NUM SÓ LUGAR"
         title="Plano de hoje"
         description={`${new Date().toLocaleDateString("pt-PT", { weekday: "long" })}, ${formatDate(date, true)} · Vamos preparar um bom serviço.`}
-      >
-        <Button asChild>
-          <Link to="/tarefas">
-            <Plus />
-            Nova tarefa
-          </Link>
-        </Button>
-      </PageHeading>
+      />
       <div className="stats-grid">
         {stats.map((s) => (
           <Link to={s.to} className="stat" key={s.name}>
@@ -116,15 +108,8 @@ export function Dashboard() {
             <Empty
               icon={ClipboardList}
               title="O dia ainda está em aberto"
-              text="Adicione as tarefas de hoje e encontre aqui o que vem a seguir."
-            >
-              <Button size="sm" variant="outline" asChild>
-                <Link to="/tarefas">
-                  <Plus />
-                  Adicionar tarefa
-                </Link>
-              </Button>
-            </Empty>
+              text="Ainda sem tarefas previstas para hoje."
+            />
           )}
         </section>
         <section className="section-block">

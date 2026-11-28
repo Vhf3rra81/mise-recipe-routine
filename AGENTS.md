@@ -33,3 +33,4 @@ use the editor.
 - Store local application records and attachment blobs in IndexedDB, committing before updating React state; this keeps the explicitly local mode durable and prevents false save confirmations.
 - Keep shopping calculations in a pure shared domain module and derive them from recipe IDs, planned production dates and the shared people map; this prevents divergent shopping data.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
+- Download web attachments in the browser without credentials and save them through the existing IndexedDB transaction; this preserves local mode and exposes cross-origin failures without pretending a URL was imported.

@@ -6,5 +6,7 @@
 - [x] Planeamento semanal, associações e pessoas por data.
 - [x] Compras derivadas e impressão.
 - [x] Testes das regras e verificação dos fluxos em computador/telemóvel.
+- [x] Importação de ficheiros web por endereço, mantendo ficheiros/pastas locais.
+- [x] Plano de hoje apenas como resumo, sem ações de adicionar.
 
-Limites verificados: modo local sem contas/sincronização; anexos sem extração automática; voz depende de suporte/permissão e não foi ensaiada com microfone real; chamada de impressão verificada, diálogo do sistema não observável no ensaio automático.
+Limites verificados: modo local sem contas/sincronização; anexos sem extração automática; importação web de documentos públicos depende de permissão de transferência do site (CORS), com alternativa local; voz depende de suporte/permissão e não foi ensaiada com microfone real; chamada de impressão verificada, diálogo do sistema não observável no ensaio automático.

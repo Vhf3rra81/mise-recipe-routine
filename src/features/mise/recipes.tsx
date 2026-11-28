@@ -1,9 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
-import { BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
+import { BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise, openFile } from "./store";
 import { decimal, type Recipe, type Ingredient } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
+import { downloadRecipeFile } from "./import-file";
 export function newRecipe(): Recipe {
   return {
     id: crypto.randomUUID(),
@@ -314,9 +315,10 @@ export function Recipes() {
   const [importError, setImportError] = useState("");
   const [target, setTarget] = useState("new");
   const [importOpen, setImportOpen] = useState(false);
+  const [webURL, setWebURL] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
-  async function importFiles(list: FileList | null) {
+  async function importFiles(list: FileList | File[] | null) {
     if (!list?.length) return;
     setImporting(true);
     setImportError("");
@@ -351,6 +353,18 @@ export function Recipes() {
         `${files.length} ficheiro(s) importado(s) e guardado(s). Preencha rendimento e ingredientes para calcular as compras.`,
       );
     } else setImportError("Importação não concluída. Verifique o armazenamento e tente novamente.");
+  }
+  async function importWebFile() {
+    setImporting(true);
+    setImportError("");
+    try {
+      const file = await downloadRecipeFile(webURL);
+      await importFiles([file]);
+    } catch (e) {
+      setImportError(e instanceof Error ? e.message : "Não foi possível importar o ficheiro web.");
+    } finally {
+      setImporting(false);
+    }
   }
   const recipes = data.recipes.filter((r) =>
     `${r.name} ${r.category}`
@@ -439,12 +453,12 @@ export function Recipes() {
       {draft && <RecipeEditor initial={draft} onClose={() => setDraft(null)} />}
       <Modal
         open={importOpen}
-        onClose={() => setImportOpen(false)}
+        onClose={() => { if (!importing) setImportOpen(false); }}
         title="Importar fichas e ficheiros"
         description="Importe qualquer formato. Cada ficheiro pode criar uma ficha ou ser associado a uma existente."
       >
         <Field label="Destino dos ficheiros">
-          <select value={target} onChange={(e) => setTarget(e.target.value)}>
+          <select disabled={importing} value={target} onChange={(e) => setTarget(e.target.value)}>
             <option value="new">Criar uma ficha por ficheiro</option>
             {data.recipes.map((r) => (
               <option key={r.id} value={r.id}>
@@ -482,6 +496,23 @@ export function Recipes() {
           A seleção de pastas depende do navegador. Os ficheiros ficam guardados localmente, sem
           interpretação automática dos ingredientes.
         </p>
+        <form onSubmit={(e) => { e.preventDefault(); void importWebFile(); }}>
+          <Field label="Endereço web do ficheiro">
+            <input
+              type="url"
+              required
+              disabled={importing}
+              value={webURL}
+              placeholder="https://…/ficha.pdf"
+              onChange={(e) => setWebURL(e.target.value)}
+            />
+          </Field>
+          <Button disabled={importing || !webURL.trim()} type="submit" variant="outline">
+            <Globe />
+            {importing ? "A importar…" : "Importar da web"}
+          </Button>
+          <p className="hint">Endereço direto de um documento público. Se o site bloquear a transferência, descarregue o ficheiro e importe-o do seu dispositivo.</p>
+        </form>
         {importError && (
           <p className="warning" role="alert">
             {importError}
