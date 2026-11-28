@@ -1,21 +1,9 @@
-import { useRef, useState } from "react";
-import { Plus, Mic, Clock, ChevronDown, Sun, Moon } from "lucide-react";
+import { useState } from "react";
+import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
 import { today, formatDate, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
-type Recognition = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  start: () => void;
-  stop: () => void;
-  onresult:
-    | ((e: { results: { [index: number]: { [index: number]: { transcript: string } } } }) => void)
-    | null;
-  onerror: ((e: { error: string }) => void) | null;
-  onend: (() => void) | null;
-};
 function blank(date: string): Task {
   return {
     id: crypto.randomUUID(),
@@ -34,54 +22,9 @@ export function Tasks() {
   const [draft, setDraft] = useState<Task | null>(null);
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Task | null>(null);
-  const [voice, setVoice] = useState("");
-  const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
-  const recognition = useRef<Recognition | null>(null);
-  function listen() {
-    const browser = window as unknown as {
-      SpeechRecognition?: new () => Recognition;
-      webkitSpeechRecognition?: new () => Recognition;
-    };
-    const Constructor = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
-    if (!Constructor) {
-      setVoice("Este navegador não suporta reconhecimento de voz. Utilize o formulário.");
-      return;
-    }
-    const r = new Constructor();
-    recognition.current = r;
-    r.lang = "pt-PT";
-    r.continuous = false;
-    r.interimResults = false;
-    r.onresult = (e) => {
-      const text = e.results[0]?.[0]?.transcript ?? "";
-      setDraft((d) => (d ? { ...d, name: text } : d));
-      setVoice(
-        "Transcrição recebida. Reveja o nome, a data, o turno e os horários antes de guardar.",
-      );
-    };
-    r.onerror = (e) => {
-      setListening(false);
-      setVoice(
-        e.error === "not-allowed"
-          ? "Permissão do microfone recusada. Pode preencher o formulário."
-          : "Não foi possível ouvir. Tente novamente ou use o formulário.",
-      );
-    };
-    r.onend = () => setListening(false);
-    try {
-      r.start();
-      setListening(true);
-      setVoice("A ouvir… diga o nome da tarefa.");
-    } catch {
-      setVoice("Não foi possível iniciar o microfone. Utilize o formulário.");
-    }
-  }
   function close() {
-    recognition.current?.stop();
-    setListening(false);
     setDraft(null);
-    setVoice("");
   }
   const filtered = data.tasks.filter(
     (t) => t.date === date && (shift === "Todos" || t.shift === shift),
@@ -200,19 +143,6 @@ export function Tasks() {
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               />
             </Field>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={listening ? () => recognition.current?.stop() : listen}
-            >
-              <Mic />
-              {listening ? "Parar gravação" : "Inserir por voz"}
-            </Button>
-            {voice && (
-              <p className="warning" role="status">
-                {voice}
-              </p>
-            )}
             <div className="form-grid">
               <Field label="Data">
                 <input

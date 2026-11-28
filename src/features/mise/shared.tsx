@@ -24,6 +24,7 @@ import recipesArt from "@/assets/recipes.jpg";
 import shoppingArt from "@/assets/shopping.jpg";
 import { formatDate, today } from "./domain";
 import { useMise } from "./store";
+import { VoiceInput, type VoiceControlProps } from "./voice-input";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", icon: CalendarDays },
   { to: "/tarefas", label: "Tarefas diárias", icon: ClipboardList },
@@ -269,12 +270,15 @@ export function Modal({
 }
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   const id = useId();
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<VoiceControlProps>, { id })
+    : null;
+  const canDictate = control && ["input", "textarea", "select"].includes(String(control.type))
+    && !["file", "hidden", "password", "email", "checkbox", "radio"].includes(control.props.type ?? "");
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      {isValidElement(children)
-        ? cloneElement(children as ReactElement<{ id: string }>, { id })
-        : children}
+      {canDictate && control ? <VoiceInput label={label}>{control}</VoiceInput> : control ?? children}
     </div>
   );
 }

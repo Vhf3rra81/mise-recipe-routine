@@ -1,4 +1,5 @@
 # Mise
+- [ ] Introdução por voz em todos os campos de conteúdo, com revisão antes de guardar.
 - [x] Ícone de instalação: «Instalar Mise» no Android e «Adicionar ao ecrã principal» no iOS.
 - [x] Identidade, apresentação e cinco áreas navegáveis.
 - [x] Gravação local durável de dados e anexos.

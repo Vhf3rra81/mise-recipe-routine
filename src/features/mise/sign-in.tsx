@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "./auth";
+import { VoiceInput } from "./voice-input";
 
 const schema = z.object({
   username: z.string().trim().max(40),
@@ -49,7 +50,7 @@ export function SignInPanel() {
     <form className="signin-panel" onSubmit={submit} aria-label={mode === "entrar" ? "Entrar" : "Criar conta"}>
       <h3>{mode === "entrar" ? "Entrar na Mise" : "Criar conta"}</h3>
       {mode === "criar" && (
-        <label>Nome de utilizador<Input autoComplete="username" value={form.username} onChange={set("username")} /></label>
+        <label>Nome de utilizador<VoiceInput label="Nome de utilizador"><Input id="username" autoComplete="username" value={form.username} onChange={set("username")} /></VoiceInput></label>
       )}
       <label>E-mail<Input type="email" autoComplete="email" value={form.email} onChange={set("email")} /></label>
       <label>Palavra-passe<Input type="password" autoComplete={mode === "entrar" ? "current-password" : "new-password"} value={form.password} onChange={set("password")} /></label>
