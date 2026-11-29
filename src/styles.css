@@ -1405,3 +1405,13 @@ textarea {
   color: var(--background);
   font-size: 13px;
 }
+/* App instalada: turnos da manhã e da noite visíveis sem descer muito */
+.installed-app .art-tasks {
+  display: none;
+}
+.installed-app .section-block .empty {
+  padding: 14px 12px;
+}
+.installed-app .section-block .empty svg {
+  display: none;
+}
