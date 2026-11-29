@@ -1,4 +1,5 @@
 # Mise
+- [x] App instalada: microfones dos campos substituídos por um microfone central nas abas, com comandos de voz (página, campo e texto), confirmação e pergunta quando há ambiguidade; verificado com voz simulada.
 - [x] Tarefas com ficha técnica e número de pessoas; Mise-en-place só com ingredientes; Compras automáticas sem água.
 - [x] Retirar «Pesquisar ficha técnica» de «Adicionar ao mise-en-place»; seleção, associação, gravação e recarregamento verificados.
 - [ ] Esclarecer «Adicionar ao exemplo» — aguarda resposta do utilizador.

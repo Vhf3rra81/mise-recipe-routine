@@ -1,4 +1,5 @@
 import {
+  Fragment,
   cloneElement,
   isValidElement,
   useId,
@@ -35,6 +36,7 @@ import shoppingArt from "@/assets/shopping.jpg";
 import { formatDate, today } from "./domain";
 import { useMise } from "./store";
 import { VoiceInput, type VoiceControlProps } from "./voice-input";
+import { VoiceCommandButton } from "./voice-command-button";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
   { to: "/tarefas", label: "Tarefas diárias", shortLabel: "Tarefas", icon: ClipboardList },
@@ -89,6 +91,10 @@ export function Shell({ children }: { children: ReactNode }) {
     display.addEventListener("change", update);
     return () => display.removeEventListener("change", update);
   }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("mise-installed", installed);
+    return () => document.documentElement.classList.remove("mise-installed");
+  }, [installed]);
   async function leave() {
     await auth.signOut();
     navigate({ to: "/", replace: true });
@@ -116,8 +122,10 @@ export function Shell({ children }: { children: ReactNode }) {
         </Link>
         <div className="sidebar-caption">A SUA COZINHA, EM ORDEM</div>
         <nav aria-label="Navegação principal">
-          {navigation.map((n) => (
-            <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild key={n.to}>
+          {navigation.map((n, i) => (
+            <Fragment key={n.to}>
+            {installed && i === 2 && <VoiceCommandButton />}
+            <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild>
               <Link
                 to={n.to}
                 aria-label={n.label}
@@ -134,6 +142,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 {pathname === n.to && <ChevronRight className="nav-chevron" />}
               </Link>
             </Button>
+            </Fragment>
           ))}
         </nav>
         <div className="sidebar-bottom">

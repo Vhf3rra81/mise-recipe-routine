@@ -135,7 +135,7 @@ export function VoiceInput({
           type="button"
           variant="outline"
           size="icon"
-          className="shrink-0 no-print"
+          className="voice-field-button shrink-0 no-print"
           disabled={children.props.disabled || children.props.readOnly}
           onClick={listen}
           aria-label={listening ? `Parar gravação: ${label}` : `Introduzir por voz: ${label}`}

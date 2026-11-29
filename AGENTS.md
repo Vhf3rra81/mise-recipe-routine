@@ -44,3 +44,5 @@ use the editor.
 - Content fields share browser speech recognition through Field and VoiceInput with an explicit opt-out for new recipes; this keeps dictation consistent elsewhere without bypassing validation or local write permissions.
 - Admin rights live in `public.user_roles`; Cloud RPCs and `has_role` validate the signed JWT's password authentication timestamp, while AuthProvider uses the verified deadline to gate the UI and queued local writes; this prevents token refresh or local storage from extending administrative access.
 - Installed navigation uses a hydrated shell class based on display-mode or iOS navigator.standalone; this keeps bottom tabs working when iOS does not report the display-mode media query.
+
+- In installed mode, per-field mics are hidden (html.mise-installed) and one central VoiceCommandButton in the bottom tabs parses commands via the pure voice-command.ts and fills fields by their visible label after user confirmation; this keeps one voice entry point without per-page wiring.
