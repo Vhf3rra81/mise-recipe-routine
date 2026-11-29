@@ -320,21 +320,30 @@ export function Modal({
   title,
   description,
   children,
+  keepTabs = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   description: string;
   children: ReactNode;
+  /** Deixa as abas do fundo utilizáveis: sem bloqueio exterior e sem fechar ao tocar fora. */
+  keepTabs?: boolean;
 }) {
   return (
     <Dialog
       open={open}
+      modal={!keepTabs}
       onOpenChange={(v) => {
         if (!v) onClose();
       }}
     >
-      <DialogContent className="mise-modal">
+      <DialogContent
+        className={keepTabs ? "mise-modal keep-tabs" : "mise-modal"}
+        onInteractOutside={(e) => {
+          if (keepTabs) e.preventDefault();
+        }}
+      >
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
         {children}

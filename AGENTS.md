@@ -46,3 +46,4 @@ use the editor.
 - Installed navigation uses a hydrated shell class based on display-mode or iOS navigator.standalone; this keeps bottom tabs working when iOS does not report the display-mode media query.
 
 - In installed mode, per-field mics are hidden (html.mise-installed) and one central VoiceCommandButton in the bottom tabs parses commands via the pure voice-command.ts and fills fields by their visible label immediately, navigating without a confirmation dialog and reporting unclear pages or fields in a status note; this keeps one voice entry point without per-page wiring.
+- The task editor dialog uses Modal keepTabs (non-modal, ignores outside taps, sits above the installed tab bar) and keeps its draft in sessionStorage; this lets users switch tabs without losing the draft.

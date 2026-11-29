@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
 import { today, formatDate, decimal, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
+const DRAFT_KEY = "mise-task-draft";
 function blank(date: string): Task {
   return {
     id: crypto.randomUUID(),
@@ -22,11 +23,26 @@ export function Tasks() {
   const [date, setDate] = useState(today);
   const [shift, setShift] = useState("Todos");
   const [draft, setDraft] = useState<Task | null>(null);
+  // O rascunho sobrevive à mudança de aba e volta a abrir ao regressar.
+  useEffect(() => {
+    const saved = sessionStorage.getItem(DRAFT_KEY);
+    if (saved) {
+      try {
+        setDraft(JSON.parse(saved) as Task);
+      } catch {
+        sessionStorage.removeItem(DRAFT_KEY);
+      }
+    }
+  }, []);
+  useEffect(() => {
+    if (draft) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  }, [draft]);
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Task | null>(null);
   const [busy, setBusy] = useState(false);
   const [peopleError, setPeopleError] = useState("");
   function close() {
+    sessionStorage.removeItem(DRAFT_KEY);
     setDraft(null);
     setPeopleError("");
   }
@@ -134,6 +150,7 @@ export function Tasks() {
         onClose={close}
         title={data.tasks.some((t) => t.id === draft?.id) ? "Editar tarefa" : "Nova tarefa"}
         description="Registe a preparação e os horários do turno."
+        keepTabs
       >
         {draft && (
           <form
