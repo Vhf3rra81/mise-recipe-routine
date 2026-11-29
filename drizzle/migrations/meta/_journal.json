@@ -36,6 +36,13 @@
       "when": 1795974170500,
       "tag": "0004_kitchen_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795974731325,
+      "tag": "0005_admin_user_and_group_management",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,7 @@ import {
   useId,
   useState,
   useEffect,
+  useRef,
   type ReactNode,
   type ReactElement,
 } from "react";
@@ -26,9 +27,13 @@ import {
   Pencil,
   Trash2,
   LogOut,
+  Users,
+  X,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
 import kitchen from "@/assets/kitchen.jpg";
 import tasksArt from "@/assets/tasks.jpg";
 import recipesArt from "@/assets/recipes.jpg";
@@ -37,7 +42,6 @@ import { formatDate, today } from "./domain";
 import { useMise } from "./store";
 import { VoiceInput, type VoiceControlProps } from "./voice-input";
 import { VoiceCommandButton } from "./voice-command-button";
-import { TeamButton } from "./team";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
   { to: "/tarefas", label: "Tarefas diárias", shortLabel: "Tarefas", icon: ClipboardList },
@@ -73,6 +77,263 @@ export function Brand() {
 }
 export function CopyrightNotice() {
   return <span>© 2026 Vitor Hugo Ferreira · Mise. Todos os direitos reservados.</span>;
+}
+function ProfileMenu() {
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [team, setTeam] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", away);
+    return () => document.removeEventListener("mousedown", away);
+  }, [open]);
+  async function leave() {
+    setOpen(false);
+    await auth.signOut();
+    navigate({ to: "/", replace: true });
+  }
+  if (!auth.user) return null;
+  return (
+    <div className="profile-wrap" ref={wrap}>
+      <button
+        type="button"
+        className="profile-button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Perfil"
+        title="Perfil"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="avatar">{(auth.name || "M").charAt(0).toUpperCase()}</span>
+      </button>
+      {open && (
+        <div className="profile-menu" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setTeam(true);
+            }}
+          >
+            <Users /> Equipa
+          </button>
+          {auth.admin && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                setAdmin(true);
+              }}
+            >
+              <ShieldCheck /> Gerir contas e grupos
+            </button>
+          )}
+          <button type="button" role="menuitem" onClick={() => void leave()}>
+            <LogOut /> Fechar sessão
+          </button>
+        </div>
+      )}
+      <TeamPanel open={team} onClose={() => setTeam(false)} />
+      <AdminPanel open={admin} onClose={() => setAdmin(false)} />
+    </div>
+  );
+}
+type Group = { id: string; owner_id: string; name: string; code: string };
+type Member = { user_id: string; email: string };
+function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const auth = useAuth();
+  const store = useMise();
+  const [group, setGroup] = useState<Group | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [msg, setMsg] = useState("");
+  const uid = auth.user?.id;
+  async function load() {
+    const { data } = await supabase.from("kitchen_groups").select("id, owner_id, name, code").maybeSingle();
+    setGroup(data);
+    if (data) {
+      const { data: m } = await supabase.from("kitchen_members").select("user_id, email").eq("group_id", data.id);
+      setMembers(m ?? []);
+    } else setMembers([]);
+  }
+  useEffect(() => {
+    if (open && uid) void load();
+  }, [open, uid]);
+  const isOwner = group?.owner_id === uid;
+  async function create() {
+    const { error } = await supabase.rpc("create_kitchen_group", { _name: name });
+    setMsg(error ? "Não foi possível criar o grupo." : "Grupo criado. Partilhe o código com a equipa.");
+    await load();
+    store.resync();
+  }
+  async function join() {
+    const { data, error } = await supabase.rpc("join_kitchen_group", { _code: code });
+    if (error || !data) return setMsg("Código inválido.");
+    setMsg("Entrou no grupo. Os dados da cozinha principal já estão visíveis.");
+    await load();
+    store.resync();
+  }
+  async function remove(userId: string) {
+    await supabase.from("kitchen_members").delete().eq("user_id", userId);
+    if (userId === uid) setMsg("Saiu do grupo.");
+    await load();
+    store.resync();
+  }
+  return (
+    <Modal open={open} onClose={onClose} title="Equipa" description="Partilhe tarefas, fichas, mise-en-place e compras com a sua equipa.">
+      {group ? (
+        <div className="team-panel">
+          <p><strong>{group.name}</strong> {isOwner ? "· conta principal" : "· membro"}</p>
+          {isOwner && (
+            <p>Código do grupo: <strong className="team-code">{group.code}</strong></p>
+          )}
+          <h3>Membros</h3>
+          {members.length === 0 ? <p>Ainda sem membros.</p> : (
+            <ul className="team-members">
+              {members.map((m) => (
+                <li key={m.user_id}>
+                  <span>{m.email || "Membro"}</span>
+                  {isOwner && (
+                    <Button variant="ghost" size="icon" aria-label={`Remover ${m.email}`} onClick={() => void remove(m.user_id)}><X /></Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {!isOwner && uid && <Button variant="outline" onClick={() => void remove(uid)}>Sair do grupo</Button>}
+        </div>
+      ) : (
+        <div className="team-panel">
+          <h3>Criar grupo</h3>
+          <p>A sua conta fica como principal e os seus dados passam a ser partilhados.</p>
+          <Field label="Nome do grupo" voice={false}><input value={name} onChange={(e) => setName(e.target.value)} placeholder="A minha cozinha" /></Field>
+          <Button onClick={() => void create()}>Criar grupo</Button>
+          <h3>Entrar num grupo</h3>
+          <Field label="Código do grupo" voice={false}><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="MISE-000000" /></Field>
+          <Button variant="outline" onClick={() => void join()}>Entrar no grupo</Button>
+        </div>
+      )}
+      {msg && <p role="status">{msg}</p>}
+    </Modal>
+  );
+}
+type AdminUser = { user_id: string; email: string; created_at: string; is_admin: boolean; group_name: string | null };
+type AdminGroup = { id: string; name: string; code: string; owner_id: string };
+function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const auth = useAuth();
+  const store = useMise();
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [groups, setGroups] = useState<AdminGroup[]>([]);
+  const [msg, setMsg] = useState("");
+  const [confirmUser, setConfirmUser] = useState<AdminUser | null>(null);
+  const [confirmGroup, setConfirmGroup] = useState<AdminGroup | null>(null);
+  async function load() {
+    setMsg("");
+    const [{ data: u }, { data: g }] = await Promise.all([
+      supabase.rpc("admin_list_users"),
+      supabase.from("kitchen_groups").select("id, name, code, owner_id"),
+    ]);
+    setUsers((u as AdminUser[] | null) ?? []);
+    setGroups(g ?? []);
+  }
+  useEffect(() => {
+    if (open) void load();
+  }, [open]);
+  async function dropUser() {
+    if (!confirmUser) return;
+    const { error } = await supabase.rpc("admin_delete_user", { _user_id: confirmUser.user_id });
+    setMsg(error ? "Não foi possível eliminar esta conta." : `A conta de ${confirmUser.email || "esta pessoa"} foi eliminada.`);
+    setConfirmUser(null);
+    await load();
+  }
+  async function dropGroup() {
+    if (!confirmGroup) return;
+    const { error } = await supabase.rpc("admin_delete_group", { _group_id: confirmGroup.id });
+    setMsg(error ? "Não foi possível eliminar este grupo." : `O grupo «${confirmGroup.name}» foi eliminado.`);
+    setConfirmGroup(null);
+    await load();
+    store.resync();
+  }
+  return (
+    <>
+      <Modal open={open} onClose={onClose} title="Gerir contas e grupos" description="Consulte quem se registou na app e elimine contas ou grupos.">
+        <div className="team-panel">
+          <h3>Registados ({users.length})</h3>
+          {users.length === 0 ? <p>Ainda sem registos.</p> : (
+            <ul className="team-members">
+              {users.map((u) => (
+                <li key={u.user_id}>
+                  <span className="admin-user">
+                    <strong>{u.email || "Sem e-mail"}</strong>
+                    <small>
+                      {u.is_admin ? "Administrador · " : ""}
+                      {u.group_name ? `Grupo: ${u.group_name} · ` : ""}
+                      registado em {new Date(u.created_at).toLocaleDateString("pt-PT")}
+                    </small>
+                  </span>
+                  {u.user_id !== auth.user?.id && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Eliminar conta de ${u.email}`}
+                      title="Eliminar conta"
+                      onClick={() => setConfirmUser(u)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <h3>Grupos de cozinha ({groups.length})</h3>
+          {groups.length === 0 ? <p>Ainda sem grupos.</p> : (
+            <ul className="team-members">
+              {groups.map((g) => (
+                <li key={g.id}>
+                  <span className="admin-user">
+                    <strong>{g.name}</strong>
+                    <small>Código {g.code}</small>
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Eliminar grupo ${g.name}`}
+                    title="Eliminar grupo"
+                    onClick={() => setConfirmGroup(g)}
+                  >
+                    <Trash2 />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {msg && <p role="status">{msg}</p>}
+      </Modal>
+      <ConfirmDelete
+        open={!!confirmUser}
+        onClose={() => setConfirmUser(null)}
+        onConfirm={() => void dropUser()}
+        text={`Eliminar definitivamente a conta de ${confirmUser?.email ?? ""}? Os dados de cozinha desta pessoa também serão apagados.`}
+      />
+      <ConfirmDelete
+        open={!!confirmGroup}
+        onClose={() => setConfirmGroup(null)}
+        onConfirm={() => void dropGroup()}
+        text={`Eliminar o grupo «${confirmGroup?.name ?? ""}»? Os membros deixam de partilhar a cozinha.`}
+      />
+    </>
+  );
 }
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -168,26 +429,9 @@ export function Shell({ children }: { children: ReactNode }) {
               <Brand />
             </Link>
           ) : (
-            <span>O seu espaço de cozinha</span>
+            <span className="topbar-spacer" aria-hidden="true" />
           )}
-          <div>
-            <CalendarDays size={16} />
-            <span>{formatDate(today(), true)}</span>
-            <span className="session-tag">{auth.user ? auth.name : "Versão de experiência"}</span>
-            {auth.admin && <span className="session-tag">Administrador</span>}
-            <span className="avatar">{(auth.name || "M").charAt(0).toUpperCase()}</span>
-            <TeamButton />
-            <Button
-              variant="outline"
-              size="icon"
-              className="logout-button"
-              onClick={() => void leave()}
-              aria-label="Fechar sessão"
-              title="Fechar sessão"
-            >
-              <LogOut />
-            </Button>
-          </div>
+          <ProfileMenu />
         </header>
         <main className="main-content">
           {auth.trial && (

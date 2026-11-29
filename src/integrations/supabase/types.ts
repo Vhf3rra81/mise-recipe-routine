@@ -108,6 +108,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_delete_group: { Args: { _group_id: string }; Returns: undefined }
+      admin_delete_user: { Args: { _user_id: string }; Returns: undefined }
+      admin_list_users: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          group_name: string
+          is_admin: boolean
+          user_id: string
+        }[]
+      }
       admin_password_deadline: { Args: never; Returns: string }
       create_kitchen_group: { Args: { _name: string }; Returns: string }
       current_admin_session_deadline: { Args: never; Returns: string }
