@@ -127,12 +127,12 @@ describe("Regras de compras da Mise", () => {
     expect(shopping(data, "2026-11-28", "2026-11-28").rows).toHaveLength(0);
     expect(shopping(data, "2026-11-28", "2026-11-28").warnings[0]?.area).toBe("recipes");
   });
-  it("avisa sobre ficha eliminada sem referências silenciosas", () => {
+  it("retira os valores de uma ficha eliminada sem mostrar aviso", () => {
     const data = fixture();
     data.recipes = [];
     const result = shopping(data, "2026-11-28", "2026-11-28");
     expect(result.rows).toHaveLength(0);
-    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings).toHaveLength(0);
   });
   it("preserva ingredientes não interpretáveis e avisa", () => {
     const data = fixture();

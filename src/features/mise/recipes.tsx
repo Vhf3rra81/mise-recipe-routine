@@ -325,7 +325,6 @@ export function Recipes() {
       .toLocaleLowerCase("pt-PT")
       .includes(search.toLocaleLowerCase("pt-PT")),
   );
-  const dependencies = data.productions.filter((p) => p.recipeId === remove?.id).length;
   return (
     <Shell>
       <PageHeading
@@ -399,12 +398,15 @@ export function Recipes() {
       <ConfirmDelete
         open={!!remove}
         onClose={() => setRemove(null)}
-        text={`Eliminar “${remove?.name}”? ${dependencies ? `${dependencies} elemento(s) de Mise-en-place perderão a associação e mostrarão um aviso. ` : ""}Os anexos serão retirados da ficha.`}
+        text={`Eliminar “${remove?.name}”? Os anexos serão retirados da ficha.`}
         onConfirm={() => {
           if (remove)
             void save((d) => ({
               ...d,
               recipes: d.recipes.filter((r) => r.id !== remove.id),
+              tasks: d.tasks.map((t) =>
+                t.recipeId === remove.id ? { ...t, recipeId: "" } : t,
+              ),
               productions: d.productions.map((p) =>
                 p.recipeId === remove.id ? { ...p, recipeId: "" } : p,
               ),

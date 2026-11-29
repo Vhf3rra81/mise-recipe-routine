@@ -192,14 +192,8 @@ export function shopping(data: Data, start: string, end: string) {
     (t) => t.recipeId && t.type === "Produção" && t.date >= start && t.date <= end,
   )) {
     const recipe = data.recipes.find((r) => r.id === item.recipeId);
-    if (!recipe) {
-      warnings.push({
-        message: `${item.name}: a ficha técnica associada já não existe.`,
-        date: item.date,
-        area: "tarefas",
-      });
-      continue;
-    }
+    // Ficha eliminada: os seus valores saem da lista, sem aviso.
+    if (!recipe) continue;
     const people = decimal(item.people ?? "");
     const base = decimal(recipe.yield);
     if (!people)
