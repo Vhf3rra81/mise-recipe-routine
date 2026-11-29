@@ -325,6 +325,25 @@
   align-items: center;
   gap: 10px;
 }
+.topbar-actions {
+  min-width: 0;
+}
+.topbar-left {
+  gap: 14px;
+  min-width: 0;
+}
+.team-button {
+  gap: 7px;
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+.team-button svg {
+  width: 15px;
+  height: 15px;
+}
+.team-button:hover {
+  color: var(--foreground);
+}
 .avatar {
   width: 31px;
   height: 31px;
@@ -1050,16 +1069,14 @@ textarea {
     padding: 8px 18px;
     font-size: 10px;
   }
-  .topbar > span {
+  .topbar-spacer {
     display: none;
   }
-  .topbar > div {
-    width: 100%;
-    justify-content: center;
+  .topbar-left {
     flex-wrap: wrap;
   }
   .avatar {
-    display: none;
+    margin-left: 0;
   }
   .main-content {
     padding: 25px 18px 35px;
@@ -1247,11 +1264,11 @@ textarea {
     max(16px, env(safe-area-inset-left, 0px));
   gap: 12px;
 }
-.installed-app .topbar > .topbar-brand {
+.installed-app .topbar-brand {
   display: flex;
   flex-shrink: 0;
 }
-.installed-app .topbar > div {
+.installed-app .topbar-actions {
   width: auto;
   justify-content: flex-end;
   flex-wrap: nowrap;
@@ -1260,9 +1277,15 @@ textarea {
 .installed-app .topbar-brand .wordmark {
   font-size: 26px;
 }
+.installed-app .avatar {
+  display: grid;
+  margin-left: 0;
+}
+.installed-app .team-button span {
+  font-size: 12px;
+}
 @media (max-width: 640px) {
-  .installed-app .topbar > div > svg,
-  .installed-app .topbar > div > span:nth-of-type(1) {
+  .installed-app .topbar-spacer {
     display: none;
   }
 }

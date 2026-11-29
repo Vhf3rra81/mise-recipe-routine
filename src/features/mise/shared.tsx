@@ -82,7 +82,6 @@ function ProfileMenu() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [team, setTeam] = useState(false);
   const [admin, setAdmin] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -114,16 +113,6 @@ function ProfileMenu() {
       </button>
       {open && (
         <div className="profile-menu" role="menu">
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              setTeam(true);
-            }}
-          >
-            <Users /> Equipa
-          </button>
           {auth.admin && (
             <button
               type="button"
@@ -141,9 +130,29 @@ function ProfileMenu() {
           </button>
         </div>
       )}
-      <TeamPanel open={team} onClose={() => setTeam(false)} />
       <AdminPanel open={admin} onClose={() => setAdmin(false)} />
     </div>
+  );
+}
+export function TeamButton() {
+  const auth = useAuth();
+  const [open, setOpen] = useState(false);
+  if (!auth.user) return null;
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        className="team-button"
+        onClick={() => setOpen(true)}
+        aria-label="Equipa"
+        title="Equipa"
+      >
+        <Users />
+        <span>Equipa</span>
+      </Button>
+      <TeamPanel open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }
 type Group = { id: string; owner_id: string; name: string; code: string };
@@ -425,14 +434,19 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="workspace">
         <header className="topbar no-print">
-          {installed ? (
-            <Link to="/plano" className="topbar-brand" aria-label="Mise, Plano de hoje">
-              <Brand />
-            </Link>
-          ) : (
-            <span className="topbar-spacer" aria-hidden="true" />
-          )}
-          <ProfileMenu />
+          <div className="topbar-left">
+            <TeamButton />
+            {installed ? (
+              <Link to="/plano" className="topbar-brand" aria-label="Mise, Plano de hoje">
+                <Brand />
+              </Link>
+            ) : (
+              <span className="topbar-spacer" aria-hidden="true" />
+            )}
+          </div>
+          <div className="topbar-actions">
+            <ProfileMenu />
+          </div>
         </header>
         <main className="main-content">
           {auth.trial && (
