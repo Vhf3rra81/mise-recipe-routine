@@ -45,4 +45,4 @@ use the editor.
 - Admin rights live in `public.user_roles`; Cloud RPCs and `has_role` validate the signed JWT's password authentication timestamp, while AuthProvider uses the verified deadline to gate the UI and queued local writes; this prevents token refresh or local storage from extending administrative access.
 - Installed navigation uses a hydrated shell class based on display-mode or iOS navigator.standalone; this keeps bottom tabs working when iOS does not report the display-mode media query.
 
-- In installed mode, per-field mics are hidden (html.mise-installed) and one central VoiceCommandButton in the bottom tabs parses commands via the pure voice-command.ts and fills fields by their visible label after user confirmation; this keeps one voice entry point without per-page wiring.
+- In installed mode, per-field mics are hidden (html.mise-installed) and one central VoiceCommandButton in the bottom tabs parses commands via the pure voice-command.ts and fills fields by their visible label immediately, navigating without a confirmation dialog and reporting unclear pages or fields in a status note; this keeps one voice entry point without per-page wiring.

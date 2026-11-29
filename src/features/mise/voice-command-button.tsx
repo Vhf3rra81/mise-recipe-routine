@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Mic, Square } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { parseVoiceCommand, voicePages, type ParsedCommand } from "./voice-command";
+import { parseVoiceCommand } from "./voice-command";
 
 type Recognition = {
   lang: string;
@@ -56,10 +54,6 @@ export function VoiceCommandButton() {
   const navigate = useNavigate();
   const rec = useRef<Recognition | null>(null);
   const [listening, setListening] = useState(false);
-  const [command, setCommand] = useState<ParsedCommand | null>(null);
-  const [page, setPage] = useState("");
-  const [field, setField] = useState("");
-  const [value, setValue] = useState("");
   const [message, setMessage] = useState("");
   useEffect(() => () => rec.current?.abort(), []);
 
@@ -76,7 +70,7 @@ export function VoiceCommandButton() {
     r.lang = "pt-PT";
     r.continuous = false;
     r.interimResults = false;
-    r.onresult = (e) => open(e.results[0]?.[0]?.transcript ?? "");
+    r.onresult = (e) => void open(e.results[0]?.[0]?.transcript ?? "");
     r.onerror = (e) => {
       setListening(false);
       if (e.error === "not-allowed" || e.error === "service-not-allowed")
@@ -93,28 +87,19 @@ export function VoiceCommandButton() {
     }
   }
 
-  function open(transcript: string) {
+  async function open(transcript: string) {
     const c = parseVoiceCommand(transcript);
+    const target = c.pageAmbiguous ? undefined : c.page;
+    if (!target) return setMessage(`Não percebi a página em «${transcript}». Tente novamente.`);
     setMessage("");
-    setCommand(c);
-    setPage(c.page?.to ?? "");
-    setField(c.field?.label ?? "");
-    setValue(c.value);
-  }
-
-  const selected = voicePages.find((p) => p.to === page);
-  const needsField = !!selected && selected.fields.length > 0 && !!value.trim();
-  const ready = !!selected && (!needsField || !!field);
-
-  async function run() {
-    if (!selected) return;
-    setCommand(null);
-    await navigate({ to: selected.to });
-    if (needsField && field) {
-      const ok = await fill(field, value.trim(), selected.opener);
+    await navigate({ to: target.to });
+    const value = c.value.trim();
+    if (value && target.fields.length) {
+      const field = c.field?.label;
+      if (!field) return setMessage(`Abri ${target.label}. Não percebi o campo para «${value}».`);
+      const ok = await fill(field, value, target.opener);
       if (!ok) setMessage(`Não encontrei o campo «${field}». Escreva o texto manualmente.`);
-    } else if (value.trim() && !selected.fields.length)
-      setMessage(`${selected.label} não tem campos para escrever. Abri a página.`);
+    }
   }
 
   return (
@@ -129,7 +114,7 @@ export function VoiceCommandButton() {
       >
         {listening ? <Square /> : <Mic />}
       </button>
-      {message && !command && (
+      {message && (
         <div className="voice-command-status" role="status">
           {message}
           <button type="button" aria-label="Fechar mensagem" onClick={() => setMessage("")}>
@@ -137,54 +122,7 @@ export function VoiceCommandButton() {
           </button>
         </div>
       )}
-      <Dialog open={!!command} onOpenChange={(v) => !v && setCommand(null)}>
-        <DialogContent className="mise-modal">
-          <DialogTitle>Confirmar comando de voz</DialogTitle>
-          <DialogDescription>Ouvi: «{command?.transcript}»</DialogDescription>
-          {command?.pageAmbiguous && (
-            <p className="text-sm text-muted-foreground">Não percebi a página. Escolha onde quer ir.</p>
-          )}
-          {selected && needsField && !field && (
-            <p className="text-sm text-muted-foreground">
-              Não percebi o campo. Onde quer inserir o texto?
-            </p>
-          )}
-          <div className="field">
-            <label htmlFor="vc-page">Página</label>
-            <select
-              id="vc-page"
-              value={page}
-              onChange={(e) => {
-                setPage(e.target.value);
-                setField("");
-              }}
-            >
-              <option value="">Escolha a página</option>
-              {voicePages.map((p) => (
-                <option key={p.to} value={p.to}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          {selected && selected.fields.length > 0 && (
-            <>
-              <div className="field">
-                <label htmlFor="vc-field">Campo</label>
-                <select id="vc-field" value={field} onChange={(e) => setField(e.target.value)}>
-                  <option value="">Escolha o campo</option>
-                  {selected.fields.map((f) => (
-                    <option key={f.label} value={f.label}>
-                      {f.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="vc-value">Texto a inserir</label>
-                <input id="vc-value" value={value} onChange={(e) => setValue(e.target.value)} />
-              </div>
-            </>
+    </>
           )}
           <div className="form-actions">
             <Button variant="outline" onClick={() => setCommand(null)}>
