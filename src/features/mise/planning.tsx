@@ -8,11 +8,11 @@ import { Shell, PageHeading, Empty } from "./shared";
 export function WeekNav({
   week,
   setWeek,
-  compact = false,
+  thisWeek = true,
 }: {
   week: string;
   setWeek: (w: string) => void;
-  compact?: boolean;
+  thisWeek?: boolean;
 }) {
   return (
     <div className="week-nav">
@@ -25,11 +25,9 @@ export function WeekNav({
       >
         <ChevronLeft />
       </Button>
-      {!compact && (
-        <span>
-          {formatDate(week)} — {formatDate(addDays(week, 6), true)}
-        </span>
-      )}
+      <span>
+        {formatDate(week)} — {formatDate(addDays(week, 6), true)}
+      </span>
       <Button
         variant="outline"
         size="icon"
@@ -39,7 +37,7 @@ export function WeekNav({
       >
         <ChevronRight />
       </Button>
-      {!compact && (
+      {thisWeek && (
         <Button variant="ghost" size="sm" onClick={() => setWeek(monday(today()))}>
           Esta semana
         </Button>
@@ -63,7 +61,7 @@ export function Planning() {
         art="mise"
       />
       <div className="toolbar">
-        <WeekNav week={week} setWeek={setWeek} compact />
+        <WeekNav week={week} setWeek={setWeek} thisWeek={false} />
       </div>
       <div className="week-days" aria-label="Dia da semana">
         {days.map((d, i) => (
@@ -80,7 +78,7 @@ export function Planning() {
         ))}
       </div>
       <div className="section-title">
-        <h2>{days[day]}</h2>
+        {days[day] !== "Domingo" && <h2>{days[day]}</h2>}
         <span>{list.length} tarefas</span>
       </div>
       {list.length ? (
