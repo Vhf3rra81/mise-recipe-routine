@@ -29,6 +29,13 @@
       "when": 1795907162332,
       "tag": "0003_kitchen_data",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795974170500,
+      "tag": "0004_kitchen_groups",
+      "breakpoints": true
     }
   ]
 }

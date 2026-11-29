@@ -37,6 +37,7 @@ import { formatDate, today } from "./domain";
 import { useMise } from "./store";
 import { VoiceInput, type VoiceControlProps } from "./voice-input";
 import { VoiceCommandButton } from "./voice-command-button";
+import { TeamButton } from "./team";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
   { to: "/tarefas", label: "Tarefas diárias", shortLabel: "Tarefas", icon: ClipboardList },
@@ -175,6 +176,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="session-tag">{auth.user ? auth.name : "Versão de experiência"}</span>
             {auth.admin && <span className="session-tag">Administrador</span>}
             <span className="avatar">{(auth.name || "M").charAt(0).toUpperCase()}</span>
+            <TeamButton />
             <Button
               variant="outline"
               size="icon"

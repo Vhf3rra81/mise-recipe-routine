@@ -32,6 +32,59 @@ export type Database = {
         }
         Relationships: []
       }
+      kitchen_groups: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      kitchen_members: {
+        Row: {
+          email: string
+          group_id: string
+          joined_at: string
+          user_id: string
+        }
+        Insert: {
+          email?: string
+          group_id: string
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          email?: string
+          group_id?: string
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kitchen_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "kitchen_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -56,6 +109,7 @@ export type Database = {
     }
     Functions: {
       admin_password_deadline: { Args: never; Returns: string }
+      create_kitchen_group: { Args: { _name: string }; Returns: string }
       current_admin_session_deadline: { Args: never; Returns: string }
       has_role: {
         Args: {
@@ -64,6 +118,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      join_kitchen_group: { Args: { _code: string }; Returns: boolean }
+      my_group_ids: { Args: never; Returns: string[] }
+      my_kitchen_owner: { Args: never; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"

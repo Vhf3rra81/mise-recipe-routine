@@ -102,6 +102,7 @@ type Store = {
   ready: boolean;
   error: string;
   notice: string;
+  resync: () => void;
   save: (update: (d: Data) => Data, files?: { id: string; file: File }[]) => Promise<boolean>;
   notify: (s: string) => void;
 };
@@ -115,22 +116,29 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const auth = useAuth();
   const userId = auth.user?.id ?? null;
+  const owner = useRef<string | null>(null);
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     if (!userId) return;
     let alive = true;
     async function sync(first: boolean) {
       const task = queue.current.then(async () => {
         try {
-          const account = await fetchAccount(userId!);
+          const { data: ownerId } = await supabase.rpc("my_kitchen_owner");
+          const kitchen = (ownerId as string | null) ?? userId!;
+          owner.current = kitchen;
+          const account = await fetchAccount(kitchen);
           const linkKey = `linked:${userId}`;
           let next: Data;
-          if (first && !(await readFlag(linkKey))) {
+          if (kitchen !== userId) {
+            next = account ?? structuredClone(emptyData);
+          } else if (first && !(await readFlag(linkKey))) {
             next = mergeData(account ?? {}, await readData());
-            await pushAccount(userId!, next);
+            await pushAccount(kitchen, next);
             await writeFlag(linkKey);
           } else {
             next = account ?? current.current;
-            if (!account) await pushAccount(userId!, next);
+            if (!account) await pushAccount(kitchen, next);
           }
           await persist(next);
           if (!alive) return;
@@ -150,12 +158,14 @@ export function MiseProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
+    const poll = window.setInterval(refresh, 30000);
     return () => {
       alive = false;
+      window.clearInterval(poll);
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [userId]);
+  }, [userId, version]);
   useEffect(() => {
     readData()
       .then((d) => {
@@ -180,7 +190,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
           setNotice("Entre novamente para guardar alterações.");
           return;
         }
-        const uid = auth.user?.id;
+        const uid = auth.user?.id ? (owner.current ?? auth.user.id) : undefined;
         const latest = uid ? ((await fetchAccount(uid)) ?? current.current) : current.current;
         const next = update(latest);
         if (uid) await pushAccount(uid, next);
@@ -204,7 +214,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [notice]);
   return (
-    <Context.Provider value={{ data, ready, error, notice, save, notify: setNotice }}>
+    <Context.Provider value={{ data, ready, error, notice, save, notify: setNotice, resync: () => setVersion((v) => v + 1) }}>
       {children}
     </Context.Provider>
   );

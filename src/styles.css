@@ -1468,3 +1468,9 @@ textarea {
     calc(100dvh - 150px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px))
   );
 }
+.team-panel { display: grid; gap: 10px; }
+.team-panel h3 { font-weight: 600; margin-top: 8px; }
+.team-code { letter-spacing: 0.08em; font-size: 1.1rem; }
+.team-members { display: grid; gap: 4px; }
+.team-members li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.team-members li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
