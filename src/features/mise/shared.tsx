@@ -237,7 +237,6 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [confirmUser, setConfirmUser] = useState<AdminUser | null>(null);
   const [confirmGroup, setConfirmGroup] = useState<AdminGroup | null>(null);
   async function load() {
-    setMsg("");
     const [{ data: u }, { data: g }] = await Promise.all([
       supabase.rpc("admin_list_users"),
       supabase.from("kitchen_groups").select("id, name, code, owner_id"),
@@ -250,17 +249,19 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   }, [open]);
   async function dropUser() {
     if (!confirmUser) return;
-    const { error } = await supabase.rpc("admin_delete_user", { _user_id: confirmUser.user_id });
-    setMsg(error ? "Não foi possível eliminar esta conta." : `A conta de ${confirmUser.email || "esta pessoa"} foi eliminada.`);
+    const who = confirmUser.email || "esta pessoa";
     setConfirmUser(null);
+    const { error } = await supabase.rpc("admin_delete_user", { _user_id: confirmUser.user_id });
     await load();
+    setMsg(error ? "Não foi possível eliminar esta conta." : `A conta de ${who} foi eliminada.`);
   }
   async function dropGroup() {
     if (!confirmGroup) return;
-    const { error } = await supabase.rpc("admin_delete_group", { _group_id: confirmGroup.id });
-    setMsg(error ? "Não foi possível eliminar este grupo." : `O grupo «${confirmGroup.name}» foi eliminado.`);
+    const which = confirmGroup.name;
     setConfirmGroup(null);
+    const { error } = await supabase.rpc("admin_delete_group", { _group_id: confirmGroup.id });
     await load();
+    setMsg(error ? "Não foi possível eliminar este grupo." : `O grupo «${which}» foi eliminado.`);
     store.resync();
   }
   return (

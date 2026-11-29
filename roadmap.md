@@ -1,6 +1,6 @@
 # Mise
-- [ ] Topo: retirar «O seu espaço de cozinha», a data, o nome de utilizador e a etiqueta «Administrador».
-- [ ] Ícone de perfil (só administrador): ver quem se registou na app, eliminar contas e eliminar grupos.
+- [x] Topo: retirar «O seu espaço de cozinha», a data, o nome de utilizador e a etiqueta «Administrador».
+- [x] Ícone de perfil (só administrador): ver quem se registou na app, eliminar contas e eliminar grupos.
 - [x] Mise-en-place: seleção de semana reposta (intervalo de datas entre as setas, sem «Esta semana») e palavra «Domingo» retirada só do título por baixo da fila; fila mantém os sete dias; verificado no browser.
 - [x] App instalada: microfones dos campos substituídos por um microfone central nas abas, com comandos de voz (página, campo e texto), confirmação e pergunta quando há ambiguidade; verificado com voz simulada.
 - [x] Tarefas com ficha técnica e número de pessoas; Mise-en-place só com ingredientes; Compras automáticas sem água.

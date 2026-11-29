@@ -43,6 +43,13 @@
       "when": 1795974731325,
       "tag": "0005_admin_user_and_group_management",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795975000157,
+      "tag": "0006_scope_group_delete_cleanup",
+      "breakpoints": true
     }
   ]
 }
