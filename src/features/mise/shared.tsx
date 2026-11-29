@@ -435,13 +435,18 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="workspace">
         <header className="topbar no-print">
           <div className="topbar-left">
-            <TeamButton />
             {installed ? (
-              <Link to="/plano" className="topbar-brand" aria-label="Mise, Plano de hoje">
-                <Brand />
-              </Link>
+              <>
+                <Link to="/plano" className="topbar-brand" aria-label="Mise, Plano de hoje">
+                  <Brand />
+                </Link>
+                <TeamButton />
+              </>
             ) : (
-              <span className="topbar-spacer" aria-hidden="true" />
+              <>
+                <TeamButton />
+                <span className="topbar-spacer" aria-hidden="true" />
+              </>
             )}
           </div>
           <div className="topbar-actions">

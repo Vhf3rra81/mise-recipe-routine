@@ -32,3 +32,4 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 
 Limites verificados: modo local sem contas/sincronização; anexos sem extração automática; importação web de documentos públicos depende de permissão de transferência do site (CORS), com alternativa local; voz depende de suporte/permissão e não foi ensaiada com microfone real; chamada de impressão verificada, diálogo do sistema não observável no ensaio automático.
 - [x] Topo: botão «Equipa» reposto, agora do lado esquerdo, com o painel de equipa a abrir daí; verificado em computador e telemóvel (simulação de app instalada).
+- [x] App instalada: «Equipa» passa a aparecer depois do nome Mise no topo; ordem verificada por simulação de instalação.
