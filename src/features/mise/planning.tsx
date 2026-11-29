@@ -77,10 +77,11 @@ export function Planning() {
           </Button>
         ))}
       </div>
-      <div className="section-title">
-        {days[day] !== "Domingo" && <h2>{days[day]}</h2>}
-        <span>{list.length} tarefas</span>
-      </div>
+      {days[day] !== "Domingo" && (
+        <div className="section-title">
+          <h2>{days[day]}</h2>
+        </div>
+      )}
       {list.length ? (
         list.map((t) => {
           const info = taskIngredients(data, t);
