@@ -5,7 +5,15 @@ import { Button } from "@/components/ui/button";
 import { today, monday, addDays, days, formatDate, quantity, taskIngredients } from "./domain";
 import { useMise } from "./store";
 import { Shell, PageHeading, Empty } from "./shared";
-export function WeekNav({ week, setWeek }: { week: string; setWeek: (w: string) => void }) {
+export function WeekNav({
+  week,
+  setWeek,
+  compact = false,
+}: {
+  week: string;
+  setWeek: (w: string) => void;
+  compact?: boolean;
+}) {
   return (
     <div className="week-nav">
       <Button
@@ -17,9 +25,11 @@ export function WeekNav({ week, setWeek }: { week: string; setWeek: (w: string) 
       >
         <ChevronLeft />
       </Button>
-      <span>
-        {formatDate(week)} — {formatDate(addDays(week, 6), true)}
-      </span>
+      {!compact && (
+        <span>
+          {formatDate(week)} — {formatDate(addDays(week, 6), true)}
+        </span>
+      )}
       <Button
         variant="outline"
         size="icon"
@@ -29,9 +39,11 @@ export function WeekNav({ week, setWeek }: { week: string; setWeek: (w: string) 
       >
         <ChevronRight />
       </Button>
-      <Button variant="ghost" size="sm" onClick={() => setWeek(monday(today()))}>
-        Esta semana
-      </Button>
+      {!compact && (
+        <Button variant="ghost" size="sm" onClick={() => setWeek(monday(today()))}>
+          Esta semana
+        </Button>
+      )}
     </div>
   );
 }
@@ -51,7 +63,7 @@ export function Planning() {
         art="mise"
       />
       <div className="toolbar">
-        <WeekNav week={week} setWeek={setWeek} />
+        <WeekNav week={week} setWeek={setWeek} compact />
       </div>
       <div className="week-days" aria-label="Dia da semana">
         {days.map((d, i) => (
@@ -68,9 +80,7 @@ export function Planning() {
         ))}
       </div>
       <div className="section-title">
-        <h2>
-          {days[day]} · {formatDate(date, true)}
-        </h2>
+        <h2>{days[day]}</h2>
         <span>{list.length} tarefas</span>
       </div>
       {list.length ? (
