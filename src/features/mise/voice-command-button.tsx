@@ -123,17 +123,5 @@ export function VoiceCommandButton() {
         </div>
       )}
     </>
-          )}
-          <div className="form-actions">
-            <Button variant="outline" onClick={() => setCommand(null)}>
-              Cancelar
-            </Button>
-            <Button disabled={!ready} onClick={() => void run()}>
-              Executar
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }
