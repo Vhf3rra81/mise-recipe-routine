@@ -37,3 +37,4 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [x] Tarefas diárias: caixa «Secção» (Garde-manger, Entremetier, Saucier, Staff) ao lado de data e turno.
 - [x] Equipa: lista de membros atualiza sozinha enquanto a janela está aberta.
 - [x] Criar conta com Nome e Apelido; «Editar perfil» no ícone de perfil para alterar.
+- [x] Retirar o campo Hora da nova tarefa

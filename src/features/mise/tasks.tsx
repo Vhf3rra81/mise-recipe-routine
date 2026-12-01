@@ -22,7 +22,7 @@ function blank(date: string): Task {
 export function Tasks() {
   const { data, save, notify } = useMise();
   const [date, setDate] = useState(today);
-  const [shift, setShift] = useState("Todos");
+  const [shift, setShift] = useState("Manhã");
   const [section, setSection] = useState("Todas");
   const [draft, setDraft] = useState<Task | null>(null);
   // O rascunho sobrevive à mudança de aba e volta a abrir ao regressar.
@@ -49,7 +49,7 @@ export function Tasks() {
     setPeopleError("");
   }
   const filtered = data.tasks.filter(
-    (t) => t.date === date && (shift === "Todos" || t.shift === shift) &&
+    (t) => t.date === date && t.shift === shift &&
       (section === "Todas" || (t.section ?? "Garde-manger") === section),
   );
   return (
@@ -75,7 +75,6 @@ export function Tasks() {
         </Field>
         <Field label="Turno">
           <select value={shift} onChange={(e) => setShift(e.target.value)}>
-            <option>Todos</option>
             <option>Manhã</option>
             <option>Noite</option>
           </select>
@@ -93,7 +92,7 @@ export function Tasks() {
         </span>
       </div>
       {["Manhã", "Noite"]
-        .filter((s) => shift === "Todos" || shift === s)
+        .filter((s) => shift === s)
         .map((s) => (
           <section className="section-block" key={s}>
             <div className="section-title">
@@ -129,7 +128,7 @@ export function Tasks() {
                         <div>
                           <span className="item-name">{t.name}</span>
                           <span className="item-meta">
-                            {t.time || "Hora por definir"} · {t.section ? `${t.section} · ` : ""}{t.type}
+                            {t.section ? `${t.section} · ` : ""}{t.type}
                           </span>
                         </div>
                         <ChevronDown />
@@ -141,9 +140,6 @@ export function Tasks() {
                         <p>
                           {formatDate(t.date, true)} · {t.shift}
                           {t.section ? ` · ${t.section}` : ""} · {t.type}
-                        </p>
-                        <p>
-                          Hora de {t.type.toLowerCase()}: {t.time || "por definir"}
                         </p>
                         {t.recipeId && (
                           <p>
@@ -263,14 +259,6 @@ export function Tasks() {
                   <option>Descongelação</option>
                   <option>Preparação</option>
                 </select>
-              </Field>
-              <Field label={`Hora de ${draft.type.toLowerCase()}`}>
-                <input
-                  required
-                  type="time"
-                  value={draft.time}
-                  onChange={(e) => setDraft({ ...draft, time: e.target.value })}
-                />
               </Field>
             </div>
             <Field label="Notas (opcional)">
