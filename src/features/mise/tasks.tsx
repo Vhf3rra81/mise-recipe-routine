@@ -23,6 +23,7 @@ export function Tasks() {
   const { data, save, notify } = useMise();
   const [date, setDate] = useState(today);
   const [shift, setShift] = useState("Todos");
+  const [section, setSection] = useState("Todas");
   const [draft, setDraft] = useState<Task | null>(null);
   // O rascunho sobrevive à mudança de aba e volta a abrir ao regressar.
   useEffect(() => {
@@ -48,7 +49,8 @@ export function Tasks() {
     setPeopleError("");
   }
   const filtered = data.tasks.filter(
-    (t) => t.date === date && (shift === "Todos" || t.shift === shift),
+    (t) => t.date === date && (shift === "Todos" || t.shift === shift) &&
+      (section === "Todas" || (t.section ?? "Garde-manger") === section),
   );
   return (
     <Shell>
@@ -58,7 +60,11 @@ export function Tasks() {
         description="Da preparação ao serviço. Um turno de cada vez."
         art="tasks"
       >
-        <Button onClick={() => setDraft(blank(date))}>
+        <Button
+          onClick={() =>
+            setDraft({ ...blank(date), section: section === "Todas" ? "Garde-manger" : section })
+          }
+        >
           <Plus />
           Nova tarefa
         </Button>
@@ -72,6 +78,14 @@ export function Tasks() {
             <option>Todos</option>
             <option>Manhã</option>
             <option>Noite</option>
+          </select>
+        </Field>
+        <Field label="Secção">
+          <select value={section} onChange={(e) => setSection(e.target.value)}>
+            <option>Todas</option>
+            {sections.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
           </select>
         </Field>
         <span className="hint">
