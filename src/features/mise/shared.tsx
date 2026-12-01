@@ -28,6 +28,7 @@ import {
   Trash2,
   LogOut,
   Users,
+  Share2,
   X,
   ShieldCheck,
 } from "lucide-react";
@@ -191,6 +192,20 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     await load();
     store.resync();
   }
+  async function share(g: Group) {
+    const text = `Junte-se à cozinha «${g.name}» na Mise com o código ${g.code}: ${window.location.origin}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Código do grupo Mise", text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setMsg("Convite copiado. Cole-o numa mensagem para a equipa.");
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      setMsg(`Não foi possível partilhar. Envie este código: ${g.code}`);
+    }
+  }
   async function remove(userId: string) {
     await supabase.from("kitchen_members").delete().eq("user_id", userId);
     if (userId === uid) setMsg("Saiu do grupo.");
@@ -203,7 +218,12 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
         <div className="team-panel">
           <p><strong>{group.name}</strong> {isOwner ? "· conta principal" : "· membro"}</p>
           {isOwner && (
-            <p>Código do grupo: <strong className="team-code">{group.code}</strong></p>
+            <div className="team-code-row">
+              <p>Código do grupo: <strong className="team-code">{group.code}</strong></p>
+              <Button variant="outline" size="sm" onClick={() => void share(group)}>
+                <Share2 /> Partilhar código
+              </Button>
+            </div>
           )}
           <h3>Membros</h3>
           {members.length === 0 ? <p>Ainda sem membros.</p> : (

@@ -1493,6 +1493,7 @@ textarea {
 }
 .team-panel { display: grid; gap: 10px; }
 .team-panel h3 { font-weight: 600; margin-top: 8px; }
+.team-code-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .team-code { letter-spacing: 0.08em; font-size: 1.1rem; }
 .team-members { display: grid; gap: 4px; }
 .team-members li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
