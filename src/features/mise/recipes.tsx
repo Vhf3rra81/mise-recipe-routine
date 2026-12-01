@@ -12,6 +12,17 @@ import {
 } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
 import { IngredientRows, emptyIngredient } from "./ingredient-rows";
+export const RECIPE_CATEGORIES = [
+  "Saladas simples",
+  "Saladas compostas",
+  "Sopas",
+  "Entradas frias",
+  "Entradas quentes",
+  "Peixe",
+  "Carne",
+  "Molhos",
+  "Condimentos",
+];
 export function newRecipe(): Recipe {
   return {
     id: crypto.randomUUID(),
@@ -179,11 +190,20 @@ export function RecipeEditor({
         </Field>
         <div className="form-grid">
           <Field label="Categoria" voice={!isNew}>
-            <input
+            <select
               value={draft.category}
-              placeholder="Ex.: Prato principal"
               onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-            />
+            >
+              <option value="">Sem categoria</option>
+              {draft.category && !RECIPE_CATEGORIES.includes(draft.category) && (
+                <option value={draft.category}>{draft.category}</option>
+              )}
+              {RECIPE_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label="Rendimento / base de pessoas" voice={!isNew}>
             <input
@@ -319,11 +339,14 @@ export function Recipes() {
   const [draft, setDraft] = useState<Recipe | null>(null);
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Recipe | null>(null);
+  const [tab, setTab] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const recipes = data.recipes.filter((r) =>
-    `${r.name} ${r.category}`
-      .toLocaleLowerCase("pt-PT")
-      .includes(search.toLocaleLowerCase("pt-PT")),
+  const recipes = data.recipes.filter(
+    (r) =>
+      (!tab || r.category === tab) &&
+      `${r.name} ${r.category}`
+        .toLocaleLowerCase("pt-PT")
+        .includes(search.toLocaleLowerCase("pt-PT")),
   );
   return (
     <Shell>
@@ -338,6 +361,20 @@ export function Recipes() {
           Nova ficha
         </Button>
       </PageHeading>
+      <div className="recipe-tabs" role="tablist" aria-label="Categorias">
+        {["", ...RECIPE_CATEGORIES].map((c) => (
+          <button
+            key={c || "all"}
+            type="button"
+            role="tab"
+            aria-selected={tab === c}
+            className={tab === c ? "recipe-tab active" : "recipe-tab"}
+            onClick={() => setTab(c)}
+          >
+            {c || "Todas"}
+          </button>
+        ))}
+      </div>
       <div className="toolbar">
         <Field label="Pesquisar fichas">
           <input
@@ -404,9 +441,7 @@ export function Recipes() {
             void save((d) => ({
               ...d,
               recipes: d.recipes.filter((r) => r.id !== remove.id),
-              tasks: d.tasks.map((t) =>
-                t.recipeId === remove.id ? { ...t, recipeId: "" } : t,
-              ),
+              tasks: d.tasks.map((t) => (t.recipeId === remove.id ? { ...t, recipeId: "" } : t)),
               productions: d.productions.map((p) =>
                 p.recipeId === remove.id ? { ...p, recipeId: "" } : p,
               ),
