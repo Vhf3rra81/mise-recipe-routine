@@ -23,7 +23,10 @@ type Auth = {
   canWrite: () => boolean;
   startTrial: () => void;
   signIn: (email: string, password: string) => Promise<string>;
-  signUp: (name: string, email: string, password: string) => Promise<string>;
+  firstName: string;
+  lastName: string;
+  signUp: (first: string, last: string, email: string, password: string) => Promise<string>;
+  updateProfile: (first: string, last: string) => Promise<string>;
   signOut: () => Promise<void>;
 };
 // Mantém o mesmo contexto entre recarregamentos do editor, para não perder a sessão.
@@ -162,7 +165,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ready,
     user,
     trial: !user && trial,
-    name: (user?.user_metadata?.["username"] as string | undefined) ?? user?.email ?? "",
+    name:
+      [user?.user_metadata?.["first_name"], user?.user_metadata?.["last_name"]].filter(Boolean).join(" ") ||
+      (user?.user_metadata?.["username"] as string | undefined) ||
+      user?.email ||
+      "",
+    firstName: (user?.user_metadata?.["first_name"] as string | undefined) ?? "",
+    lastName: (user?.user_metadata?.["last_name"] as string | undefined) ?? "",
     admin,
     sessionMessage,
     reauthEmail,
@@ -182,13 +191,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return message(error);
     },
-    async signUp(username, email, password) {
+    async signUp(first, last, email, password) {
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin, data: { username } },
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: { first_name: first, last_name: last, username: `${first} ${last}`.trim() },
+        },
       });
       return message(error);
+    },
+    async updateProfile(first, last) {
+      const { data, error } = await supabase.auth.updateUser({
+        data: { first_name: first, last_name: last, username: `${first} ${last}`.trim() },
+      });
+      if (error) return "Não foi possível guardar o perfil. Tente novamente.";
+      if (data.user) {
+        access.current = { ...access.current, user: data.user };
+        setUser(data.user);
+      }
+      return "";
     },
     async signOut() {
       generation.current += 1;

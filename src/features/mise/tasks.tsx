@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { today, formatDate, decimal, type Task } from "./domain";
+import { today, formatDate, decimal, sections, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
 const DRAFT_KEY = "mise-task-draft";
 function blank(date: string): Task {
@@ -11,6 +11,7 @@ function blank(date: string): Task {
     name: "",
     date,
     shift: "Manhã",
+    section: "Garde-manger",
     time: "",
     type: "Produção",
     notes: "",
@@ -114,7 +115,7 @@ export function Tasks() {
                         <div>
                           <span className="item-name">{t.name}</span>
                           <span className="item-meta">
-                            {t.time || "Hora por definir"} · {t.type}
+                            {t.time || "Hora por definir"} · {t.section ? `${t.section} · ` : ""}{t.type}
                           </span>
                         </div>
                         <ChevronDown />
@@ -124,7 +125,8 @@ export function Tasks() {
                     {expanded === t.id && (
                       <div className="item-detail">
                         <p>
-                          {formatDate(t.date, true)} · {t.shift} · {t.type}
+                          {formatDate(t.date, true)} · {t.shift}
+                          {t.section ? ` · ${t.section}` : ""} · {t.type}
                         </p>
                         <p>
                           Hora de {t.type.toLowerCase()}: {t.time || "por definir"}
@@ -226,6 +228,16 @@ export function Tasks() {
                 >
                   <option>Manhã</option>
                   <option>Noite</option>
+                </select>
+              </Field>
+              <Field label="Secção">
+                <select
+                  value={draft.section ?? "Garde-manger"}
+                  onChange={(e) => setDraft({ ...draft, section: e.target.value })}
+                >
+                  {sections.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
                 </select>
               </Field>
               <Field label="Tipo">

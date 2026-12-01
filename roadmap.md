@@ -34,3 +34,6 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [x] Topo: botão «Equipa» reposto, agora do lado esquerdo, com o painel de equipa a abrir daí; verificado em computador e telemóvel (simulação de app instalada).
 - [x] App instalada: «Equipa» passa a aparecer depois do nome Mise no topo; ordem verificada por simulação de instalação.
 - [x] Regra permanente: verificar sempre todas as versões (computador, telemóvel no navegador e app instalada) antes de dar uma mudança por concluída.
+- [x] Tarefas diárias: caixa «Secção» (Garde-manger, Entremetier, Saucier, Staff) ao lado de data e turno.
+- [x] Equipa: lista de membros atualiza sozinha enquanto a janela está aberta.
+- [x] Criar conta com Nome e Apelido; «Editar perfil» no ícone de perfil para alterar.

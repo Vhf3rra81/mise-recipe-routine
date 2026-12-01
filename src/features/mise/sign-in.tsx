@@ -7,7 +7,8 @@ import { useAuth } from "./auth";
 import { VoiceInput } from "./voice-input";
 
 const schema = z.object({
-  username: z.string().trim().max(40),
+  firstName: z.string().trim().max(40),
+  lastName: z.string().trim().max(60),
   email: z.string().trim().email("Indique um e-mail válido.").max(255),
   password: z.string().min(6, "A palavra-passe deve ter pelo menos 6 caracteres.").max(72),
 });
@@ -16,7 +17,7 @@ export function SignInPanel() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"entrar" | "criar">("entrar");
-  const [form, setForm] = useState({ username: "", email: auth.reauthEmail, password: "" });
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: auth.reauthEmail, password: "" });
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,14 +37,14 @@ export function SignInPanel() {
     setInfo("");
     const parsed = schema.safeParse(form);
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Dados inválidos.");
-    if (mode === "criar" && !parsed.data.username)
-      return setError("Indique um nome de utilizador.");
+    if (mode === "criar" && !parsed.data.firstName) return setError("Indique o seu nome.");
+    if (mode === "criar" && !parsed.data.lastName) return setError("Indique o seu apelido.");
     setBusy(true);
-    const { username, email, password } = parsed.data;
+    const { firstName, lastName, email, password } = parsed.data;
     const err =
       mode === "entrar"
         ? await auth.signIn(email, password)
-        : await auth.signUp(username, email, password);
+        : await auth.signUp(firstName, lastName, email, password);
     setBusy(false);
     if (err) return setError(err);
     if (mode === "criar") {
@@ -66,17 +67,20 @@ export function SignInPanel() {
         </p>
       )}
       {mode === "criar" && (
-        <label>
-          Nome de utilizador
-          <VoiceInput label="Nome de utilizador">
-            <Input
-              id="username"
-              autoComplete="username"
-              value={form.username}
-              onChange={set("username")}
-            />
-          </VoiceInput>
-        </label>
+        <>
+          <label>
+            Nome
+            <VoiceInput label="Nome">
+              <Input autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
+            </VoiceInput>
+          </label>
+          <label>
+            Apelido
+            <VoiceInput label="Apelido">
+              <Input autoComplete="family-name" value={form.lastName} onChange={set("lastName")} />
+            </VoiceInput>
+          </label>
+        </>
       )}
       <label>
         E-mail

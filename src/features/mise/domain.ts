@@ -15,12 +15,14 @@ export type Task = {
   name: string;
   date: string;
   shift: string;
+  section?: string;
   time: string;
   type: string;
   notes: string;
   recipeId?: string;
   people?: string;
 };
+export const sections = ["Garde-manger", "Entremetier", "Saucier", "Staff"] as const;
 export type Production = {
   id: string;
   name: string;

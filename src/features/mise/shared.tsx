@@ -31,6 +31,7 @@ import {
   Share2,
   X,
   ShieldCheck,
+  UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -84,6 +85,7 @@ function ProfileMenu() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [profile, setProfile] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -114,6 +116,16 @@ function ProfileMenu() {
       </button>
       {open && (
         <div className="profile-menu" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setProfile(true);
+            }}
+          >
+            <UserRound /> Editar perfil
+          </button>
           {auth.admin && (
             <button
               type="button"
@@ -132,7 +144,51 @@ function ProfileMenu() {
         </div>
       )}
       <AdminPanel open={admin} onClose={() => setAdmin(false)} />
+      <ProfilePanel open={profile} onClose={() => setProfile(false)} />
     </div>
+  );
+}
+function ProfilePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const auth = useAuth();
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const parts = auth.name.includes("@") ? [] : auth.name.split(" ");
+    setFirst(auth.firstName || parts[0] || "");
+    setLast(auth.lastName || parts.slice(1).join(" "));
+    setMsg("");
+  }, [open]);
+  return (
+    <Modal open={open} onClose={onClose} title="Perfil" description="Altere o nome e o apelido da sua conta.">
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!first.trim()) return setMsg("Indique o seu nome.");
+          if (!last.trim()) return setMsg("Indique o seu apelido.");
+          setBusy(true);
+          const err = await auth.updateProfile(first.trim(), last.trim());
+          setBusy(false);
+          if (err) return setMsg(err);
+          onClose();
+        }}
+      >
+        <Field label="Nome">
+          <input value={first} maxLength={40} onChange={(e) => setFirst(e.target.value)} />
+        </Field>
+        <Field label="Apelido">
+          <input value={last} maxLength={60} onChange={(e) => setLast(e.target.value)} />
+        </Field>
+        {msg && <p className="warning" role="alert">{msg}</p>}
+        <p className="hint">E-mail: {auth.user?.email}</p>
+        <div className="form-actions">
+          <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button type="submit" disabled={busy}>{busy ? "A guardar…" : "Guardar"}</Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 export function TeamButton() {
@@ -176,7 +232,16 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     } else setMembers([]);
   }
   useEffect(() => {
-    if (open && uid) void load();
+    if (!open || !uid) return;
+    void load();
+    // Mantém a lista de membros atualizada enquanto a janela está aberta.
+    const t = window.setInterval(() => void load(), 10000);
+    const refresh = () => void load();
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("focus", refresh);
+    };
   }, [open, uid]);
   const isOwner = group?.owner_id === uid;
   async function create() {
