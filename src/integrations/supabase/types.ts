@@ -16,17 +16,18 @@ export type Database = {
     Tables: {
       kitchen_data: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -40,6 +41,7 @@ export type Database = {
           name: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -63,6 +65,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           email?: string
           group_id: string
@@ -91,6 +94,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -110,8 +114,17 @@ export type Database = {
     Functions: {
       admin_delete_group: { Args: { _group_id: string }; Returns: undefined }
       admin_delete_user: { Args: { _user_id: string }; Returns: undefined }
+      admin_list_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          id: string
+          name: string
+          owner_id: string
+        }[]
+      }
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -120,9 +133,15 @@ export type Database = {
           user_id: string
         }[]
       }
-      admin_password_deadline: { Args: never; Returns: string }
+      admin_password_deadline: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       create_kitchen_group: { Args: { _name: string }; Returns: string }
-      current_admin_session_deadline: { Args: never; Returns: string }
+      current_admin_session_deadline: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -131,8 +150,8 @@ export type Database = {
         Returns: boolean
       }
       join_kitchen_group: { Args: { _code: string }; Returns: boolean }
-      my_group_ids: { Args: never; Returns: string[] }
-      my_kitchen_owner: { Args: never; Returns: string }
+      my_group_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      my_kitchen_owner: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"

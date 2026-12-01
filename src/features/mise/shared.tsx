@@ -268,10 +268,10 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   async function load() {
     const [{ data: u }, { data: g }] = await Promise.all([
       supabase.rpc("admin_list_users"),
-      supabase.from("kitchen_groups").select("id, name, code, owner_id"),
+      supabase.rpc("admin_list_groups"),
     ]);
     setUsers((u as AdminUser[] | null) ?? []);
-    setGroups(g ?? []);
+    setGroups((g as AdminGroup[] | null) ?? []);
   }
   useEffect(() => {
     if (open) void load();
