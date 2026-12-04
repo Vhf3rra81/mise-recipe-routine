@@ -1,4 +1,5 @@
 # Mise
+- [x] Tarefas: opção reversível de conclusão nos detalhes que expandem; gravação e recarregamento verificados com conta temporária no computador, telemóvel e app instalada.
 - [ ] Segurança selecionada: substituir convites previsíveis — aguarda autorização para invalidar códigos antigos, sem remover membros.
 - [x] Segurança selecionada: dados locais isolados por conta; versão de experiência sem acesso a dados anteriores; testes e verificação com conta temporária nas três versões.
 - [x] Topo: retirar «O seu espaço de cozinha», a data, o nome de utilizador e a etiqueta «Administrador».

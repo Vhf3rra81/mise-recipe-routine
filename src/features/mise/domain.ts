@@ -21,6 +21,7 @@ export type Task = {
   notes: string;
   recipeId?: string;
   people?: string;
+  completed?: boolean;
 };
 export const sections = ["Garde-manger", "Entremetier", "Saucier", "Staff"] as const;
 export type Production = {

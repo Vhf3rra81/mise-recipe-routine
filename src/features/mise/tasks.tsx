@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useMise } from "./store";
 import { today, formatDate, decimal, sections, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
@@ -43,6 +44,19 @@ export function Tasks() {
   const [remove, setRemove] = useState<Task | null>(null);
   const [busy, setBusy] = useState(false);
   const [peopleError, setPeopleError] = useState("");
+  const [savingCompletion, setSavingCompletion] = useState<string | null>(null);
+  async function complete(taskId: string, completed: boolean) {
+    setSavingCompletion(taskId);
+    try {
+      const ok = await save((d) => ({
+        ...d,
+        tasks: d.tasks.map((t) => t.id === taskId ? { ...t, completed } : t),
+      }));
+      if (ok) notify(completed ? "Tarefa concluída." : "Tarefa marcada como pendente.");
+    } finally {
+      setSavingCompletion(null);
+    }
+  }
   function close() {
     sessionStorage.removeItem(DRAFT_KEY);
     setDraft(null);
@@ -130,6 +144,7 @@ export function Tasks() {
                           <span className="item-meta">
                             {t.section ? `${t.section} · ` : ""}{t.type}
                             {t.people ? ` · ${t.people} pessoas` : ""}
+                            {t.completed ? " · Concluída" : ""}
                           </span>
                         </div>
                         <ChevronDown />
@@ -151,6 +166,16 @@ export function Tasks() {
                           </p>
                         )}
                         <p>{t.notes || "Sem notas adicionais."}</p>
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+                          <Checkbox
+                            checked={t.completed === true}
+                            disabled={savingCompletion !== null}
+                            aria-label={`Concluída: ${t.name}`}
+                            title={t.completed ? "Marcar como pendente" : "Marcar como concluída"}
+                            onCheckedChange={(checked) => void complete(t.id, checked === true)}
+                          />
+                          {t.completed ? "Concluída" : "Marcar como concluída"}
+                        </label>
                       </div>
                     )}
                   </div>

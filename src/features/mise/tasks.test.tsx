@@ -1,13 +1,13 @@
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
-import type { Data } from "./domain";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { today, type Data, type Task } from "./domain";
 import { Tasks } from "./tasks";
 
-const mocks = vi.hoisted(() => ({ save: vi.fn(async (_update: (data: Data) => Data) => true) }));
+const mocks = vi.hoisted(() => ({ tasks: [] as Task[], save: vi.fn(async (_update: (data: Data) => Data) => true) }));
 vi.mock("./store", () => ({
   useMise: () => ({
-    data: { tasks: [], recipes: [{ id: "recipe-1", name: "Arroz de bacalhau" }] },
+    data: { tasks: mocks.tasks, recipes: [{ id: "recipe-1", name: "Arroz de bacalhau" }] },
     save: mocks.save,
     notify: vi.fn(),
   }),
@@ -23,6 +23,7 @@ vi.mock("./shared", () => ({
     cloneElement(children as ReactElement<{ "aria-label": string }>, { "aria-label": label }),
 }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
+beforeEach(() => { mocks.tasks = []; sessionStorage.clear(); });
 
 it("keeps the task name manual when selecting a recipe and saves that name", async () => {
   render(<Tasks />);
@@ -41,4 +42,28 @@ it("keeps the task name manual when selecting a recipe and saves that name", asy
   const update = mocks.save.mock.calls[0]?.[0];
   if (!update) throw new Error("Missing save updater");
   expect(update({ tasks: [] } as unknown as Data).tasks[0]?.name).toBe("Preparar almoço do turno");
+});
+
+it("marks only the selected task completed and allows returning it to pending", async () => {
+  const task: Task = { id: "t", name: "Preparar sopa", date: today(), shift: "Manhã", time: "", type: "Preparação", notes: "Manter notas", people: "10" };
+  const other = { ...task, id: "other", name: "Preparar salada" };
+  mocks.tasks = [task, other];
+  const view = render(<Tasks />);
+  fireEvent.click(screen.getByRole("button", { name: /Preparar sopa/ }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Concluída: Preparar sopa" }));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+  const update = mocks.save.mock.calls[0]?.[0];
+  if (!update) throw new Error("Missing completion updater");
+  const initial: Data = { tasks: mocks.tasks, recipes: [], productions: [], people: {} };
+  const saved = update(initial);
+  expect(saved.tasks[0]).toEqual({ ...task, completed: true });
+  expect(saved.tasks[1]).toEqual(other);
+  mocks.tasks = saved.tasks;
+  view.rerender(<Tasks />);
+  await waitFor(() => expect(screen.getByRole("checkbox", { name: "Concluída: Preparar sopa" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("checkbox", { name: "Concluída: Preparar sopa" }));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledTimes(2));
+  const undo = mocks.save.mock.calls[1]?.[0];
+  if (!undo) throw new Error("Missing pending updater");
+  expect(undo(saved).tasks[0]).toEqual({ ...task, completed: false });
 });
