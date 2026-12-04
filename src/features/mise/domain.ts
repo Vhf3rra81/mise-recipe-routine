@@ -308,8 +308,8 @@ export function mergeData(account: Partial<Data>, device: Partial<Data>): Data {
 const stockKey = (product: string, unit: string) =>
   `${product.trim().toLocaleLowerCase("pt-PT")}|${unit}`;
 /**
- * Inventário = valores «A comprar» das semanas até à semana atual + stock introduzido à mão,
- * menos o que saiu no mise-en-place (tarefas com ficha até à data).
+ * Inventário = stock introduzido menos o que saiu no mise-en-place
+ * (tarefas com ficha até à data). Compras não são entradas automáticas.
  */
 export function inventory(data: Data, until: string) {
   const map = new Map<string, ShoppingRow>();
@@ -328,10 +328,6 @@ export function inventory(data: Data, until: string) {
     (m, d) => (d < m ? d : m),
     until,
   );
-  for (let week = monday(earliest); week <= monday(until); week = addDays(week, 7)) {
-    for (const r of shopping(data, week, addDays(week, 6)).rows)
-      add(r.product, r.unit, purchaseInNeedUnit(data, r));
-  }
   for (const u of shopping(data, earliest, until).rows) {
     const row = map.get(stockKey(u.product, u.unit));
     if (row) row.amount -= u.amount;
