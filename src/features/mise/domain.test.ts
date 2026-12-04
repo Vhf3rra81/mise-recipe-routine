@@ -266,15 +266,15 @@ describe("Sincronização com a conta", () => {
 
 import { inventory as inv } from "./domain";
 describe("inventário", () => {
-  it("subtrai ao stock o que sai no mise-en-place", () => {
+  it("stock = valores «A comprar» menos o que sai no mise-en-place", () => {
     const d = {
-      recipes: [{ id: "r", name: "Sopa", category: "", yield: "10", ingredients: [{ id: "i", product: "Cenoura", quantity: "1", unit: "kg" }] }],
-      tasks: [{ id: "t", name: "Sopa", date: "2026-01-02", type: "Produção", recipeId: "r", people: "20" }],
-      productions: [], people: {},
-      stock: [{ id: "s", product: "Cenoura", unit: "kg", amount: 5, date: "2026-01-01" }],
+      recipes: [{ id: "r", name: "Arroz", category: "", yield: "15", ingredients: [{ id: "i", product: "Arroz agulha", quantity: "0.5", unit: "kg" }] }],
+      tasks: [{ id: "t", name: "Arroz", date: "2026-01-02", type: "Produção", recipeId: "r", people: "80" }],
+      productions: [], people: {}, stock: [],
+      products: { "arroz agulha": { unit: "kg", minUse: "", pack: "1", fraction: false } },
     } as never;
-    expect(inv(d, "2026-01-03")).toEqual([{ product: "Cenoura", unit: "kg", amount: 3 }]);
-    expect(inv(d, "2026-01-01")[0]?.amount).toBe(5);
+    expect(inv(d, "2026-01-03")[0]?.amount).toBeCloseTo(3 - 0.5 * 80 / 15);
+    expect(inv(d, "2026-01-01")[0]?.amount).toBe(3);
   });
 });
 

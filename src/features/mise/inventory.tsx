@@ -78,7 +78,7 @@ export function Inventory() {
       <PageHeading
         eyebrow="O QUE HÁ NA DESPENSA"
         title="Inventário"
-        description="Stock introduzido nas compras, menos o que já saiu no mise-en-place."
+        description="Valores «A comprar» e stock introduzido, menos o que já saiu no mise-en-place."
         art="shopping"
       />
       {rows.length ? (

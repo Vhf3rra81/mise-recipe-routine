@@ -307,19 +307,32 @@ export function mergeData(account: Partial<Data>, device: Partial<Data>): Data {
 }
 const stockKey = (product: string, unit: string) =>
   `${product.trim().toLocaleLowerCase("pt-PT")}|${unit}`;
-/** Inventário = stock introduzido menos o que saiu no mise-en-place (tarefas até à data). */
+/**
+ * Inventário = valores «A comprar» das semanas até à semana atual + stock introduzido à mão,
+ * menos o que saiu no mise-en-place (tarefas com ficha até à data).
+ */
 export function inventory(data: Data, until: string) {
   const map = new Map<string, ShoppingRow>();
+  const add = (product: string, unit: string, amount: number) => {
+    const k = stockKey(product, unit);
+    const row = map.get(k) ?? { product: product.trim(), unit, amount: 0 };
+    row.amount += amount;
+    map.set(k, row);
+  };
   for (const e of data.stock ?? []) {
     if (!e.product.trim() || !(e.amount > 0)) continue;
-    const k = stockKey(e.product, e.unit);
-    const row = map.get(k) ?? { product: e.product.trim(), unit: e.unit, amount: 0 };
-    row.amount += e.amount;
-    map.set(k, row);
+    add(e.product, e.unit, e.amount);
   }
-  const earliest = (data.stock ?? []).reduce((m, e) => (e.date < m ? e.date : m), until);
-  const used = shopping(data, earliest, until).rows;
-  for (const u of used) {
+  const dates = data.tasks.filter((t) => t.recipeId && t.date <= until).map((t) => t.date);
+  const earliest = [...dates, ...(data.stock ?? []).map((e) => e.date)].reduce(
+    (m, d) => (d < m ? d : m),
+    until,
+  );
+  for (let week = monday(earliest); week <= monday(until); week = addDays(week, 7)) {
+    for (const r of shopping(data, week, addDays(week, 6)).rows)
+      add(r.product, r.unit, purchaseInNeedUnit(data, r));
+  }
+  for (const u of shopping(data, earliest, until).rows) {
     const row = map.get(stockKey(u.product, u.unit));
     if (row) row.amount -= u.amount;
   }
