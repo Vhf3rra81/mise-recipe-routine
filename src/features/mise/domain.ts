@@ -327,3 +327,10 @@ export function inventory(data: Data, until: string) {
     .map((r) => ({ ...r, amount: Math.max(0, Math.round(r.amount * 1e6) / 1e6) }))
     .sort((a, b) => a.product.localeCompare(b.product, "pt-PT"));
 }
+/** Quantidade «A comprar» expressa na unidade da necessidade (kg/L); sem regra, a necessidade real. */
+export function purchaseInNeedUnit(data: Data, row: ShoppingRow): number {
+  const p = purchaseFor(row.amount, row.unit, data.products?.[productKey(row.product)]);
+  const from = baseFactor[p?.unit ?? ""];
+  const to = baseFactor[row.unit];
+  return p && from && to ? (p.amount * from.f) / to.f : row.amount;
+}

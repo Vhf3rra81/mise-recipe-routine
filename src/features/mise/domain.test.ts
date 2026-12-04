@@ -14,7 +14,7 @@ import {
   type Data,
   type Task,
 } from "./domain";
-import { purchaseFor } from "./domain";
+import { purchaseFor, purchaseInNeedUnit } from "./domain";
 
 function task(id: string, date: string, people: string): Task {
   return {
@@ -316,3 +316,12 @@ describe("regras de compra por produto", () => {
     expect(purchaseFor(1, "kg", { unit: "un", minUse: "", pack: "", fraction: true })).toBeNull();
   });
 });
+
+describe("stock a partir de «A comprar»", () => {
+  it("usa a quantidade a comprar convertida para a unidade da necessidade", () => {
+    const data = { ...emptyStock(), products: { farinha: { unit: "g" as const, minUse: "300", pack: "", fraction: true } } };
+    expect(purchaseInNeedUnit(data, { product: "Farinha", unit: "kg", amount: 0.72 })).toBeCloseTo(0.9);
+    expect(purchaseInNeedUnit(data, { product: "Sal", unit: "kg", amount: 0.2 })).toBeCloseTo(0.2);
+  });
+});
+function emptyStock() { return { recipes: [], tasks: [], productions: [], people: {}, stock: [] }; }

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Printer, ShoppingBasket, ArrowRight, PackagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { today, monday, addDays, formatDate, shopping, quantity, purchaseFor, productKey } from "./domain";
+import { today, monday, addDays, formatDate, shopping, quantity, purchaseFor, productKey, purchaseInNeedUnit } from "./domain";
 import type { ProductRule } from "./domain";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
@@ -32,7 +32,7 @@ export function Shopping() {
           Introduzir stock
         </Button>
       </PageHeading>
-      <StockDialog open={stockOpen} onClose={() => setStockOpen(false)} rows={result.rows} />
+      <StockDialog open={stockOpen} onClose={() => setStockOpen(false)} rows={result.rows.map((r) => ({ ...r, amount: purchaseInNeedUnit(data, r) }))} />
       <div className="toolbar no-print">
         <WeekNav week={week} setWeek={setWeek} />
       </div>
