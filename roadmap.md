@@ -1,4 +1,6 @@
 # Mise
+- [ ] Segurança selecionada: substituir convites previsíveis — aguarda autorização para invalidar códigos antigos, sem remover membros.
+- [x] Segurança selecionada: dados locais isolados por conta; versão de experiência sem acesso a dados anteriores; testes e verificação com conta temporária nas três versões.
 - [x] Topo: retirar «O seu espaço de cozinha», a data, o nome de utilizador e a etiqueta «Administrador».
 - [x] Ícone de perfil (só administrador): ver quem se registou na app, eliminar contas e eliminar grupos.
 - [x] Mise-en-place: seleção de semana reposta (intervalo de datas entre as setas, sem «Esta semana») e palavra «Domingo» retirada só do título por baixo da fila; fila mantém os sete dias; verificado no browser.

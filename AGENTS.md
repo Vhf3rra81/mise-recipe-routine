@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Kitchen data lives per account in `public.kitchen_data` (one JSON row per user, owner-only RLS); the store fetches the latest row, applies the update, upserts, then mirrors to IndexedDB before updating React state; each device merges its local data into the account once (flag `linked:<uid>`); attachment blobs stay in IndexedDB. This syncs devices without false save confirmations.
+- Kitchen data lives in `public.kitchen_data`; saves fetch, update, upsert, then mirror to IndexedDB before updating React state. Local records and blobs are scoped by signed-in user and kitchen; trial reads no cache, unowned legacy records are quarantined, and legacy blobs require an authorised recipe reference. This prevents cross-account data exposure without deleting old data.
 - Keep shopping calculations in a pure shared domain module and derive them from daily tasks of any type that carry a recipe ID and their own people count, always excluding water; Mise-en-place only displays those tasks' scaled ingredients, so tasks are the single planning source.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
