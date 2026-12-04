@@ -45,6 +45,7 @@ export type ParsedCommand = {
   field: VoiceField | null;
   fieldAmbiguous: boolean;
   value: string;
+  create: boolean;
 };
 
 const fold = (s: string) =>
@@ -96,5 +97,6 @@ export function parseVoiceCommand(transcript: string): ParsedCommand {
     field: fields.length === 1 ? (fields[0] ?? null) : null,
     fieldAmbiguous: !!page && page.fields.length > 0 && !!value && fields.length !== 1,
     value,
+    create: /\b(nova|novo|criar|cria|crie|abrir nova|adicionar)\b/.test(fold(pageText)),
   };
 }

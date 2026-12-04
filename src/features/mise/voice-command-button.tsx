@@ -94,6 +94,16 @@ export function VoiceCommandButton() {
     setMessage("");
     await navigate({ to: target.to });
     const value = c.value.trim();
+    if (!value && c.create && target.opener) {
+      for (let i = 0; i < 120; i++) {
+        const b = Array.from(document.querySelectorAll("button")).find(
+          (x) => x.textContent?.trim() === target.opener,
+        );
+        if (b) return b.click();
+        await frame();
+      }
+      return;
+    }
     if (value && target.fields.length) {
       const field = c.field?.label;
       if (!field) return setMessage(`Abri ${target.label}. Não percebi o campo para «${value}».`);

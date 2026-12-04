@@ -39,3 +39,5 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [x] Criar conta com Nome e Apelido; «Editar perfil» no ícone de perfil para alterar.
 - [x] Retirar o campo Hora da nova tarefa
 - [x] Compras: botão «Introduzir stock»; nova aba «Inventário» com stock menos saídas do mise-en-place.
+- [x] Comando de voz «Nova tarefa» abre a janela de nova tarefa.
+- [x] Número de pessoas sempre visível na tarefa e na lista.

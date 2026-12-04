@@ -32,3 +32,10 @@ describe("comandos de voz", () => {
     expect(c.fieldAmbiguous).toBe(false);
   });
 });
+
+import { test as t2, expect as e2 } from "vitest";
+t2("«nova tarefa» pede para abrir a janela", () => {
+  const c = parseVoiceCommand("nova tarefa");
+  e2(c.page?.to).toBe("/tarefas");
+  e2(c.create).toBe(true);
+});

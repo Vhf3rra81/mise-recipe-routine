@@ -129,6 +129,7 @@ export function Tasks() {
                           <span className="item-name">{t.name}</span>
                           <span className="item-meta">
                             {t.section ? `${t.section} · ` : ""}{t.type}
+                            {t.people ? ` · ${t.people} pessoas` : ""}
                           </span>
                         </div>
                         <ChevronDown />
@@ -200,16 +201,14 @@ export function Tasks() {
                 ))}
               </select>
             </Field>
-            {draft.recipeId && (
-              <Field label="Número de pessoas">
-                <input
-                  required
-                  inputMode="numeric"
-                  value={draft.people ?? ""}
-                  onChange={(e) => setDraft({ ...draft, people: e.target.value })}
-                />
-              </Field>
-            )}
+            <Field label="Número de pessoas">
+              <input
+                required={!!draft.recipeId}
+                inputMode="numeric"
+                value={draft.people ?? ""}
+                onChange={(e) => setDraft({ ...draft, people: e.target.value })}
+              />
+            </Field>
             {peopleError && (
               <p className="warning" role="alert">
                 {peopleError}
