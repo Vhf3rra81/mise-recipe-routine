@@ -79,8 +79,11 @@ export function decimal(value: string): number | null {
   const n = Number(clean);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
+/** Valores apresentados: uma casa decimal (segunda casa ≥ 5 sobe, < 5 desce). */
 export function quantity(n: number) {
-  return new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 12 }).format(n);
+  return new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(
+    Math.round(n * 10 + 1e-9) / 10,
+  );
 }
 // Never infer a weight from a count, or a volume from a weight.
 export function normalizeIngredient(ingredient: Ingredient): Ingredient {

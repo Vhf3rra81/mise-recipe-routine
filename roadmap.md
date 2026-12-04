@@ -42,3 +42,4 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [x] Comando de voz «Nova tarefa» abre a janela de nova tarefa.
 - [x] Número de pessoas sempre visível na tarefa e na lista.
 - [x] Compras e Inventário contam tarefas com ficha de qualquer tipo, não só Produção.
+- [x] Valores apresentados arredondados a uma casa decimal.

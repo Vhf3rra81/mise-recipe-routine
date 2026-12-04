@@ -219,7 +219,7 @@ describe("Unidades de ingredientes", () => {
     const item = normalizeIngredient({ id: "a", product: "Sal", quantity: "0,5", unit: "g" });
     expect(item.unit).toBe("kg");
     expect(decimal(item.quantity)).toBe(0.0005);
-    expect(quantity(0.0005)).toBe("0,0005");
+    expect(quantity(0.0005)).toBe("0");
   });
   it("regista líquidos em L, incluindo a grafia e conversão de ml", () => {
     const items = ingredientsFromText({
@@ -286,4 +286,12 @@ tAll("Compras contam tarefas com ficha de qualquer tipo", () => {
     ({ id, name: id, date: "2026-01-02", shift: "Manhã", time: "", type, notes: "", recipeId: "r", people: "10" });
   const r = shopAll({ recipes: [recipe], tasks: [task("a", "Preparação"), task("b", "Descongelação")], productions: [], people: {} }, "2026-01-01", "2026-01-07");
   eAll(r.rows[0]?.amount).toBe(2);
+});
+
+import { test as tRound, expect as eRound } from "vitest";
+import { quantity as qRound } from "./domain";
+tRound("valores apresentados arredondam a uma casa decimal", () => {
+  eRound(qRound(2.66)).toBe("2,7");
+  eRound(qRound(0.34)).toBe("0,3");
+  eRound(qRound(4)).toBe("4");
 });
