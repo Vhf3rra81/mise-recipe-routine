@@ -1,3 +1,4 @@
+import { useTranslation, useDeviceLanguage } from "@/features/mise/use-language";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -16,21 +17,18 @@ import { MiseProvider } from "@/features/mise/store";
 import { AuthProvider } from "@/features/mise/auth";
 
 function NotFoundComponent() {
+  const tr = useTranslation();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          A página que procura não existe ou foi movida.
-        </p>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{tr("Página não encontrada")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{tr("A página que procura não existe ou foi movida.")}</p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Voltar ao início
-          </Link>
+          >{tr("Voltar ao início")}</Link>
         </div>
       </div>
     </div>
@@ -38,6 +36,7 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  const tr = useTranslation();
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -47,12 +46,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Não foi possível abrir esta página
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Ocorreu um erro. Tente novamente ou volte ao início.
-        </p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{tr("Não foi possível abrir esta página")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{tr("Ocorreu um erro. Tente novamente ou volte ao início.")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -60,15 +55,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               reset();
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Tentar novamente
-          </button>
+          >{tr("Tentar novamente")}</button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Voltar ao início
-          </a>
+          >{tr("Voltar ao início")}</a>
         </div>
       </div>
     </div>
@@ -122,8 +113,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const language = useDeviceLanguage();
   return (
-    <html lang="pt-PT">
+    <html lang={language}>
       <head>
         <HeadContent />
       </head>
@@ -136,6 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const tr = useTranslation();
   const { queryClient } = Route.useRouteContext();
 
   return (

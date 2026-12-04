@@ -1,3 +1,5 @@
+import { useTranslation } from "./use-language";
+import { t as translateText } from "./language";
 import {
   createContext,
   useContext,
@@ -36,16 +38,17 @@ const Ctx = (g.__miseAuthCtx ??= createContext<Auth | null>(null));
 function message(e: { message: string } | null) {
   if (!e) return "";
   const m = e.message.toLowerCase();
-  if (m.includes("invalid login")) return "E-mail ou palavra-passe incorretos.";
+  if (m.includes("invalid login")) return translateText("E-mail ou palavra-passe incorretos.");
   if (m.includes("not confirmed"))
-    return "Confirme primeiro o seu e-mail através da mensagem que enviámos.";
+    return translateText("Confirme primeiro o seu e-mail através da mensagem que enviámos.");
   if (m.includes("already registered"))
-    return "Já existe uma conta com este e-mail. Entre com a sua palavra-passe.";
-  if (m.includes("password")) return "A palavra-passe deve ter pelo menos 6 caracteres.";
-  return "Não foi possível concluir. Tente novamente.";
+    return translateText("Já existe uma conta com este e-mail. Entre com a sua palavra-passe.");
+  if (m.includes("password")) return translateText("A palavra-passe deve ter pelo menos 6 caracteres.");
+  return translateText("Não foi possível concluir. Tente novamente.");
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const tr = useTranslation();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [trial, setTrial] = useState(false);
@@ -69,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTrial(false);
     window.sessionStorage.removeItem(TRIAL_KEY);
     setSessionMessage(
-      "A sessão de administrador terminou. Introduza novamente a sua palavra-passe.",
+      tr("A sessão de administrador terminou. Introduza novamente a sua palavra-passe."),
     );
     void supabase.auth.signOut({ scope: "local" });
   }, []);
@@ -118,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setAdmin(false);
       setDeadline(null);
-      setSessionMessage("Não foi possível verificar a sessão. Tente entrar novamente.");
+      setSessionMessage(tr("Não foi possível verificar a sessão. Tente entrar novamente."));
     }
     if (version === generation.current) setReady(true);
   }, [expire]);
@@ -206,7 +209,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data, error } = await supabase.auth.updateUser({
         data: { first_name: first, last_name: last, username: `${first} ${last}`.trim() },
       });
-      if (error) return "Não foi possível guardar o perfil. Tente novamente.";
+      if (error) return tr("Não foi possível guardar o perfil. Tente novamente.");
       if (data.user) {
         access.current = { ...access.current, user: data.user };
         setUser(data.user);
@@ -229,6 +232,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 export function useAuth() {
   const c = useContext(Ctx);
-  if (!c) throw new Error("Sessão indisponível");
+  if (!c) throw new Error(translateText("Sessão indisponível"));
   return c;
 }

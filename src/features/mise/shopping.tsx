@@ -1,3 +1,4 @@
+import { useTranslation } from "./use-language";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Printer, ShoppingBasket, ArrowRight, PackagePlus } from "lucide-react";
@@ -9,6 +10,7 @@ import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
 import { StockDialog } from "./inventory";
 export function Shopping() {
+  const tr = useTranslation();
   const { data } = useMise();
   const [week, setWeek] = useState(() => monday(today()));
   const start = week;
@@ -18,19 +20,15 @@ export function Shopping() {
   return (
     <Shell>
       <PageHeading
-        eyebrow="DO PLANEAMENTO À DESPENSA"
-        title="Compras"
-        description="Os ingredientes certos, nas quantidades que o serviço precisa."
+        eyebrow={tr("DO PLANEAMENTO À DESPENSA")}
+        title={tr("Compras")}
+        description={tr("Os ingredientes certos, nas quantidades que o serviço precisa.")}
         art="shopping"
       >
         <Button variant="outline" onClick={() => window.print()}>
-          <Printer />
-          Imprimir lista
-        </Button>
+          <Printer />{tr("Imprimir lista")}</Button>
         <Button onClick={() => setStockOpen(true)}>
-          <PackagePlus />
-          Introduzir stock
-        </Button>
+          <PackagePlus />{tr("Introduzir stock")}</Button>
       </PageHeading>
       <StockDialog open={stockOpen} onClose={() => setStockOpen(false)} rows={result.rows.map((r) => ({ ...r, amount: purchaseInNeedUnit(data, r) }))} />
       <div className="toolbar no-print">
@@ -39,21 +37,15 @@ export function Shopping() {
       <section className="people-strip">
         <div>
           <h2>{`${formatDate(start)} — ${formatDate(end, true)}`}</h2>
-          <p className="hint">
-            Lista derivada da produção planeada · {result.rows.length} produtos
-          </p>
+          <p className="hint">{tr("Lista derivada da produção planeada · ")}{result.rows.length}{tr(" produtos")}</p>
         </div>
       </section>
-      <p className="hint mb-5">
-        Todos os ingredientes das tarefas com ficha técnica entram automaticamente
-        nesta lista. A água nunca é incluída.
-      </p>
+      <p className="hint mb-5">{tr("Todos os ingredientes das tarefas com ficha técnica entram automaticamente nesta lista. A água nunca é incluída.")}</p>
       {result.warnings.map((w, i) => (
         <div className="warning" key={i}>
-          {w.message}{" "}
+          {tr(w.message)}{" "}
           <Button variant="link" size="sm" asChild>
-            <Link to={w.area === "tarefas" ? "/tarefas" : "/fichas"}>
-              Corrigir <ArrowRight />
+            <Link to={w.area === "tarefas" ? "/tarefas" : "/fichas"}>{tr("Corrigir ")}<ArrowRight />
             </Link>
           </Button>
         </div>
@@ -63,9 +55,9 @@ export function Shopping() {
           <table className="shopping-table">
             <thead>
               <tr>
-                <th>PRODUTO</th>
-                <th>NECESSIDADE</th>
-                <th>A COMPRAR</th>
+                <th>{tr("PRODUTO")}</th>
+                <th>{tr("NECESSIDADE")}</th>
+                <th>{tr("A COMPRAR")}</th>
               </tr>
             </thead>
             <tbody>
@@ -88,12 +80,11 @@ export function Shopping() {
       ) : (
         <Empty
           icon={ShoppingBasket}
-          title="Ainda sem necessidades calculadas"
-          text="Crie tarefas com ficha técnica e número de pessoas para este período."
+          title={tr("Ainda sem necessidades calculadas")}
+          text={tr("Crie tarefas com ficha técnica e número de pessoas para este período.")}
         >
           <Button variant="outline" size="sm" asChild>
-            <Link to="/tarefas">
-              Criar tarefa <ArrowRight />
+            <Link to="/tarefas">{tr("Criar tarefa ")}<ArrowRight />
             </Link>
           </Button>
         </Empty>
@@ -103,8 +94,9 @@ export function Shopping() {
 }
 
 function PurchaseCell({ need, unit, rule }: { need: number; unit: string; rule: ProductRule | undefined }) {
+  const tr = useTranslation();
   const p = purchaseFor(need, unit, rule);
-  if (!p) return <span className="hint">Sem regra na ficha</span>;
+  if (!p) return <span className="hint">{tr("Sem regra na ficha")}</span>;
   return (
     <span>
       <strong>
@@ -112,7 +104,7 @@ function PurchaseCell({ need, unit, rule }: { need: number; unit: string; rule: 
       </strong>
       {p.packs ? (
         <span className="hint">
-          {" "}· {p.packs} emb. de {quantity(p.pack ?? 0)} {p.unit}
+          {" "}· {p.packs}{tr(" emb. de ")}{quantity(p.pack ?? 0)} {p.unit}
         </span>
       ) : null}
     </span>

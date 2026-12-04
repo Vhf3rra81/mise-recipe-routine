@@ -1,3 +1,5 @@
+import { useTranslation } from "./use-language";
+import { t as translateText } from "./language";
 import { useAuth } from "./auth";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { emptyData, mergeData, type Data } from "./domain";
@@ -5,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 async function fetchAccount(userId: string): Promise<Data | null> {
   const { data, error } = await supabase
     .from("kitchen_data").select("data").eq("user_id", userId).maybeSingle();
-  if (error) throw new Error("Não foi possível ler os dados da conta. Verifique a ligação à internet.");
+  if (error) throw new Error(translateText("Não foi possível ler os dados da conta. Verifique a ligação à internet."));
   return data ? mergeData(data.data as Partial<Data>, {}) : null;
 }
 async function pushAccount(userId: string, next: Data) {
@@ -14,7 +16,7 @@ async function pushAccount(userId: string, next: Data) {
     data: next as never,
     updated_at: new Date().toISOString(),
   });
-  if (error) throw new Error("Não foi possível guardar na conta. Verifique a ligação à internet.");
+  if (error) throw new Error(translateText("Não foi possível guardar na conta. Verifique a ligação à internet."));
 }
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -24,7 +26,7 @@ function openDB(): Promise<IDBDatabase> {
       req.result.createObjectStore("files");
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(new Error("Não foi possível abrir o armazenamento local."));
+    req.onerror = () => reject(new Error(translateText("Não foi possível abrir o armazenamento local.")));
   });
 }
 async function readData(scope: string): Promise<Data> {
@@ -34,7 +36,7 @@ async function readData(scope: string): Promise<Data> {
     const req = tx.objectStore("records").get(`data:${scope}`);
     req.onsuccess = () => resolve(req.result ?? structuredClone(emptyData));
     tx.oncomplete = () => db.close();
-    req.onerror = () => reject(new Error("Não foi possível ler os dados."));
+    req.onerror = () => reject(new Error(translateText("Não foi possível ler os dados.")));
   });
 }
 async function persist(scope: string, data: Data, files: { id: string; file: File }[] = []) {
@@ -51,7 +53,7 @@ async function persist(scope: string, data: Data, files: { id: string; file: Fil
       db.close();
       reject(
         new Error(
-          "Não foi possível guardar. Verifique o espaço livre e as permissões do navegador.",
+          translateText("Não foi possível guardar. Verifique o espaço livre e as permissões do navegador."),
         ),
       );
     };
@@ -60,14 +62,14 @@ async function persist(scope: string, data: Data, files: { id: string; file: Fil
 }
 export async function openFile(id: string, name: string, download: boolean) {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Entre na conta para abrir anexos.");
+  if (!user) throw new Error(translateText("Entre na conta para abrir anexos."));
   const { data: ownerId, error } = await supabase.rpc("my_kitchen_owner");
-  if (error) throw new Error("Não foi possível verificar o acesso ao anexo.");
+  if (error) throw new Error(translateText("Não foi possível verificar o acesso ao anexo."));
   const kitchen = (ownerId as string | null) ?? user.id;
   const account = await fetchAccount(kitchen);
   // Legacy blobs remain usable only when the authorised kitchen references them.
   if (!account?.recipes.some((recipe) => recipe.attachments.some((file) => file.id === id)))
-    throw new Error("Anexo indisponível nesta conta.");
+    throw new Error(translateText("Anexo indisponível nesta conta."));
   const db = await openDB();
   const blob = await new Promise<Blob>((resolve, reject) => {
     const store = db.transaction("files", "readonly").objectStore("files");
@@ -77,10 +79,10 @@ export async function openFile(id: string, name: string, download: boolean) {
       const legacy = store.get(id);
       legacy.onsuccess = () => legacy.result
         ? resolve(legacy.result)
-        : reject(new Error("Ficheiro indisponível neste navegador."));
-      legacy.onerror = () => reject(new Error("Não foi possível abrir o ficheiro."));
+        : reject(new Error(translateText("Ficheiro indisponível neste navegador.")));
+      legacy.onerror = () => reject(new Error(translateText("Não foi possível abrir o ficheiro.")));
     };
-    req.onerror = () => reject(new Error("Não foi possível abrir o ficheiro."));
+    req.onerror = () => reject(new Error(translateText("Não foi possível abrir o ficheiro.")));
   });
   db.close();
   const url = URL.createObjectURL(blob);
@@ -103,6 +105,7 @@ type Store = {
 };
 const Context = createContext<Store | null>(null);
 export function MiseProvider({ children }: { children: ReactNode }) {
+  const tr = useTranslation();
   const [data, setData] = useState<Data>(structuredClone(emptyData));
   const current = useRef(data);
   const [ready, setReady] = useState(false);
@@ -132,7 +135,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
         if (!alive || activeUser.current !== uid) return;
         try {
           const { data: ownerId, error: ownerError } = await supabase.rpc("my_kitchen_owner");
-          if (ownerError) throw new Error("Não foi possível verificar a conta.");
+          if (ownerError) throw new Error(tr("Não foi possível verificar a conta."));
           if (!alive || activeUser.current !== uid) return;
           const kitchen = (ownerId as string | null) ?? uid;
           owner.current = kitchen;
@@ -175,18 +178,18 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   }, [userId, version]);
   async function save(update: (d: Data) => Data, files: { id: string; file: File }[] = []) {
     if (!auth.canWrite()) {
-      setNotice("Versão de experiência: crie conta para gravar alterações.");
+      setNotice(tr("Versão de experiência: crie conta para gravar alterações."));
       return false;
     }
     let ok = false;
     const task = queue.current.then(async () => {
       try {
         if (!auth.canWrite() || !userId || activeUser.current !== userId) {
-          setNotice("Entre novamente para guardar alterações.");
+          setNotice(tr("Entre novamente para guardar alterações."));
           return;
         }
         const { data: ownerId, error: ownerError } = await supabase.rpc("my_kitchen_owner");
-        if (ownerError) throw new Error("Não foi possível verificar a conta.");
+        if (ownerError) throw new Error(tr("Não foi possível verificar a conta."));
         const uid = (ownerId as string | null) ?? userId;
         const latest = (await fetchAccount(uid)) ?? await readData(`${userId}:${uid}`);
         if (!auth.canWrite() || activeUser.current !== userId) return;
@@ -198,7 +201,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
         setData(next);
         setLoadedFor(userId);
         setError("");
-        setNotice("Alterações guardadas na sua conta.");
+        setNotice(tr("Alterações guardadas na sua conta."));
         ok = true;
       } catch (e) {
         setError(e instanceof Error ? e.message : "Não foi possível guardar.");
@@ -221,6 +224,6 @@ export function MiseProvider({ children }: { children: ReactNode }) {
 }
 export function useMise() {
   const ctx = useContext(Context);
-  if (!ctx) throw new Error("Armazenamento indisponível");
+  if (!ctx) throw new Error(translateText("Armazenamento indisponível"));
   return ctx;
 }

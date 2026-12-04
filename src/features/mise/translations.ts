@@ -1,0 +1,1561 @@
+/** Interface translations; never apply to user-entered content. */
+export const translations: Record<string, readonly [string, string]> = {
+  "Fechar": ["Close", "Cerrar"],
+  "Sem ligação à conta.": ["Account connection unavailable.", "Sin conexión con la cuenta."],
+  "0,5": [
+    "0.5",
+    "0,5"
+  ],
+  "A COMPRAR": [
+    "TO BUY",
+    "POR COMPRAR"
+  ],
+  "A SEMANA BEM PREPARADA": [
+    "A WELL-PREPARED WEEK",
+    "LA SEMANA BIEN PREPARADA"
+  ],
+  "A SUA COZINHA, EM ORDEM": [
+    "YOUR KITCHEN, IN ORDER",
+    "SU COCINA, EN ORDEN"
+  ],
+  "A abrir o seu caderno de cozinha…": [
+    "Opening your kitchen notebook…",
+    "Abriendo su cuaderno de cocina…"
+  ],
+  "A ficha técnica desta tarefa já não existe.": [
+    "The recipe sheet for this task no longer exists.",
+    "La ficha técnica de esta tarea ya no existe."
+  ],
+  "A guardar…": [
+    "Saving…",
+    "Guardando…"
+  ],
+  "A lista de compras desta semana está vazia.": [
+    "This week's shopping list is empty.",
+    "La lista de compras de esta semana está vacía."
+  ],
+  "A minha cozinha": [
+    "My kitchen",
+    "Mi cocina"
+  ],
+  "A página que procura não existe ou foi movida.": [
+    "The page does not exist or has moved.",
+    "La página no existe o se ha movido."
+  ],
+  "A sua conta fica como principal e os seus dados passam a ser partilhados.": [
+    "Your account becomes the primary account and your data will be shared.",
+    "Su cuenta pasa a ser la principal y sus datos se compartirán."
+  ],
+  "Abrir": [
+    "Open",
+    "Abrir"
+  ],
+  "Abrir Mise publicada": [
+    "Open published Mise app",
+    "Abrir Mise publicada"
+  ],
+  "Abrir a Mise": [
+    "Open Mise",
+    "Abrir Mise"
+  ],
+  "Abrir ficheiro": [
+    "Open file",
+    "Abrir archivo"
+  ],
+  "Abrir tarefas": [
+    "Open tasks",
+    "Abrir tareas"
+  ],
+  "Adicionar a Mise ao ecrã principal do telemóvel.": [
+    "Add Mise to your phone's home screen.",
+    "Añadir Mise a la pantalla de inicio del móvil."
+  ],
+  "Adicionar ingrediente": [
+    "Add ingredient",
+    "Añadir ingrediente"
+  ],
+  "Adicione a primeira tarefa para organizar este turno.": [
+    "Add the first task to organize this shift.",
+    "Añada la primera tarea para organizar este turno."
+  ],
+  "Administrador ·": [
+    "Administrator ·",
+    "Administrador ·"
+  ],
+  "Aguarde…": [
+    "Please wait…",
+    "Espere…"
+  ],
+  "Ainda sem grupos.": [
+    "No groups yet.",
+    "Aún no hay grupos."
+  ],
+  "Ainda sem membros.": [
+    "No members yet.",
+    "Aún no hay miembros."
+  ],
+  "Ainda sem necessidades calculadas": [
+    "No requirements calculated yet",
+    "Aún no se han calculado las necesidades"
+  ],
+  "Ainda sem preparação planeada para hoje.": [
+    "No prep planned for today yet.",
+    "Aún no hay preparación planificada para hoy."
+  ],
+  "Ainda sem registos.": [
+    "No records yet.",
+    "Aún no hay registros."
+  ],
+  "Ainda sem stock": [
+    "No stock yet",
+    "Aún no hay existencias"
+  ],
+  "Ainda sem tarefas neste turno. Organize-o em Tarefas diárias.": [
+    "No tasks for this shift yet. Plan it in Daily tasks.",
+    "Aún no hay tareas en este turno. Organícelo en Tareas diarias."
+  ],
+  "Ainda sem tarefas previstas para hoje.": [
+    "No tasks scheduled for today yet.",
+    "Aún no hay tareas previstas para hoy."
+  ],
+  "Altere o nome e o apelido da sua conta.": [
+    "Change the first and last name on your account.",
+    "Cambie el nombre y los apellidos de su cuenta."
+  ],
+  "Anexos": [
+    "Attachments",
+    "Adjuntos"
+  ],
+  "Antes do primeiro pedido.": [
+    "Before the first order.",
+    "Antes del primer pedido."
+  ],
+  "Apelido": [
+    "Last name",
+    "Apellidos"
+  ],
+  "Apresentação": [
+    "Presentation",
+    "Presentación"
+  ],
+  "As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em Compras.": [
+    "Rows with unrecognized quantities will be kept but excluded from Shopping calculations.",
+    "Las filas con cantidades no reconocidas se conservarán, pero no se incluirán en los cálculos de Compras."
+  ],
+  "As suas receitas, ingredientes e documentos. Sempre à mão.": [
+    "Your recipes, ingredients and documents. Always at hand.",
+    "Sus recetas, ingredientes y documentos. Siempre a mano."
+  ],
+  "CADA COISA NO SEU LUGAR": [
+    "EVERYTHING IN ITS PLACE",
+    "CADA COSA EN SU SITIO"
+  ],
+  "Cada produto tem as suas regras. Deixe vazio o que não se aplica.": [
+    "Each product has its own rules. Leave anything that does not apply blank.",
+    "Cada producto tiene sus propias reglas. Deje en blanco lo que no corresponda."
+  ],
+  "Cancelar": [
+    "Cancel",
+    "Cancelar"
+  ],
+  "Categoria": [
+    "Category",
+    "Categoría"
+  ],
+  "Categorias": [
+    "Categories",
+    "Categorías"
+  ],
+  "Compras": [
+    "Shopping",
+    "Compras"
+  ],
+  "Concluída": [
+    "Completed",
+    "Completada"
+  ],
+  "Confirmar eliminação": [
+    "Confirm deletion",
+    "Confirmar eliminación"
+  ],
+  "Consultar tarefas": [
+    "View tasks",
+    "Consultar tareas"
+  ],
+  "Consulte quem se registou na app e elimine contas ou grupos.": [
+    "View registered users and delete accounts or groups.",
+    "Consulte los usuarios registrados y elimine cuentas o grupos."
+  ],
+  "Corrigir": [
+    "Correct",
+    "Corregir"
+  ],
+  "Criar conta": [
+    "Create account",
+    "Crear cuenta"
+  ],
+  "Criar grupo": [
+    "Create group",
+    "Crear grupo"
+  ],
+  "Criar tarefa": [
+    "Create task",
+    "Crear tarea"
+  ],
+  "Crie tarefas com ficha técnica e número de pessoas para este período.": [
+    "Create tasks with a recipe sheet and number of people for this period.",
+    "Cree tareas con ficha técnica y número de personas para este período."
+  ],
+  "Crie uma tarefa diária a partir de uma ficha técnica para ver aqui os ingredientes necessários.": [
+    "Create a daily task from a recipe sheet to see the required ingredients here.",
+    "Cree una tarea diaria a partir de una ficha técnica para ver aquí los ingredientes necesarios."
+  ],
+  "Código": [
+    "Code",
+    "Código"
+  ],
+  "Código do grupo": [
+    "Group code",
+    "Código del grupo"
+  ],
+  "Código do grupo:": [
+    "Group code:",
+    "Código del grupo:"
+  ],
+  "DO PLANEAMENTO À DESPENSA": [
+    "FROM PLANNING TO PANTRY",
+    "DE LA PLANIFICACIÓN A LA DESPENSA"
+  ],
+  "Da preparação ao serviço. Um turno de cada vez.": [
+    "From prep to service. One shift at a time.",
+    "De la preparación al servicio. Un turno a la vez."
+  ],
+  "Dados na conta": [
+    "Account data",
+    "Datos de la cuenta"
+  ],
+  "Dados sincronizados com a sua conta": [
+    "Data synced with your account",
+    "Datos sincronizados con su cuenta"
+  ],
+  "Data": [
+    "Date",
+    "Fecha"
+  ],
+  "Descarregar": [
+    "Download",
+    "Descargar"
+  ],
+  "Descongelação": [
+    "Thawing",
+    "Descongelación"
+  ],
+  "Dia da semana": [
+    "Day of the week",
+    "Día de la semana"
+  ],
+  "Do planeamento ao serviço, sem perder o fio à meada.": [
+    "From planning to service, without losing track.",
+    "De la planificación al servicio, sin perder el hilo."
+  ],
+  "E-mail": [
+    "Email",
+    "Correo electrónico"
+  ],
+  "E-mail:": [
+    "Email:",
+    "Correo electrónico:"
+  ],
+  "EM STOCK": [
+    "IN STOCK",
+    "EN EXISTENCIAS"
+  ],
+  "Editar": [
+    "Edit",
+    "Editar"
+  ],
+  "Editar ficha": [
+    "Edit recipe sheet",
+    "Editar ficha"
+  ],
+  "Editar perfil": [
+    "Edit profile",
+    "Editar perfil"
+  ],
+  "Eliminar": [
+    "Delete",
+    "Eliminar"
+  ],
+  "Eliminar conta": [
+    "Delete account",
+    "Eliminar cuenta"
+  ],
+  "Eliminar grupo": [
+    "Delete group",
+    "Eliminar grupo"
+  ],
+  "Embalagem de compra": [
+    "Purchase pack",
+    "Envase de compra"
+  ],
+  "Entrar": [
+    "Sign in",
+    "Iniciar sesión"
+  ],
+  "Entrar na Mise": [
+    "Sign in to Mise",
+    "Iniciar sesión en Mise"
+  ],
+  "Entrar no grupo": [
+    "Join group",
+    "Unirse al grupo"
+  ],
+  "Entrar num grupo": [
+    "Join a group",
+    "Unirse a un grupo"
+  ],
+  "Entrar ou criar conta": [
+    "Sign in or create an account",
+    "Iniciar sesión o crear una cuenta"
+  ],
+  "Entre com a sua conta ou experimente a Mise sem conta.": [
+    "Sign in with your account or try Mise without an account.",
+    "Inicie sesión con su cuenta o pruebe Mise sin cuenta."
+  ],
+  "Equipa": [
+    "Team",
+    "Equipo"
+  ],
+  "Esta semana": [
+    "This week",
+    "Esta semana"
+  ],
+  "Esta tarefa não tem ingredientes para calcular.": [
+    "This task has no ingredients to calculate.",
+    "Esta tarea no tiene ingredientes para calcular."
+  ],
+  "Ex.: 10": [
+    "E.g.: 10",
+    "Ej.: 10"
+  ],
+  "Ex.: Cenoura": [
+    "E.g.: Carrot",
+    "Ej.: Zanahoria"
+  ],
+  "Experimentar sem conta": [
+    "Try without an account",
+    "Probar sin cuenta"
+  ],
+  "Fechar mensagem": [
+    "Dismiss message",
+    "Cerrar mensaje"
+  ],
+  "Fechar sessão": [
+    "Sign out",
+    "Cerrar sesión"
+  ],
+  "Ficha por associar": [
+    "Recipe sheet not linked",
+    "Ficha pendiente de vincular"
+  ],
+  "Ficha técnica (opcional)": [
+    "Recipe sheet (optional)",
+    "Ficha técnica (opcional)"
+  ],
+  "Ficha:": [
+    "Recipe sheet:",
+    "Ficha:"
+  ],
+  "Fichas técnicas": [
+    "Recipe sheets",
+    "Fichas técnicas"
+  ],
+  "Ficheiros": [
+    "Files",
+    "Archivos"
+  ],
+  "Gerir contas e grupos": [
+    "Manage accounts and groups",
+    "Gestionar cuentas y grupos"
+  ],
+  "Grupos de cozinha (": [
+    "Kitchen groups (",
+    "Grupos de cocina ("
+  ],
+  "Guardado": [
+    "Saved",
+    "Guardado"
+  ],
+  "Guardar": [
+    "Save",
+    "Guardar"
+  ],
+  "Guardar ficha": [
+    "Save recipe sheet",
+    "Guardar ficha"
+  ],
+  "Guardar stock": [
+    "Save stock",
+    "Guardar existencias"
+  ],
+  "Guardar tarefa": [
+    "Save task",
+    "Guardar tarea"
+  ],
+  "Guarde o saber da cozinha. A base de pessoas permite calcular as compras.": [
+    "Keep your kitchen knowledge. The base number of people enables shopping calculations.",
+    "Conserve el saber de la cocina. El número base de personas permite calcular las compras."
+  ],
+  "Hora por definir": [
+    "Time not set",
+    "Hora por definir"
+  ],
+  "Imprimir lista": [
+    "Print list",
+    "Imprimir lista"
+  ],
+  "Indique a quantidade recebida de cada produto. Deixe em branco o que não chegou.": [
+    "Enter the quantity received for each product. Leave blank anything that has not arrived.",
+    "Indique la cantidad recibida de cada producto. Deje en blanco lo que no haya llegado."
+  ],
+  "Ingrediente sem nome": [
+    "Unnamed ingredient",
+    "Ingrediente sin nombre"
+  ],
+  "Ingredientes": [
+    "Ingredients",
+    "Ingredientes"
+  ],
+  "Instruções de preparação": [
+    "Preparation instructions",
+    "Instrucciones de preparación"
+  ],
+  "Introduza o stock recebido a partir da lista de compras.": [
+    "Enter received stock from the shopping list.",
+    "Registre las existencias recibidas a partir de la lista de compras."
+  ],
+  "Introduzir stock": [
+    "Enter stock",
+    "Registrar existencias"
+  ],
+  "Inventário": [
+    "Inventory",
+    "Inventario"
+  ],
+  "Ir para compras": [
+    "Go to shopping",
+    "Ir a compras"
+  ],
+  "Já tem conta? Entrar": [
+    "Already have an account? Sign in",
+    "¿Ya tiene cuenta? Iniciar sesión"
+  ],
+  "Lista derivada da produção planeada ·": [
+    "List based on planned production ·",
+    "Lista basada en la producción planificada ·"
+  ],
+  "Manhã": [
+    "Morning",
+    "Mañana"
+  ],
+  "Manhã e noite": [
+    "Morning and evening",
+    "Mañana y noche"
+  ],
+  "Marcar como concluída": [
+    "Mark as completed",
+    "Marcar como completada"
+  ],
+  "Membro": [
+    "Member",
+    "Miembro"
+  ],
+  "Membros": [
+    "Members",
+    "Miembros"
+  ],
+  "Mise, Plano de hoje": [
+    "Mise, Today's plan",
+    "Mise, Plan de hoy"
+  ],
+  "Mise, início": [
+    "Mise, home",
+    "Mise, inicio"
+  ],
+  "Mínimo retirável": [
+    "Minimum withdrawal quantity",
+    "Cantidad mínima de retirada"
+  ],
+  "NECESSIDADE": [
+    "REQUIRED",
+    "NECESIDAD"
+  ],
+  "Na pré-visualização do editor não é possível instalar. Abra a aplicação publicada diretamente no navegador do telemóvel.": [
+    "Installation is not available in the editor preview. Open the published app directly in your phone's browser.",
+    "No se puede instalar desde la vista previa del editor. Abra la aplicación publicada directamente en el navegador del móvil."
+  ],
+  "Navegação principal": [
+    "Main navigation",
+    "Navegación principal"
+  ],
+  "No Chrome ou Edge, abra o menu do navegador e escolha «Instalar aplicação» ou «Adicionar ao ecrã principal».": [
+    "In Chrome or Edge, open the browser menu and choose «Install app» or «Add to Home screen».",
+    "En Chrome o Edge, abra el menú del navegador y elija «Instalar aplicación» o «Añadir a la pantalla de inicio»."
+  ],
+  "No Safari, toque em «Partilhar» e depois em «Adicionar ao ecrã principal».": [
+    "In Safari, tap «Share» and then «Add to Home Screen».",
+    "En Safari, toque «Compartir» y después «Añadir a la pantalla de inicio»."
+  ],
+  "Noite": [
+    "Evening",
+    "Noche"
+  ],
+  "Nome": [
+    "Name",
+    "Nombre"
+  ],
+  "Nome da ficha": [
+    "Recipe sheet name",
+    "Nombre de la ficha"
+  ],
+  "Nome da tarefa": [
+    "Task name",
+    "Nombre de la tarea"
+  ],
+  "Nome do grupo": [
+    "Group name",
+    "Nombre del grupo"
+  ],
+  "Nome ou categoria…": [
+    "Name or category…",
+    "Nombre o categoría…"
+  ],
+  "Notas": [
+    "Notes",
+    "Notas"
+  ],
+  "Notas (opcional)": [
+    "Notes (optional)",
+    "Notas (opcional)"
+  ],
+  "Nova ficha": [
+    "New recipe sheet",
+    "Nueva ficha"
+  ],
+  "Nova tarefa": [
+    "New task",
+    "Nueva tarea"
+  ],
+  "Não foi possível abrir esta página": [
+    "Could not open this page",
+    "No se ha podido abrir esta página"
+  ],
+  "Número de pessoas": [
+    "Number of people",
+    "Número de personas"
+  ],
+  "O CADERNO DA SUA COZINHA": [
+    "YOUR KITCHEN NOTEBOOK",
+    "EL CUADERNO DE SU COCINA"
+  ],
+  "O QUE HÁ NA DESPENSA": [
+    "WHAT'S IN THE PANTRY",
+    "QUÉ HAY EN LA DESPENSA"
+  ],
+  "O RITMO DO SERVIÇO": [
+    "THE RHYTHM OF SERVICE",
+    "EL RITMO DEL SERVICIO"
+  ],
+  "O SABER DA COZINHA": [
+    "KITCHEN KNOWLEDGE",
+    "EL SABER DE LA COCINA"
+  ],
+  "O SEU DIA, NUM SÓ LUGAR": [
+    "YOUR DAY, ALL IN ONE PLACE",
+    "SU DÍA, EN UN SOLO LUGAR"
+  ],
+  "O dia ainda está em aberto": [
+    "The day is still open",
+    "El día sigue abierto"
+  ],
+  "O saber que fica.": [
+    "Knowledge that lasts.",
+    "El saber que perdura."
+  ],
+  "O seu caderno de cozinha": [
+    "Your kitchen notebook",
+    "Su cuaderno de cocina"
+  ],
+  "Ocorreu um erro. Tente novamente ou volte ao início.": [
+    "An error occurred. Try again or return home.",
+    "Se ha producido un error. Inténtelo de nuevo o vuelva al inicio."
+  ],
+  "Os ingredientes certos, nas quantidades que o serviço precisa.": [
+    "The right ingredients, in the quantities service needs.",
+    "Los ingredientes adecuados, en las cantidades que necesita el servicio."
+  ],
+  "Os ingredientes de cada tarefa, nas quantidades certas.": [
+    "Each task's ingredients, in the right quantities.",
+    "Los ingredientes de cada tarea, en las cantidades adecuadas."
+  ],
+  "Os turnos de hoje": [
+    "Today's shifts",
+    "Los turnos de hoy"
+  ],
+  "PRODUTO": [
+    "PRODUCT",
+    "PRODUCTO"
+  ],
+  "Palavra-passe": [
+    "Password",
+    "Contraseña"
+  ],
+  "Partilhar código": [
+    "Share code",
+    "Compartir código"
+  ],
+  "Partilhe tarefas, fichas, mise-en-place e compras com a sua equipa.": [
+    "Share tasks, recipe sheets, mise-en-place and shopping with your team.",
+    "Comparta tareas, fichas técnicas, mise-en-place y compras con su equipo."
+  ],
+  "Pasta": [
+    "Folder",
+    "Carpeta"
+  ],
+  "Perfil": [
+    "Profile",
+    "Perfil"
+  ],
+  "Permite fração da embalagem": [
+    "Allows partial packs",
+    "Permite fracciones de envase"
+  ],
+  "Pesquisar fichas": [
+    "Search recipe sheets",
+    "Buscar fichas"
+  ],
+  "Plano de hoje": [
+    "Today's plan",
+    "Plan de hoy"
+  ],
+  "Preparar bem. Servir melhor.": [
+    "Prep well. Serve better.",
+    "Preparar bien. Servir mejor."
+  ],
+  "Preparar, organizar, servir.": [
+    "Prep, organize, serve.",
+    "Preparar, organizar, servir."
+  ],
+  "Preparação": [
+    "Prep",
+    "Preparación"
+  ],
+  "Primeira vez? Criar conta": [
+    "First time here? Create an account",
+    "¿Es su primera vez? Crear cuenta"
+  ],
+  "Produtos": [
+    "Products",
+    "Productos"
+  ],
+  "Produção": [
+    "Production",
+    "Producción"
+  ],
+  "Pronto para guardar": [
+    "Ready to save",
+    "Listo para guardar"
+  ],
+  "Próximas tarefas": [
+    "Upcoming tasks",
+    "Próximas tareas"
+  ],
+  "Página não encontrada": [
+    "Page not found",
+    "Página no encontrada"
+  ],
+  "Quantidades": [
+    "Quantities",
+    "Cantidades"
+  ],
+  "Registados (": [
+    "Registered users (",
+    "Usuarios registrados ("
+  ],
+  "Registe a preparação e os horários do turno.": [
+    "Record prep and shift times.",
+    "Registre la preparación y los horarios del turno."
+  ],
+  "Regras de compra por produto": [
+    "Purchasing rules by product",
+    "Reglas de compra por producto"
+  ],
+  "Remover ingrediente": [
+    "Remove ingredient",
+    "Quitar ingrediente"
+  ],
+  "Rendimento / base de pessoas": [
+    "Yield / base people",
+    "Rendimiento / personas de base"
+  ],
+  "Sair do grupo": [
+    "Leave group",
+    "Salir del grupo"
+  ],
+  "Secção": [
+    "Section",
+    "Sección"
+  ],
+  "Sem categoria": [
+    "Uncategorized",
+    "Sin categoría"
+  ],
+  "Sem e-mail": [
+    "No email",
+    "Sin correo electrónico"
+  ],
+  "Sem ficha técnica": [
+    "No recipe sheet",
+    "Sin ficha técnica"
+  ],
+  "Sem ingredientes para este dia": [
+    "No ingredients for this day",
+    "No hay ingredientes para este día"
+  ],
+  "Sem ingredientes registados. Os anexos estão disponíveis abaixo; preencha os ingredientes para calcular Compras.": [
+    "No ingredients recorded. Attachments are available below; enter ingredients to calculate Shopping requirements.",
+    "No hay ingredientes registrados. Los adjuntos están disponibles abajo; introduzca los ingredientes para calcular las Compras."
+  ],
+  "Sem notas adicionais.": [
+    "No additional notes.",
+    "Sin notas adicionales."
+  ],
+  "Sem regra na ficha": [
+    "No rule on the recipe sheet",
+    "Sin regla en la ficha"
+  ],
+  "Semana anterior": [
+    "Previous week",
+    "Semana anterior"
+  ],
+  "Semana seguinte": [
+    "Next week",
+    "Semana siguiente"
+  ],
+  "Sessão iniciada como": [
+    "Signed in as",
+    "Sesión iniciada como"
+  ],
+  "Stock introduzido, menos o que já saiu no mise-en-place até hoje.": [
+    "Stock received, minus what has been used for mise-en-place up to today.",
+    "Existencias registradas, menos lo que se ha utilizado en la mise-en-place hasta hoy."
+  ],
+  "Só o que a cozinha precisa.": [
+    "Just what the kitchen needs.",
+    "Solo lo que la cocina necesita."
+  ],
+  "Tarefas diárias": [
+    "Daily tasks",
+    "Tareas diarias"
+  ],
+  "Tentar novamente": [
+    "Try again",
+    "Intentar de nuevo"
+  ],
+  "Tipo": [
+    "Type",
+    "Tipo"
+  ],
+  "Todas": [
+    "All",
+    "Todas"
+  ],
+  "Todos os formatos. Seleção de pastas disponível nos navegadores compatíveis. O conteúdo dos ficheiros não é interpretado automaticamente.": [
+    "All formats. Folder selection is available in supported browsers. File contents are not processed automatically.",
+    "Todos los formatos. La selección de carpetas está disponible en navegadores compatibles. El contenido de los archivos no se interpreta automáticamente."
+  ],
+  "Todos os ingredientes das tarefas com ficha técnica entram automaticamente nesta lista. A água nunca é incluída.": [
+    "All ingredients from tasks with a recipe sheet are automatically added to this list. Water is never included.",
+    "Todos los ingredientes de las tareas con ficha técnica se añaden automáticamente a esta lista. El agua nunca se incluye."
+  ],
+  "Tudo pronto, a seu tempo.": [
+    "Everything ready, right on time.",
+    "Todo listo, a su tiempo."
+  ],
+  "Turno": [
+    "Shift",
+    "Turno"
+  ],
+  "Turno da": [
+    "Shift:",
+    "Turno de"
+  ],
+  "Um bom serviço começa": [
+    "Great service starts",
+    "Un buen servicio empieza"
+  ],
+  "Um olhar sobre o dia, para uma cozinha mais tranquila.": [
+    "Your day at a glance, for a calmer kitchen.",
+    "Un vistazo al día, para una cocina más tranquila."
+  ],
+  "Um turno por preparar": [
+    "A shift to prepare",
+    "Un turno por preparar"
+  ],
+  "Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.": [
+    "One line per ingredient: line 1 in Quantities and Units corresponds to line 1 in Products. Enter everything at once, rather than adding ingredients one by one.",
+    "Una línea por ingrediente: la línea 1 de Cantidades y Unidades corresponde a la línea 1 de Productos. Escriba todo seguido, sin añadir los ingredientes uno por uno."
+  ],
+  "Unidade de cálculo": [
+    "Calculation unit",
+    "Unidad de cálculo"
+  ],
+  "Unidades": [
+    "Units",
+    "Unidades"
+  ],
+  "Unidades (kg / L)": [
+    "Units (kg / L)",
+    "Unidades (kg / L)"
+  ],
+  "Ver preparação": [
+    "View prep",
+    "Ver preparación"
+  ],
+  "Ver todas": [
+    "View all",
+    "Ver todas"
+  ],
+  "Versão de experiência: nada é gravado": [
+    "Trial mode: nothing is saved",
+    "Modo de prueba: no se guarda nada"
+  ],
+  "Versão de experiência: pode ver todas as áreas, mas nada é gravado.": [
+    "Trial mode: you can view all areas, but nothing is saved.",
+    "Modo de prueba: puede ver todas las áreas, pero no se guarda nada."
+  ],
+  "Versão de experiência: pode ver tudo, mas nada é gravado.": [
+    "Trial mode: you can view everything, but nothing is saved.",
+    "Modo de prueba: puede verlo todo, pero no se guarda nada."
+  ],
+  "Voltar ao início": [
+    "Back to home",
+    "Volver al inicio"
+  ],
+  "anexos": [
+    "attachments",
+    "adjuntos"
+  ],
+  "com uma boa preparação.": [
+    "with good prep.",
+    "con una buena preparación."
+  ],
+  "emb. de": [
+    "packs of",
+    "env. de"
+  ],
+  "ex.: 1": [
+    "e.g.: 1",
+    "ej.: 1"
+  ],
+  "ex.: 300": [
+    "e.g.: 300",
+    "ej.: 300"
+  ],
+  "ficha eliminada": [
+    "recipe sheet deleted",
+    "ficha eliminada"
+  ],
+  "fichas técnicas": [
+    "recipe sheets",
+    "fichas técnicas"
+  ],
+  "formato não identificado": [
+    "unrecognized format",
+    "formato no identificado"
+  ],
+  "ingredientes ·": [
+    "ingredients ·",
+    "ingredientes ·"
+  ],
+  "para usar a Mise a 100%.": [
+    "to get the most out of Mise.",
+    "para aprovechar Mise al 100%."
+  ],
+  "peso em kg ou volume em L por definir": [
+    "weight in kg or volume in L not set",
+    "peso en kg o volumen en L por definir"
+  ],
+  "pessoas": [
+    "people",
+    "personas"
+  ],
+  "por definir": [
+    "not set",
+    "por definir"
+  ],
+  "produtos": [
+    "products",
+    "productos"
+  ],
+  "quantidade por definir": [
+    "quantity not set",
+    "cantidad por definir"
+  ],
+  "registado em": [
+    "registered on",
+    "registrado el"
+  ],
+  "tarefas": [
+    "tasks",
+    "tareas"
+  ],
+  "tarefas ·": [
+    "tasks ·",
+    "tareas ·"
+  ],
+  "unidade": [
+    "unit",
+    "unidad"
+  ],
+  "© 2026 Vitor Hugo Ferreira · Mise. Todos os direitos reservados.": [
+    "© 2026 Vitor Hugo Ferreira · Mise. All rights reserved.",
+    "© 2026 Vitor Hugo Ferreira · Mise. Todos los derechos reservados."
+  ],
+  "· Base:": [
+    "· Base:",
+    "· Base:"
+  ],
+  "· Concluída": [
+    "· Completed",
+    "· Completada"
+  ],
+  "· conta principal": [
+    "· primary account",
+    "· cuenta principal"
+  ],
+  "· membro": [
+    "· member",
+    "· miembro"
+  ],
+  "· não calculável": [
+    "· cannot be calculated",
+    "· no calculable"
+  ],
+  "A ouvir…": [
+    "Listening…",
+    "Escuchando…"
+  ],
+  "A palavra-passe deve ter pelo menos 6 caracteres.": [
+    "The password must contain at least 6 characters.",
+    "La contraseña debe tener al menos 6 caracteres."
+  ],
+  "A sessão de administrador terminou. Introduza novamente a sua palavra-passe.": [
+    "Your administrator session has ended. Enter your password again.",
+    "La sesión de administrador ha terminado. Introduzca de nuevo su contraseña."
+  ],
+  "Abri {0}. Não percebi o campo para «{1}».": [
+    "Opened {0}. Could not identify the field for «{1}».",
+    "He abierto {0}. No he identificado el campo para «{1}»."
+  ],
+  "Abrir {0}": [
+    "Open {0}",
+    "Abrir {0}"
+  ],
+  "Aguarela de uma taça, ervas frescas e uma faca de cozinha": [
+    "Watercolour of a bowl, fresh herbs and a kitchen knife",
+    "Acuarela de un cuenco, hierbas frescas y un cuchillo de cocina"
+  ],
+  "Alterações guardadas na sua conta.": [
+    "Changes saved to your account.",
+    "Cambios guardados en su cuenta."
+  ],
+  "Anexo indisponível nesta conta.": [
+    "Attachment unavailable for this account.",
+    "Adjunto no disponible en esta cuenta."
+  ],
+  "Armazenamento indisponível": [
+    "Storage unavailable",
+    "Almacenamiento no disponible"
+  ],
+  "Comando de voz": [
+    "Voice command",
+    "Comando de voz"
+  ],
+  "Concluída: {0}": [
+    "Completed: {0}",
+    "Completada: {0}"
+  ],
+  "Confirme primeiro o seu e-mail através da mensagem que enviámos.": [
+    "First confirm your email using the message we sent.",
+    "Confirme primero su correo electrónico mediante el mensaje que le hemos enviado."
+  ],
+  "Conta criada. Abra o e-mail que enviámos para confirmar e depois entre.": [
+    "Account created. Open the email we sent to confirm, then sign in.",
+    "Cuenta creada. Abra el correo que le hemos enviado para confirmar y después inicie sesión."
+  ],
+  "Convite copiado. Cole-o numa mensagem para a equipa.": [
+    "Invitation copied. Paste it in a message for your team.",
+    "Invitación copiada. Péguela en un mensaje para su equipo."
+  ],
+  "Crie uma ficha para registar uma receita da sua cozinha.": [
+    "Create a recipe sheet for a recipe from your kitchen.",
+    "Cree una ficha para registrar una receta de su cocina."
+  ],
+  "Código inválido.": [
+    "Invalid code.",
+    "Código no válido."
+  ],
+  "Dados na sua conta.": [
+    "Data in your account.",
+    "Datos en su cuenta."
+  ],
+  "Descarregar {0}": [
+    "Download {0}",
+    "Descargar {0}"
+  ],
+  "E-mail ou palavra-passe incorretos.": [
+    "Incorrect email or password.",
+    "Correo o contraseña incorrectos."
+  ],
+  "Editar ficha técnica": [
+    "Edit recipe sheet",
+    "Editar ficha técnica"
+  ],
+  "Editar tarefa": [
+    "Edit task",
+    "Editar tarea"
+  ],
+  "Eliminar conta de {0}": [
+    "Delete account for {0}",
+    "Eliminar cuenta de {0}"
+  ],
+  "Eliminar definitivamente a conta de {0}? Os dados de cozinha desta pessoa também serão apagados.": [
+    "Permanently delete the account for {0}? Their kitchen data will also be deleted.",
+    "¿Eliminar definitivamente la cuenta de {0}? También se borrarán sus datos de cocina."
+  ],
+  "Eliminar grupo {0}": [
+    "Delete group {0}",
+    "Eliminar grupo {0}"
+  ],
+  "Eliminar o grupo «{0}»? Os membros deixam de partilhar a cozinha.": [
+    "Delete group «{0}»? Members will stop sharing this kitchen.",
+    "¿Eliminar el grupo «{0}»? Los miembros dejarán de compartir la cocina."
+  ],
+  "Eliminar “{0}”? Esta ação não pode ser desfeita.": [
+    "Delete “{0}”? This cannot be undone.",
+    "¿Eliminar “{0}”? Esta acción no se puede deshacer."
+  ],
+  "Eliminar “{0}”? Os anexos serão retirados da ficha.": [
+    "Delete “{0}”? Attachments will be removed from the recipe sheet.",
+    "¿Eliminar “{0}”? Los adjuntos se quitarán de la ficha."
+  ],
+  "Entre na conta para abrir anexos.": [
+    "Sign in to open attachments.",
+    "Inicie sesión para abrir adjuntos."
+  ],
+  "Entre novamente para guardar alterações.": [
+    "Sign in again to save changes.",
+    "Inicie sesión de nuevo para guardar cambios."
+  ],
+  "Entrou no grupo. Os dados da cozinha principal já estão visíveis.": [
+    "You joined the group. The primary kitchen's data is now visible.",
+    "Se ha unido al grupo. Los datos de la cocina principal ya están visibles."
+  ],
+  "Este navegador não suporta comandos de voz.": [
+    "This browser does not support voice commands.",
+    "Este navegador no admite comandos de voz."
+  ],
+  "Este navegador não suporta voz. Pode preencher o campo por escrito.": [
+    "This browser does not support voice. You can type in the field.",
+    "Este navegador no admite voz. Puede escribir en el campo."
+  ],
+  "Experimente outro nome ou categoria.": [
+    "Try another name or category.",
+    "Pruebe otro nombre o categoría."
+  ],
+  "Ficheiro indisponível neste navegador.": [
+    "File unavailable in this browser.",
+    "Archivo no disponible en este navegador."
+  ],
+  "Indique o seu apelido.": [
+    "Enter your last name.",
+    "Indique sus apellidos."
+  ],
+  "Indique o seu nome.": [
+    "Enter your name.",
+    "Indique su nombre."
+  ],
+  "Introduza uma base de pessoas superior a zero.": [
+    "Enter a base number of people greater than zero.",
+    "Introduzca un número base de personas superior a cero."
+  ],
+  "Introduzir por voz: {0}": [
+    "Dictate: {0}",
+    "Dictar: {0}"
+  ],
+  "Já existe uma conta com este e-mail. Entre com a sua palavra-passe.": [
+    "An account with this email already exists. Sign in with your password.",
+    "Ya existe una cuenta con este correo. Inicie sesión con su contraseña."
+  ],
+  "Mais cozinha.": [
+    "More cooking.",
+    "Más cocina."
+  ],
+  "Marcar como pendente": [
+    "Mark as pending",
+    "Marcar como pendiente"
+  ],
+  "Menos improviso.": [
+    "Less improvisation.",
+    "Menos improvisación."
+  ],
+  "Nenhuma ficha encontrada": [
+    "No recipe sheets found",
+    "No se han encontrado fichas"
+  ],
+  "No telemóvel, abra o menu do navegador e escolha «Adicionar ao ecrã principal» para ter a Mise como aplicação, com o seu ícone.": [
+    "On your phone, open the browser menu and choose «Add to Home Screen» to install Mise with its own icon.",
+    "En el móvil, abra el menú del navegador y elija «Añadir a la pantalla de inicio» para instalar Mise con su icono."
+  ],
+  "Nova ficha técnica": [
+    "New recipe sheet",
+    "Nueva ficha técnica"
+  ],
+  "Não encontrei o campo «{0}». Escreva o texto manualmente.": [
+    "Could not find the «{0}» field. Enter the text manually.",
+    "No he encontrado el campo «{0}». Escriba el texto manualmente."
+  ],
+  "Não foi possível abrir o armazenamento local.": [
+    "Could not open local storage.",
+    "No se ha podido abrir el almacenamiento local."
+  ],
+  "Não foi possível abrir o ficheiro.": [
+    "Could not open the file.",
+    "No se ha podido abrir el archivo."
+  ],
+  "Não foi possível concluir. Tente novamente.": [
+    "Could not complete the action. Try again.",
+    "No se ha podido completar la acción. Inténtelo de nuevo."
+  ],
+  "Não foi possível guardar na conta. Verifique a ligação à internet.": [
+    "Could not save to your account. Check your internet connection.",
+    "No se ha podido guardar en su cuenta. Compruebe la conexión a internet."
+  ],
+  "Não foi possível guardar o perfil. Tente novamente.": [
+    "Could not save the profile. Try again.",
+    "No se ha podido guardar el perfil. Inténtelo de nuevo."
+  ],
+  "Não foi possível guardar. Verifique o espaço livre e as permissões do navegador.": [
+    "Could not save. Check available space and browser permissions.",
+    "No se ha podido guardar. Compruebe el espacio libre y los permisos del navegador."
+  ],
+  "Não foi possível iniciar o microfone.": [
+    "Could not start the microphone.",
+    "No se ha podido iniciar el micrófono."
+  ],
+  "Não foi possível iniciar o microfone. Pode preencher o campo por escrito.": [
+    "Could not start the microphone. You can type in the field.",
+    "No se ha podido iniciar el micrófono. Puede escribir en el campo."
+  ],
+  "Não foi possível interpretar «{0}». Tente novamente ou escreva no campo.": [
+    "Could not interpret «{0}». Try again or type in the field.",
+    "No se ha podido interpretar «{0}». Inténtelo de nuevo o escriba en el campo."
+  ],
+  "Não foi possível ler os dados da conta. Verifique a ligação à internet.": [
+    "Could not read account data. Check your internet connection.",
+    "No se han podido leer los datos de la cuenta. Compruebe la conexión a internet."
+  ],
+  "Não foi possível ler os dados.": [
+    "Could not read data.",
+    "No se han podido leer los datos."
+  ],
+  "Não foi possível ouvir. Tente novamente.": [
+    "Could not hear you. Try again.",
+    "No se ha podido escuchar. Inténtelo de nuevo."
+  ],
+  "Não foi possível partilhar. Envie este código: {0}": [
+    "Could not share. Send this code: {0}",
+    "No se ha podido compartir. Envíe este código: {0}"
+  ],
+  "Não foi possível verificar a conta.": [
+    "Could not verify the account.",
+    "No se ha podido verificar la cuenta."
+  ],
+  "Não foi possível verificar a sessão. Tente entrar novamente.": [
+    "Could not verify your session. Try signing in again.",
+    "No se ha podido verificar la sesión. Inicie sesión de nuevo."
+  ],
+  "Não foi possível verificar o acesso ao anexo.": [
+    "Could not verify attachment access.",
+    "No se ha podido verificar el acceso al adjunto."
+  ],
+  "Não percebi a página em «{0}». Tente novamente.": [
+    "Could not identify the page in «{0}». Try again.",
+    "No he identificado la página en «{0}». Inténtelo de nuevo."
+  ],
+  "O seu caderno de preparação, do primeiro mise-en-place ao último serviço. Tudo no seu lugar, todos os dias.": [
+    "Your prep notebook, from the first mise-en-place to the last service. Everything in its place, every day.",
+    "Su cuaderno de preparación, desde la primera mise-en-place hasta el último servicio. Todo en su sitio, cada día."
+  ],
+  "O seu receituário começa aqui": [
+    "Your recipe collection starts here",
+    "Su recetario empieza aquí"
+  ],
+  "Parar comando de voz": [
+    "Stop voice command",
+    "Detener comando de voz"
+  ],
+  "Parar gravação": [
+    "Stop recording",
+    "Detener grabación"
+  ],
+  "Parar gravação: {0}": [
+    "Stop recording: {0}",
+    "Detener grabación: {0}"
+  ],
+  "Permissão do microfone recusada.": [
+    "Microphone permission denied.",
+    "Permiso del micrófono denegado."
+  ],
+  "Produto {0}": [
+    "Product {0}",
+    "Producto {0}"
+  ],
+  "Quantidade {0}": [
+    "Quantity {0}",
+    "Cantidad {0}"
+  ],
+  "Remover anexo {0}": [
+    "Remove attachment {0}",
+    "Quitar adjunto {0}"
+  ],
+  "Remover ingrediente {0}": [
+    "Remove ingredient {0}",
+    "Quitar ingrediente {0}"
+  ],
+  "Remover {0}": [
+    "Remove {0}",
+    "Quitar {0}"
+  ],
+  "Saiu do grupo.": [
+    "You left the group.",
+    "Ha salido del grupo."
+  ],
+  "Sessão indisponível": [
+    "Session unavailable",
+    "Sesión no disponible"
+  ],
+  "Stock de {0}": [
+    "Stock of {0}",
+    "Existencias de {0}"
+  ],
+  "Tarefas, fichas e planeamento ficam guardados na sua conta e aparecem iguais no telemóvel, na app instalada e no computador. Os ficheiros anexados às fichas ficam apenas no aparelho onde foram adicionados.": [
+    "Tasks, recipe sheets and plans are saved to your account and stay the same on your phone, installed app and computer. Attachments remain only on the device where they were added.",
+    "Las tareas, fichas y planes se guardan en su cuenta y son iguales en el móvil, la aplicación instalada y el ordenador. Los adjuntos permanecen solo en el dispositivo donde se añadieron."
+  ],
+  "Transcrição recebida. Reveja antes de guardar.": [
+    "Transcription received. Review it before saving.",
+    "Transcripción recibida. Revísela antes de guardar."
+  ],
+  "Unidade {0}": [
+    "Unit {0}",
+    "Unidad {0}"
+  ],
+  "Use kg para sólidos e L para líquidos. Para ingredientes em unidades, indique o peso ou volume total; não é possível converter uma contagem automaticamente.": [
+    "Use kg for solids and L for liquids. For counted ingredients, enter the total weight or volume; counts cannot be converted automatically.",
+    "Use kg para sólidos y L para líquidos. Para ingredientes por unidades, indique el peso o volumen total; no se pueden convertir cantidades de unidades automáticamente."
+  ],
+  "Versão de experiência: crie conta para gravar alterações.": [
+    "Trial mode: create an account to save changes.",
+    "Modo de prueba: cree una cuenta para guardar cambios."
+  ],
+  "{0} — {1}: indique uma quantidade válida em kg (sólidos) ou L (líquidos).": [
+    "{0} — {1}: enter a valid quantity in kg (solids) or L (liquids).",
+    "{0} — {1}: indique una cantidad válida en kg (sólidos) o L (líquidos)."
+  ],
+  "{0}, {1} · Vamos preparar um bom serviço.": [
+    "{0}, {1} · Let's prepare for a great service.",
+    "{0}, {1} · Preparemos un buen servicio."
+  ],
+  "{0}: defina o número de pessoas na tarefa de {1}.": [
+    "{0}: set the number of people in the task for {1}.",
+    "{0}: indique el número de personas en la tarea del {1}."
+  ],
+  "{0}: falta um rendimento válido.": [
+    "{0}: a valid yield is missing.",
+    "{0}: falta un rendimiento válido."
+  ],
+  "{0}: não tem ingredientes calculáveis.": [
+    "{0}: no ingredients can be calculated.",
+    "{0}: no tiene ingredientes calculables."
+  ],
+  "Áreas da Mise": [
+    "Mise areas",
+    "Áreas de Mise"
+  ],
+  "Hoje": [
+    "Today",
+    "Hoy"
+  ],
+  "Tarefas": [
+    "Tasks",
+    "Tareas"
+  ],
+  "Fichas": [
+    "Recipes",
+    "Fichas"
+  ],
+  "Stock": [
+    "Stock",
+    "Existencias"
+  ],
+  "Saladas simples": [
+    "Simple salads",
+    "Ensaladas simples"
+  ],
+  "Saladas compostas": [
+    "Mixed salads",
+    "Ensaladas compuestas"
+  ],
+  "Sopas": [
+    "Soups",
+    "Sopas"
+  ],
+  "Entradas frias": [
+    "Cold starters",
+    "Entrantes fríos"
+  ],
+  "Entradas quentes": [
+    "Hot starters",
+    "Entrantes calientes"
+  ],
+  "Peixe": [
+    "Fish",
+    "Pescado"
+  ],
+  "Carne": [
+    "Meat",
+    "Carne"
+  ],
+  "Molhos": [
+    "Sauces",
+    "Salsas"
+  ],
+  "Condimentos": [
+    "Seasonings",
+    "Condimentos"
+  ],
+  "Segunda-feira": [
+    "Monday",
+    "Lunes"
+  ],
+  "Terça-feira": [
+    "Tuesday",
+    "Martes"
+  ],
+  "Quarta-feira": [
+    "Wednesday",
+    "Miércoles"
+  ],
+  "Quinta-feira": [
+    "Thursday",
+    "Jueves"
+  ],
+  "Sexta-feira": [
+    "Friday",
+    "Viernes"
+  ],
+  "Sábado": [
+    "Saturday",
+    "Sábado"
+  ],
+  "Domingo": [
+    "Sunday",
+    "Domingo"
+  ],
+  "Segunda": [
+    "Mon",
+    "Lun"
+  ],
+  "Terça": [
+    "Tue",
+    "Mar"
+  ],
+  "Quarta": [
+    "Wed",
+    "Mié"
+  ],
+  "Quinta": [
+    "Thu",
+    "Jue"
+  ],
+  "Sexta": [
+    "Fri",
+    "Vie"
+  ],
+  "Tarefas do dia": [
+    "Today's tasks",
+    "Tareas del día"
+  ],
+  "Distribuídas pelos dois turnos": [
+    "Across both shifts",
+    "Distribuidas entre los dos turnos"
+  ],
+  "Em produção": [
+    "In production",
+    "En producción"
+  ],
+  "Preparações planeadas": [
+    "Planned prep",
+    "Preparaciones planificadas"
+  ],
+  "Para o serviço de hoje": [
+    "For today's service",
+    "Para el servicio de hoy"
+  ],
+  "Somado das tarefas de hoje": [
+    "Total from today's tasks",
+    "Sumado de las tareas de hoy"
+  ],
+  "Por definir nas tarefas": [
+    "Set in tasks",
+    "Por definir en las tareas"
+  ],
+  "Prepare os próximos serviços": [
+    "Prepare upcoming services",
+    "Prepare los próximos servicios"
+  ],
+  "Ingredientes a partir do planeamento": [
+    "Ingredients based on planning",
+    "Ingredientes a partir de la planificación"
+  ],
+  "{0} fichas no seu receituário": [
+    "{0} recipe sheets in your collection",
+    "{0} fichas en su recetario"
+  ],
+  "Tarefas por turno": [
+    "Tasks by shift",
+    "Tareas por turno"
+  ],
+  "O dia à vista. Turnos, preparação e pessoas, num só lugar.": [
+    "Your day at a glance. Shifts, prep and people in one place.",
+    "El día a la vista. Turnos, preparación y personas en un solo lugar."
+  ],
+  "Produção e descongelação, com os horários certos.": [
+    "Production and thawing at the right times.",
+    "Producción y descongelación con los horarios adecuados."
+  ],
+  "Receitas, ingredientes e o saber da sua cozinha.": [
+    "Recipes, ingredients and your kitchen knowledge.",
+    "Recetas, ingredientes y el saber de su cocina."
+  ],
+  "A semana preparada, antes de começar o serviço.": [
+    "The week prepared before service begins.",
+    "La semana preparada antes de empezar el servicio."
+  ],
+  "Instalar Mise": [
+    "Install Mise",
+    "Instalar Mise"
+  ],
+  "Adicionar ao ecrã principal": [
+    "Add to Home Screen",
+    "Añadir a la pantalla de inicio"
+  ],
+  "Tarefa concluída.": [
+    "Task completed.",
+    "Tarea completada."
+  ],
+  "Tarefa marcada como pendente.": [
+    "Task marked as pending.",
+    "Tarea marcada como pendiente."
+  ],
+  "Tarefa eliminada.": [
+    "Task deleted.",
+    "Tarea eliminada."
+  ],
+  "Introduza um número inteiro de pessoas superior a zero.": [
+    "Enter a whole number of people greater than zero.",
+    "Introduzca un número entero de personas superior a cero."
+  ],
+  "Não foi possível ouvir. Tente novamente ou escreva no campo.": [
+    "Could not hear you. Try again or type in the field.",
+    "No se ha podido escuchar. Inténtelo de nuevo o escriba en el campo."
+  ],
+  "Dados inválidos.": [
+    "Invalid data.",
+    "Datos no válidos."
+  ],
+  "Indique um e-mail válido.": [
+    "Enter a valid email.",
+    "Indique un correo electrónico válido."
+  ],
+  "Não foi possível criar o grupo.": [
+    "Could not create the group.",
+    "No se ha podido crear el grupo."
+  ],
+  "Grupo criado. Partilhe o código com a equipa.": [
+    "Group created. Share the code with your team.",
+    "Grupo creado. Comparta el código con su equipo."
+  ],
+  "Não foi possível eliminar esta conta.": [
+    "Could not delete this account.",
+    "No se ha podido eliminar esta cuenta."
+  ],
+  "Não foi possível eliminar este grupo.": [
+    "Could not delete this group.",
+    "No se ha podido eliminar este grupo."
+  ],
+  "esta pessoa": [
+    "this person",
+    "esta persona"
+  ],
+  "A conta de {0} foi eliminada.": [
+    "The account for {0} was deleted.",
+    "Se ha eliminado la cuenta de {0}."
+  ],
+  "O grupo «{0}» foi eliminado.": [
+    "The group «{0}» was deleted.",
+    "Se ha eliminado el grupo «{0}»."
+  ],
+  "Junte-se à cozinha «{0}» na Mise com o código {1}: {2}": [
+    "Join the kitchen «{0}» on Mise with code {1}: {2}",
+    "Únase a la cocina «{0}» en Mise con el código {1}: {2}"
+  ],
+  "Código do grupo Mise": [
+    "Mise group code",
+    "Código del grupo Mise"
+  ],
+  "M": [
+    "M",
+    "M"
+  ],
+  "se": [
+    "se",
+    "se"
+  ],
+  "Mise": [
+    "Mise",
+    "Mise"
+  ],
+  "Mise-en-place": [
+    "Mise-en-place",
+    "Mise-en-place"
+  ],
+  "kg": [
+    "kg",
+    "kg"
+  ],
+  "L": [
+    "L",
+    "L"
+  ],
+  "MISE-000000": [
+    "MISE-000000",
+    "MISE-000000"
+  ],
+  "×": [
+    "×",
+    "×"
+  ]
+};

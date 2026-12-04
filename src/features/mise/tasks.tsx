@@ -1,3 +1,4 @@
+import { useTranslation } from "./use-language";
 import { useEffect, useState } from "react";
 import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ function blank(date: string): Task {
   };
 }
 export function Tasks() {
+  const tr = useTranslation();
   const { data, save, notify } = useMise();
   const [date, setDate] = useState(today);
   const [shift, setShift] = useState("Manhã");
@@ -69,9 +71,9 @@ export function Tasks() {
   return (
     <Shell>
       <PageHeading
-        eyebrow="O RITMO DO SERVIÇO"
-        title="Tarefas diárias"
-        description="Da preparação ao serviço. Um turno de cada vez."
+        eyebrow={tr("O RITMO DO SERVIÇO")}
+        title={tr("Tarefas diárias")}
+        description={tr("Da preparação ao serviço. Um turno de cada vez.")}
         art="tasks"
       >
         <Button
@@ -79,30 +81,28 @@ export function Tasks() {
             setDraft({ ...blank(date), section: section === "Todas" ? "Garde-manger" : section })
           }
         >
-          <Plus />
-          Nova tarefa
-        </Button>
+          <Plus />{tr("Nova tarefa")}</Button>
       </PageHeading>
       <div className="toolbar">
-        <Field label="Data">
+        <Field label={tr("Data")}>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        <Field label="Turno">
+        <Field label={tr("Turno")}>
           <select value={shift} onChange={(e) => setShift(e.target.value)}>
-            <option>Manhã</option>
-            <option>Noite</option>
+            <option value="Manhã">{tr("Manhã")}</option>
+            <option value="Noite">{tr("Noite")}</option>
           </select>
         </Field>
-        <Field label="Secção">
+        <Field label={tr("Secção")}>
           <select value={section} onChange={(e) => setSection(e.target.value)}>
-            <option>Todas</option>
+            <option value="Todas">{tr("Todas")}</option>
             {sections.map((x) => (
               <option key={x}>{x}</option>
             ))}
           </select>
         </Field>
         <span className="hint">
-          {filtered.length} tarefas · {formatDate(date, true)}
+          {filtered.length}{tr(" tarefas · ")}{formatDate(date, true)}
         </span>
       </div>
       {["Manhã", "Noite"]
@@ -115,15 +115,14 @@ export function Tasks() {
                   <Sun className="inline mr-2" size={18} />
                 ) : (
                   <Moon className="inline mr-2" size={18} />
-                )}
-                Turno da {s.toLowerCase()}
+                )}{tr("Turno da ")}{tr(s).toLowerCase()}
               </h2>
-              <span>{filtered.filter((t) => t.shift === s).length} tarefas</span>
+              <span>{filtered.filter((t) => t.shift === s).length}{tr(" tarefas")}</span>
             </div>
             {!filtered.some((t) => t.shift === s) ? (
               <Empty
-                title="Um turno por preparar"
-                text="Adicione a primeira tarefa para organizar este turno."
+                title={tr("Um turno por preparar")}
+                text={tr("Adicione a primeira tarefa para organizar este turno.")}
               />
             ) : (
               filtered
@@ -142,9 +141,9 @@ export function Tasks() {
                         <div>
                           <span className="item-name">{t.name}</span>
                           <span className="item-meta">
-                            {t.section ? `${t.section} · ` : ""}{t.type}
-                            {t.people ? ` · ${t.people} pessoas` : ""}
-                            {t.completed ? " · Concluída" : ""}
+                            {t.section ? `${t.section} · ` : ""}{tr(t.type)}
+                            {t.people ? <> · {t.people} {tr("pessoas")}</> : ""}
+                            {t.completed ? tr(" · Concluída") : ""}
                           </span>
                         </div>
                         <ChevronDown />
@@ -154,27 +153,25 @@ export function Tasks() {
                     {expanded === t.id && (
                       <div className="item-detail">
                         <p>
-                          {formatDate(t.date, true)} · {t.shift}
-                          {t.section ? ` · ${t.section}` : ""} · {t.type}
+                          {formatDate(t.date, true)} · {tr(t.shift)}
+                          {t.section ? ` · ${t.section}` : ""} · {tr(t.type)}
                         </p>
                         {t.recipeId && (
-                          <p>
-                            Ficha:{" "}
+                          <p>{tr("Ficha:")}{" "}
                             {data.recipes.find((r) => r.id === t.recipeId)?.name ||
-                              "ficha eliminada"}{" "}
-                            · {t.people || "?"} pessoas
-                          </p>
+                              tr("ficha eliminada")}{" "}
+                            · {t.people || "?"}{tr(" pessoas")}</p>
                         )}
-                        <p>{t.notes || "Sem notas adicionais."}</p>
+                        <p>{t.notes || tr("Sem notas adicionais.")}</p>
                         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted-foreground">
                           <Checkbox
                             checked={t.completed === true}
                             disabled={savingCompletion !== null}
-                            aria-label={`Concluída: ${t.name}`}
-                            title={t.completed ? "Marcar como pendente" : "Marcar como concluída"}
+                            aria-label={tr("Concluída: {0}", [t.name])}
+                            title={t.completed ? tr("Marcar como pendente") : tr("Marcar como concluída")}
                             onCheckedChange={(checked) => void complete(t.id, checked === true)}
                           />
-                          {t.completed ? "Concluída" : "Marcar como concluída"}
+                          {t.completed ? tr("Concluída") : tr("Marcar como concluída")}
                         </label>
                       </div>
                     )}
@@ -186,8 +183,8 @@ export function Tasks() {
       <Modal
         open={!!draft}
         onClose={close}
-        title={data.tasks.some((t) => t.id === draft?.id) ? "Editar tarefa" : "Nova tarefa"}
-        description="Registe a preparação e os horários do turno."
+        title={data.tasks.some((t) => t.id === draft?.id) ? tr("Editar tarefa") : tr("Nova tarefa")}
+        description={tr("Registe a preparação e os horários do turno.")}
         keepTabs
       >
         {draft && (
@@ -195,7 +192,7 @@ export function Tasks() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (draft.recipeId && !Number.isInteger(decimal(draft.people ?? "") ?? 0.5)) {
-                setPeopleError("Introduza um número inteiro de pessoas superior a zero.");
+                setPeopleError(tr("Introduza um número inteiro de pessoas superior a zero."));
                 return;
               }
               setPeopleError("");
@@ -208,7 +205,7 @@ export function Tasks() {
               if (ok) close();
             }}
           >
-            <Field label="Ficha técnica (opcional)">
+            <Field label={tr("Ficha técnica (opcional)")}>
               <select
                 value={draft.recipeId ?? ""}
                 onChange={(e) => {
@@ -218,7 +215,7 @@ export function Tasks() {
                   });
                 }}
               >
-                <option value="">Sem ficha técnica</option>
+                <option value="">{tr("Sem ficha técnica")}</option>
                 {data.recipes.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
@@ -226,7 +223,7 @@ export function Tasks() {
                 ))}
               </select>
             </Field>
-            <Field label="Número de pessoas">
+            <Field label={tr("Número de pessoas")}>
               <input
                 required={!!draft.recipeId}
                 inputMode="numeric"
@@ -239,7 +236,7 @@ export function Tasks() {
                 {peopleError}
               </p>
             )}
-            <Field label="Nome da tarefa">
+            <Field label={tr("Nome da tarefa")}>
               <input
                 required
                 value={draft.name}
@@ -247,7 +244,7 @@ export function Tasks() {
               />
             </Field>
             <div className="form-grid">
-              <Field label="Data">
+              <Field label={tr("Data")}>
                 <input
                   type="date"
                   required
@@ -255,16 +252,16 @@ export function Tasks() {
                   onChange={(e) => setDraft({ ...draft, date: e.target.value })}
                 />
               </Field>
-              <Field label="Turno">
+              <Field label={tr("Turno")}>
                 <select
                   value={draft.shift}
                   onChange={(e) => setDraft({ ...draft, shift: e.target.value })}
                 >
-                  <option>Manhã</option>
-                  <option>Noite</option>
+                  <option value="Manhã">{tr("Manhã")}</option>
+                  <option value="Noite">{tr("Noite")}</option>
                 </select>
               </Field>
-              <Field label="Secção">
+              <Field label={tr("Secção")}>
                 <select
                   value={draft.section ?? "Garde-manger"}
                   onChange={(e) => setDraft({ ...draft, section: e.target.value })}
@@ -274,28 +271,26 @@ export function Tasks() {
                   ))}
                 </select>
               </Field>
-              <Field label="Tipo">
+              <Field label={tr("Tipo")}>
                 <select
                   value={draft.type}
                   onChange={(e) => setDraft({ ...draft, type: e.target.value })}
                 >
-                  <option>Produção</option>
-                  <option>Descongelação</option>
-                  <option>Preparação</option>
+                  <option value="Produção">{tr("Produção")}</option>
+                  <option value="Descongelação">{tr("Descongelação")}</option>
+                  <option value="Preparação">{tr("Preparação")}</option>
                 </select>
               </Field>
             </div>
-            <Field label="Notas (opcional)">
+            <Field label={tr("Notas (opcional)")}>
               <textarea
                 value={draft.notes}
                 onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
               />
             </Field>
             <div className="form-actions">
-              <Button type="button" variant="outline" onClick={close}>
-                Cancelar
-              </Button>
-              <Button disabled={busy}>{busy ? "A guardar…" : "Guardar tarefa"}</Button>
+              <Button type="button" variant="outline" onClick={close}>{tr("Cancelar")}</Button>
+              <Button disabled={busy}>{busy ? tr("A guardar…") : tr("Guardar tarefa")}</Button>
             </div>
           </form>
         )}
@@ -303,7 +298,7 @@ export function Tasks() {
       <ConfirmDelete
         open={!!remove}
         onClose={() => setRemove(null)}
-        text={`Eliminar “${remove?.name}”? Esta ação não pode ser desfeita.`}
+        text={tr("Eliminar “{0}”? Esta ação não pode ser desfeita.", [remove?.name])}
         onConfirm={() => {
           if (remove)
             void save((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== remove.id) })).then(

@@ -52,3 +52,4 @@ use the editor.
 - Inventory is derived in the pure domain `inventory()` from `Data.stock` entries minus `shopping()` consumption of tasks up to today; purchases only enter through explicit stock entry, and no balances are stored, so deleting tasks or recipes self-corrects.
 - Per-product purchase rules live in `Data.products` keyed by normalized product name and are edited in the recipe editor; the pure `purchaseFor()` converts to base units (g/ml/un) before applying minimum-use steps or whole packs; this keeps the real need separate from the purchase quantity.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
+- Device locale is read after hydration; translate only interface text, keeping persisted option values and user content unchanged to preserve shared data.

@@ -8,6 +8,17 @@ export function speechKey(text: string) {
 }
 
 const numbers: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+  sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30,
+  forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+  cero: 0, uno: 1, dos: 2, cuatro: 4, siete: 7, ocho: 8, nueve: 9, diez: 10,
+  doce: 12, catorce: 14, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
+  veinte: 20, veintiuno: 21, veintidos: 22, veintitres: 23, veinticuatro: 24,
+  veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
+  treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, ochenta: 80,
+  cien: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400,
+  quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900,
   zero: 0,
   um: 1,
   uma: 1,
@@ -56,9 +67,10 @@ function integer(text: string): number | null {
   let total = 0;
   let group = 0;
   let found = false;
-  for (const word of text.trim().split(/\s+/)) {
-    if (word === "e") continue;
-    if (word === "mil") {
+  for (const word of text.trim().split(/[\s-]+/)) {
+    if (["e", "and", "y"].includes(word)) continue;
+    if (word === "hundred") { group = (group || 1) * 100; found = true; continue; }
+    if (word === "mil" || word === "thousand") {
       total += (group || 1) * 1000;
       group = 0;
       found = true;
@@ -74,7 +86,7 @@ function integer(text: string): number | null {
 export function spokenNumber(text: string): string | null {
   const clean = speechKey(text);
   if (/^\d+([.,]\d+)?$/.test(clean)) return clean.replace(".", ",");
-  const [whole, fraction] = clean.split(/\s+(?:virgula|ponto)\s+/);
+  const [whole, fraction] = clean.split(/\s+(?:virgula|ponto|point|comma|coma|punto)\s+/);
   const value = integer(whole ?? "");
   if (value === null) return null;
   if (fraction === undefined) return String(value);
@@ -98,11 +110,14 @@ const months = [
   "novembro",
   "dezembro",
 ];
+const englishMonths = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const spanishMonths = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 export function spokenDate(text: string): string | null {
-  const clean = speechKey(text).replace(/^dia\s+/, "");
+  const clean = speechKey(text).replace(/^(?:dia|day)\s+/, "");
   const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const numeric = clean.match(/^(\d{1,2})[ /-](\d{1,2})[ /-](\d{4})$/);
-  const words = clean.match(/^(.+?) de (\w+) de (.+)$/);
+  const words = clean.match(/^(.+?) de (\w+) de (.+)$/) ?? clean.match(/^(.+?)\s+(\w+)\s+(.+)$/);
+  const monthFirst = clean.match(/^(\w+)\s+(\d{1,2}),?\s+(\d{4})$/);
   let year: number | null = null,
     month: number | null = null,
     day: number | null = null;
@@ -116,8 +131,14 @@ export function spokenDate(text: string): string | null {
     year = Number(numeric[3]);
   } else if (words) {
     day = integer(words[1] ?? "");
-    month = months.indexOf(words[2] ?? "") + 1;
+    const name = words[2] ?? "";
+    month = Math.max(months.indexOf(name), englishMonths.indexOf(name), spanishMonths.indexOf(name)) + 1;
     year = integer(words[3] ?? "");
+  }
+  if (monthFirst && englishMonths.includes(monthFirst[1] ?? "")) {
+    month = englishMonths.indexOf(monthFirst[1] ?? "") + 1;
+    day = Number(monthFirst[2]);
+    year = Number(monthFirst[3]);
   }
   if (year === null || month === null || day === null || year < 1000 || year > 9999) return null;
   const date = new Date(year, month - 1, day, 12);

@@ -1,3 +1,5 @@
+import { useTranslation } from "./use-language";
+import { getLanguage } from "./language";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactElement } from "react";
 import { Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,6 +38,7 @@ export function VoiceInput({
   label: string;
   children: ReactElement<VoiceControlProps>;
 }) {
+  const tr = useTranslation();
   const wrapper = useRef<HTMLDivElement>(null);
   const recognition = useRef<Recognition | null>(null);
   const [listening, setListening] = useState(false);
@@ -64,14 +67,14 @@ export function VoiceInput({
     };
     const Constructor = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
     if (!Constructor) {
-      setMessage("Este navegador não suporta voz. Pode preencher o campo por escrito.");
+      setMessage(tr("Este navegador não suporta voz. Pode preencher o campo por escrito."));
       return;
     }
     active?.abort();
     const current = new Constructor();
     recognition.current = current;
     active = current;
-    current.lang = "pt-PT";
+    current.lang = getLanguage();
     current.continuous = false;
     current.interimResults = false;
     current.onresult = (event) => {
@@ -90,7 +93,7 @@ export function VoiceInput({
           : [];
       const value = voiceValue(text, kind, options);
       if (value === null) {
-        setMessage(`Não foi possível interpretar «${text}». Tente novamente ou escreva no campo.`);
+        setMessage(tr("Não foi possível interpretar «{0}». Tente novamente ou escreva no campo.", [text]));
         return;
       }
       control.value =
@@ -102,7 +105,7 @@ export function VoiceInput({
         currentTarget: control,
       } as ChangeEvent<Control>);
       control.focus();
-      setMessage("Transcrição recebida. Reveja antes de guardar.");
+      setMessage(tr("Transcrição recebida. Reveja antes de guardar."));
     };
     current.onerror = (event) => {
       setListening(false);
@@ -121,10 +124,10 @@ export function VoiceInput({
     try {
       current.start();
       setListening(true);
-      setMessage("A ouvir…");
+      setMessage(tr("A ouvir…"));
     } catch {
       setListening(false);
-      setMessage("Não foi possível iniciar o microfone. Pode preencher o campo por escrito.");
+      setMessage(tr("Não foi possível iniciar o microfone. Pode preencher o campo por escrito."));
     }
   }
   return (
@@ -138,8 +141,8 @@ export function VoiceInput({
           className="voice-field-button shrink-0 no-print"
           disabled={children.props.disabled || children.props.readOnly}
           onClick={listen}
-          aria-label={listening ? `Parar gravação: ${label}` : `Introduzir por voz: ${label}`}
-          title={listening ? "Parar gravação" : `Introduzir por voz: ${label}`}
+          aria-label={listening ? tr("Parar gravação: {0}", [label]) : tr("Introduzir por voz: {0}", [label])}
+          title={listening ? tr("Parar gravação") : tr("Introduzir por voz: {0}", [label])}
           aria-pressed={listening}
           aria-describedby={message ? messageId : undefined}
         >
@@ -148,7 +151,7 @@ export function VoiceInput({
       </div>
       {message && (
         <p id={messageId} className="text-xs text-muted-foreground break-words" role="status">
-          {message}
+          {tr(message)}
         </p>
       )}
     </>

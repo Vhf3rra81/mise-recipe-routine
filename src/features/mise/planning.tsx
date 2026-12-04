@@ -1,3 +1,4 @@
+import { useTranslation } from "./use-language";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, CookingPot, ArrowRight } from "lucide-react";
@@ -14,13 +15,14 @@ export function WeekNav({
   setWeek: (w: string) => void;
   thisWeek?: boolean;
 }) {
+  const tr = useTranslation();
   return (
     <div className="week-nav">
       <Button
         variant="outline"
         size="icon"
-        aria-label="Semana anterior"
-        title="Semana anterior"
+        aria-label={tr("Semana anterior")}
+        title={tr("Semana anterior")}
         onClick={() => setWeek(addDays(week, -7))}
       >
         <ChevronLeft />
@@ -31,21 +33,20 @@ export function WeekNav({
       <Button
         variant="outline"
         size="icon"
-        aria-label="Semana seguinte"
-        title="Semana seguinte"
+        aria-label={tr("Semana seguinte")}
+        title={tr("Semana seguinte")}
         onClick={() => setWeek(addDays(week, 7))}
       >
         <ChevronRight />
       </Button>
       {thisWeek && (
-        <Button variant="ghost" size="sm" onClick={() => setWeek(monday(today()))}>
-          Esta semana
-        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setWeek(monday(today()))}>{tr("Esta semana")}</Button>
       )}
     </div>
   );
 }
 export function Planning() {
+  const tr = useTranslation();
   const { data } = useMise();
   const [week, setWeek] = useState(() => monday(today()));
   const [day, setDay] = useState(() => (new Date().getDay() + 6) % 7);
@@ -55,15 +56,15 @@ export function Planning() {
   return (
     <Shell>
       <PageHeading
-        eyebrow="A SEMANA BEM PREPARADA"
-        title="Mise-en-place"
-        description="Os ingredientes de cada tarefa, nas quantidades certas."
+        eyebrow={tr("A SEMANA BEM PREPARADA")}
+        title={tr("Mise-en-place")}
+        description={tr("Os ingredientes de cada tarefa, nas quantidades certas.")}
         art="mise"
       />
       <div className="toolbar">
         <WeekNav week={week} setWeek={setWeek} thisWeek={false} />
       </div>
-      <div className="week-days" aria-label="Dia da semana">
+      <div className="week-days" aria-label={tr("Dia da semana")}>
         {days.map((d, i) => (
           <Button
             key={d}
@@ -71,15 +72,15 @@ export function Planning() {
             onClick={() => setDay(i)}
             aria-pressed={i === day}
           >
-            <span>{d.split("-")[0]}</span>
+            <span>{tr(d.split("-")[0])}</span>
             <strong>{new Date(`${addDays(week, i)}T12:00:00`).getDate()}</strong>
-            <span>{withRecipe(addDays(week, i)).length} tarefas</span>
+            <span>{withRecipe(addDays(week, i)).length}{tr(" tarefas")}</span>
           </Button>
         ))}
       </div>
       {days[day] !== "Domingo" && (
         <div className="section-title">
-          <h2>{days[day]}</h2>
+          <h2>{tr(days[day])}</h2>
         </div>
       )}
       {list.length ? (
@@ -92,20 +93,20 @@ export function Planning() {
                   <CookingPot size={18} className="shrink-0" /> {t.name}
                 </h3>
                 {!info ? (
-                  <p className="warning">A ficha técnica desta tarefa já não existe.</p>
+                  <p className="warning">{tr("A ficha técnica desta tarefa já não existe.")}</p>
                 ) : info.rows.length ? (
                   <ul className="mise-ingredients">
                     {info.rows.map((r, i) => (
                       <li key={i}>
-                        <span>{r.product || "Ingrediente sem nome"}</span>
+                        <span>{r.product || tr("Ingrediente sem nome")}</span>
                         <strong>
-                          {r.amount !== null ? `${quantity(r.amount)} ${r.unit}` : "por definir"}
+                          {r.amount !== null ? `${quantity(r.amount)} ${r.unit}` : tr("por definir")}
                         </strong>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="warning">Esta tarefa não tem ingredientes para calcular.</p>
+                  <p className="warning">{tr("Esta tarefa não tem ingredientes para calcular.")}</p>
                 )}
               </div>
             </section>
@@ -114,12 +115,11 @@ export function Planning() {
       ) : (
         <Empty
           icon={CookingPot}
-          title="Sem ingredientes para este dia"
-          text="Crie uma tarefa diária a partir de uma ficha técnica para ver aqui os ingredientes necessários."
+          title={tr("Sem ingredientes para este dia")}
+          text={tr("Crie uma tarefa diária a partir de uma ficha técnica para ver aqui os ingredientes necessários.")}
         >
           <Button size="sm" variant="outline" asChild>
-            <Link to="/tarefas">
-              Abrir tarefas <ArrowRight />
+            <Link to="/tarefas">{tr("Abrir tarefas ")}<ArrowRight />
             </Link>
           </Button>
         </Empty>

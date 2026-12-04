@@ -1,3 +1,4 @@
+import { useTranslation } from "@/features/mise/use-language";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, ClipboardList, BookOpen, CookingPot } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 function Index() {
+  const tr = useTranslation();
   return (
     <div className="landing">
       <header className="landing-nav">
@@ -26,24 +28,17 @@ function Index() {
             src={kitchen}
             width={1536}
             height={768}
-            alt="Aguarela de uma taça, ervas frescas e uma faca de cozinha"
+            alt={tr("Aguarela de uma taça, ervas frescas e uma faca de cozinha")}
           />
           <div>
-            <span className="eyebrow">A SUA COZINHA, EM ORDEM</span>
+            <span className="eyebrow">{tr("A SUA COZINHA, EM ORDEM")}</span>
             <h1><Wordmark /></h1>
-            <h2>
-              Menos improviso.
-              <br />
-              Mais cozinha.
-            </h2>
-            <p>
-              O seu caderno de preparação, do primeiro mise-en-place ao último serviço. Tudo no seu
-              lugar, todos os dias.
-            </p>
+            <h2>{tr("Menos improviso.")}<br />{tr("Mais cozinha.")}</h2>
+            <p>{tr("O seu caderno de preparação, do primeiro mise-en-place ao último serviço. Tudo no seu lugar, todos os dias.")}</p>
             <SignInPanel />
           </div>
         </section>
-        <section className="landing-areas" aria-label="Áreas da Mise">
+        <section className="landing-areas" aria-label={tr("Áreas da Mise")}>
           {[
             {
               icon: CalendarDays,
@@ -72,20 +67,14 @@ function Index() {
           ].map((a) => (
             <Link key={a.name} to={a.to} className="landing-area">
               <a.icon />
-              <h3>{a.name}</h3>
-              <p>{a.text}</p>
+              <h3>{tr(a.name)}</h3>
+              <p>{tr(a.text)}</p>
             </Link>
           ))}
         </section>
         <div className="local-explanation">
-          <strong>Dados na sua conta.</strong> Tarefas, fichas e planeamento ficam guardados na sua
-          conta e aparecem iguais no telemóvel, na app instalada e no computador. Os ficheiros
-          anexados às fichas ficam apenas no aparelho onde foram adicionados.
-        </div>
-        <p className="install-hint">
-          No telemóvel, abra o menu do navegador e escolha «Adicionar ao ecrã principal» para ter a
-          Mise como aplicação, com o seu ícone.
-        </p>
+          <strong>{tr("Dados na sua conta.")}</strong>{tr(" Tarefas, fichas e planeamento ficam guardados na sua conta e aparecem iguais no telemóvel, na app instalada e no computador. Os ficheiros anexados às fichas ficam apenas no aparelho onde foram adicionados.")}</div>
+        <p className="install-hint">{tr("No telemóvel, abra o menu do navegador e escolha «Adicionar ao ecrã principal» para ter a Mise como aplicação, com o seu ícone.")}</p>
       </main>
       <footer className="workspace-footer">
         <CopyrightNotice />

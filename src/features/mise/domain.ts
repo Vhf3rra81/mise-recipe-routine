@@ -1,3 +1,4 @@
+import { t as tr, getLanguage } from "./language";
 export type Ingredient = { id: string; product: string; quantity: string; unit: string };
 export type Attachment = { id: string; name: string; type: string };
 export type Recipe = {
@@ -110,7 +111,7 @@ export function addDays(value: string, count: number) {
 }
 export function formatDate(value: string, long = false) {
   return new Date(`${value}T12:00:00`).toLocaleDateString(
-    "pt-PT",
+    getLanguage(),
     long ? { day: "numeric", month: "long", year: "numeric" } : { day: "2-digit", month: "short" },
   );
 }
@@ -122,7 +123,7 @@ export function decimal(value: string): number | null {
 }
 /** Valores apresentados: uma casa decimal (segunda casa ≥ 5 sobe, < 5 desce). */
 export function quantity(n: number) {
-  return new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(
+  return new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: 1 }).format(
     Math.round(n * 10 + 1e-9) / 10,
   );
 }
@@ -246,20 +247,20 @@ export function shopping(data: Data, start: string, end: string) {
     const base = decimal(recipe.yield);
     if (!people)
       warnings.push({
-        message: `${item.name}: defina o número de pessoas na tarefa de ${formatDate(item.date)}.`,
+        message: tr("{0}: defina o número de pessoas na tarefa de {1}.", [item.name, formatDate(item.date)]),
         date: item.date,
         area: "tarefas",
       });
     if (!base)
       warnings.push({
-        message: `${recipe.name}: falta um rendimento válido.`,
+        message: tr("{0}: falta um rendimento válido.", [recipe.name]),
         date: item.date,
         area: "recipes",
       });
     if (!people || !base) continue;
     if (!recipe.ingredients.length)
       warnings.push({
-        message: `${recipe.name}: não tem ingredientes calculáveis.`,
+        message: tr("{0}: não tem ingredientes calculáveis.", [recipe.name]),
         date: item.date,
         area: "recipes",
       });
@@ -269,7 +270,7 @@ export function shopping(data: Data, start: string, end: string) {
       const amount = decimal(ingredient.quantity);
       if (!amount || !ingredient.product.trim() || !standardIngredientUnit(ingredient)) {
         warnings.push({
-          message: `${recipe.name} — ${ingredient.product || "ingrediente"}: indique uma quantidade válida em kg (sólidos) ou L (líquidos).`,
+          message: tr("{0} — {1}: indique uma quantidade válida em kg (sólidos) ou L (líquidos).", [recipe.name, ingredient.product || "ingrediente"]),
           date: item.date,
           area: "recipes",
         });

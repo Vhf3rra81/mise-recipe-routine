@@ -8,34 +8,34 @@ export type VoicePage = {
 };
 
 export const voicePages: VoicePage[] = [
-  { to: "/plano", label: "Plano de hoje", words: ["plano", "hoje"], fields: [] },
+  { to: "/plano", label: "Plano de hoje", words: ["plano", "hoje", "plan", "today", "hoy"], fields: [] },
   {
     to: "/tarefas",
     label: "Tarefas diárias",
-    words: ["tarefa", "tarefas"],
+    words: ["tarefa", "tarefas", "task", "tasks", "tarea", "tareas"],
     opener: "Nova tarefa",
     fields: [
-      { label: "Nome da tarefa", words: ["nome", "descricao", "titulo"] },
-      { label: "Notas (opcional)", words: ["nota", "notas", "observacao", "observacoes"] },
-      { label: "Número de pessoas", words: ["pessoas"] },
+      { label: "Nome da tarefa", words: ["nome", "descricao", "titulo", "name", "description", "title", "nombre", "descripcion"] },
+      { label: "Notas (opcional)", words: ["nota", "notas", "observacao", "observacoes", "note", "notes"] },
+      { label: "Número de pessoas", words: ["pessoas", "people", "personas"] },
     ],
   },
   {
     to: "/fichas",
     label: "Fichas técnicas",
-    words: ["ficha", "fichas", "receita", "receitas"],
+    words: ["ficha", "fichas", "receita", "receitas", "recipe", "recipes", "receta", "recetas"],
     opener: "Nova ficha",
     fields: [
-      { label: "Nome da ficha", words: ["nome", "titulo"] },
-      { label: "Categoria", words: ["categoria"] },
-      { label: "Rendimento / base de pessoas", words: ["rendimento", "pessoas"] },
-      { label: "Instruções de preparação", words: ["instrucao", "instrucoes", "preparacao", "descricao"] },
-      { label: "Notas", words: ["nota", "notas", "observacao", "observacoes"] },
+      { label: "Nome da ficha", words: ["nome", "titulo", "name", "title", "nombre"] },
+      { label: "Categoria", words: ["categoria", "category"] },
+      { label: "Rendimento / base de pessoas", words: ["rendimento", "pessoas", "yield", "people", "personas", "rendimiento"] },
+      { label: "Instruções de preparação", words: ["instrucao", "instrucoes", "preparacao", "descricao", "instructions", "preparation", "description", "instrucciones", "preparacion", "descripcion"] },
+      { label: "Notas", words: ["nota", "notas", "observacao", "observacoes", "note", "notes"] },
     ],
   },
   { to: "/mise", label: "Mise-en-place", words: ["mise", "mise-en-place", "misenplace"], fields: [] },
-  { to: "/compras", label: "Compras", words: ["compra", "compras"], fields: [] },
-  { to: "/inventario", label: "Inventário", words: ["inventario", "inventário", "stock"], fields: [] },
+  { to: "/compras", label: "Compras", words: ["compra", "compras", "shopping"], fields: [] },
+  { to: "/inventario", label: "Inventário", words: ["inventario", "inventário", "stock", "inventory"], fields: [] },
 ];
 
 export type ParsedCommand = {
@@ -63,7 +63,7 @@ export function parseVoiceCommand(transcript: string): ParsedCommand {
   let target = text;
   let fieldPhrase = "";
   const quoted = text.match(/["“”«»‘’']([^"“”«»‘’']+)["“”«»‘’']/);
-  const action = /\b(?:inserir|insere|insira|escrever|escreve|escreva|colocar|coloca|coloque|adicionar|adiciona|adicione|p[oô]r|p[oõ]e)\b/i;
+  const action = /\b(?:inserir|insere|insira|escrever|escreve|escreva|colocar|coloca|coloque|adicionar|adiciona|adicione|p[oô]r|p[oõ]e|insert|write|enter|put|insertar|escribir|introducir|poner)\b/i;
   const split = text.search(action);
   if (split >= 0) {
     target = text.slice(0, split);
@@ -72,7 +72,7 @@ export function parseVoiceCommand(transcript: string): ParsedCommand {
       value = (quoted[1] ?? "").trim();
       fieldPhrase = rest.slice(rest.indexOf(quoted[0]) + quoted[0].length);
     } else {
-      const m = rest.match(/^(.+?)\s+(?:no|na|nos|nas|em)\s+(?:campo\s+(?:de\s+|da\s+|do\s+)?)?(.+)$/i);
+      const m = rest.match(/^(.+?)\s+(?:no|na|nos|nas|em|in|into|en)\s+(?:(?:the|el|la)\s+)?(?:(?:campo|field)\s+(?:de\s+|da\s+|do\s+)?)?(.+)$/i);
       if (m) {
         value = (m[1] ?? "").trim();
         fieldPhrase = m[2] ?? "";
@@ -97,6 +97,6 @@ export function parseVoiceCommand(transcript: string): ParsedCommand {
     field: fields.length === 1 ? (fields[0] ?? null) : null,
     fieldAmbiguous: !!page && page.fields.length > 0 && !!value && fields.length !== 1,
     value,
-    create: /\b(nova|novo|criar|cria|crie|abrir nova|adicionar)\b/.test(fold(pageText)),
+    create: /\b(nova|novo|criar|cria|crie|abrir nova|adicionar|new|create|nueva|nuevo|crear|crea)\b/.test(fold(pageText)),
   };
 }

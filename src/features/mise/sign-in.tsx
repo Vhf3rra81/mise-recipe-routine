@@ -1,3 +1,4 @@
+import { useTranslation } from "./use-language";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
@@ -14,6 +15,7 @@ const schema = z.object({
 });
 
 export function SignInPanel() {
+  const tr = useTranslation();
   const auth = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"entrar" | "criar">("entrar");
@@ -24,10 +26,9 @@ export function SignInPanel() {
   if (auth.user) {
     return (
       <div className="signin-panel">
-        <p>
-          Sessão iniciada como <strong>{auth.name}</strong>.
+        <p>{tr("Sessão iniciada como ")}<strong>{auth.name}</strong>.
         </p>
-        <Button onClick={() => navigate({ to: "/plano" })}>Abrir a Mise</Button>
+        <Button onClick={() => navigate({ to: "/plano" })}>{tr("Abrir a Mise")}</Button>
       </div>
     );
   }
@@ -36,9 +37,9 @@ export function SignInPanel() {
     setError("");
     setInfo("");
     const parsed = schema.safeParse(form);
-    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Dados inválidos.");
-    if (mode === "criar" && !parsed.data.firstName) return setError("Indique o seu nome.");
-    if (mode === "criar" && !parsed.data.lastName) return setError("Indique o seu apelido.");
+    if (!parsed.success) return setError(tr(parsed.error.issues[0]?.message ?? "Dados inválidos."));
+    if (mode === "criar" && !parsed.data.firstName) return setError(tr("Indique o seu nome."));
+    if (mode === "criar" && !parsed.data.lastName) return setError(tr("Indique o seu apelido."));
     setBusy(true);
     const { firstName, lastName, email, password } = parsed.data;
     const err =
@@ -48,7 +49,7 @@ export function SignInPanel() {
     setBusy(false);
     if (err) return setError(err);
     if (mode === "criar") {
-      setInfo("Conta criada. Abra o e-mail que enviámos para confirmar e depois entre.");
+      setInfo(tr("Conta criada. Abra o e-mail que enviámos para confirmar e depois entre."));
       setMode("entrar");
     } else navigate({ to: "/plano" });
   }
@@ -58,38 +59,30 @@ export function SignInPanel() {
     <form
       className="signin-panel"
       onSubmit={submit}
-      aria-label={mode === "entrar" ? "Entrar" : "Criar conta"}
+      aria-label={mode === "entrar" ? tr("Entrar") : tr("Criar conta")}
     >
-      <h3>{mode === "entrar" ? "Entrar na Mise" : "Criar conta"}</h3>
+      <h3>{mode === "entrar" ? tr("Entrar na Mise") : tr("Criar conta")}</h3>
       {auth.sessionMessage && (
         <p role="status" className="signin-info">
-          {auth.sessionMessage}
+          {tr(auth.sessionMessage)}
         </p>
       )}
       {mode === "criar" && (
         <>
-          <label>
-            Nome
-            <VoiceInput label="Nome">
+          <label>{tr("Nome")}<VoiceInput label={tr("Nome")}>
               <Input autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
             </VoiceInput>
           </label>
-          <label>
-            Apelido
-            <VoiceInput label="Apelido">
+          <label>{tr("Apelido")}<VoiceInput label={tr("Apelido")}>
               <Input autoComplete="family-name" value={form.lastName} onChange={set("lastName")} />
             </VoiceInput>
           </label>
         </>
       )}
-      <label>
-        E-mail
-        <Input type="email" autoComplete="email" value={form.email} onChange={set("email")} />
+      <label>{tr("E-mail")}<Input type="email" autoComplete="email" value={form.email} onChange={set("email")} />
       </label>
       {
-        <label>
-          Palavra-passe
-          <Input
+        <label>{tr("Palavra-passe")}<Input
             type="password"
             autoComplete={mode === "entrar" ? "current-password" : "new-password"}
             value={form.password}
@@ -99,16 +92,16 @@ export function SignInPanel() {
       }
       {error && (
         <p role="alert" className="signin-error">
-          {error}
+          {tr(error)}
         </p>
       )}
       {info && (
         <p role="status" className="signin-info">
-          {info}
+          {tr(info)}
         </p>
       )}
       <Button type="submit" disabled={busy}>
-        {busy ? "Aguarde…" : mode === "entrar" ? "Entrar" : "Criar conta"}
+        {busy ? tr("Aguarde…") : mode === "entrar" ? tr("Entrar") : tr("Criar conta")}
       </Button>
       <Button
         type="button"
@@ -118,7 +111,7 @@ export function SignInPanel() {
           setError("");
         }}
       >
-        {mode === "entrar" ? "Primeira vez? Criar conta" : "Já tem conta? Entrar"}
+        {mode === "entrar" ? tr("Primeira vez? Criar conta") : tr("Já tem conta? Entrar")}
       </Button>
       <div className="signin-trial">
         <Button
@@ -128,10 +121,8 @@ export function SignInPanel() {
             auth.startTrial();
             navigate({ to: "/plano" });
           }}
-        >
-          Experimentar sem conta
-        </Button>
-        <small>Versão de experiência: pode ver todas as áreas, mas nada é gravado.</small>
+        >{tr("Experimentar sem conta")}</Button>
+        <small>{tr("Versão de experiência: pode ver todas as áreas, mas nada é gravado.")}</small>
       </div>
     </form>
   );

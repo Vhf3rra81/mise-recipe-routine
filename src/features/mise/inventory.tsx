@@ -1,3 +1,5 @@
+import { useTranslation } from "./use-language";
+import { getLanguage } from "./language";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Boxes, ArrowRight } from "lucide-react";
@@ -16,6 +18,7 @@ export function StockDialog({
   onClose: () => void;
   rows: ShoppingRow[];
 }) {
+  const tr = useTranslation();
   const { save } = useMise();
   const [values, setValues] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -25,7 +28,8 @@ export function StockDialog({
   async function submit() {
     const date = today();
     const entries = rows.flatMap((r) => {
-      const amount = decimal((values[`${r.product}|${r.unit}`] ?? "").replace(/\s/g, ""));
+      const input = (values[`${r.product}|${r.unit}`] ?? "").replace(/\s/g, "");
+      const amount = decimal(getLanguage() === "en" ? input.replace(/,/g, "") : input);
       return amount ? [{ id: crypto.randomUUID(), product: r.product, unit: r.unit, amount, date }] : [];
     });
     if (!entries.length) return onClose();
@@ -36,8 +40,8 @@ export function StockDialog({
     <Modal
       open={open}
       onClose={onClose}
-      title="Introduzir stock"
-      description="Indique a quantidade recebida de cada produto. Deixe em branco o que não chegou."
+      title={tr("Introduzir stock")}
+      description={tr("Indique a quantidade recebida de cada produto. Deixe em branco o que não chegou.")}
     >
       {rows.length ? (
         <div className="stock-form">
@@ -48,7 +52,7 @@ export function StockDialog({
                 <span>{r.product}</span>
                 <input
                   inputMode="decimal"
-                  aria-label={`Stock de ${r.product}`}
+                  aria-label={tr("Stock de {0}", [r.product])}
                   value={values[k] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
                 />
@@ -57,28 +61,27 @@ export function StockDialog({
             );
           })}
           <div className="form-actions">
-            <Button variant="outline" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button onClick={submit}>Guardar stock</Button>
+            <Button variant="outline" onClick={onClose}>{tr("Cancelar")}</Button>
+            <Button onClick={submit}>{tr("Guardar stock")}</Button>
           </div>
         </div>
       ) : (
-        <p className="hint">A lista de compras desta semana está vazia.</p>
+        <p className="hint">{tr("A lista de compras desta semana está vazia.")}</p>
       )}
     </Modal>
   );
 }
 
 export function Inventory() {
+  const tr = useTranslation();
   const { data } = useMise();
   const rows = inventory(data, today());
   return (
     <Shell>
       <PageHeading
-        eyebrow="O QUE HÁ NA DESPENSA"
-        title="Inventário"
-        description="Stock introduzido, menos o que já saiu no mise-en-place até hoje."
+        eyebrow={tr("O QUE HÁ NA DESPENSA")}
+        title={tr("Inventário")}
+        description={tr("Stock introduzido, menos o que já saiu no mise-en-place até hoje.")}
         art="shopping"
       />
       {rows.length ? (
@@ -86,8 +89,8 @@ export function Inventory() {
           <table className="shopping-table">
             <thead>
               <tr>
-                <th>PRODUTO</th>
-                <th>EM STOCK</th>
+                <th>{tr("PRODUTO")}</th>
+                <th>{tr("EM STOCK")}</th>
               </tr>
             </thead>
             <tbody>
@@ -107,12 +110,11 @@ export function Inventory() {
       ) : (
         <Empty
           icon={Boxes}
-          title="Ainda sem stock"
-          text="Introduza o stock recebido a partir da lista de compras."
+          title={tr("Ainda sem stock")}
+          text={tr("Introduza o stock recebido a partir da lista de compras.")}
         >
           <Button variant="outline" size="sm" asChild>
-            <Link to="/compras">
-              Ir para compras <ArrowRight />
+            <Link to="/compras">{tr("Ir para compras ")}<ArrowRight />
             </Link>
           </Button>
         </Empty>

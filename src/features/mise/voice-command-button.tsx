@@ -1,3 +1,5 @@
+import { useTranslation } from "./use-language";
+import { t as translateText, getLanguage } from "./language";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Mic, Square } from "lucide-react";
@@ -19,7 +21,7 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 
 function findControl(label: string) {
   const l = Array.from(document.querySelectorAll("label")).find(
-    (el) => el.textContent?.trim() === label && el.offsetParent !== null,
+    (el) => el.textContent?.trim() === translateText(label) && el.offsetParent !== null,
   );
   const id = l?.getAttribute("for");
   return id ? (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null) : null;
@@ -38,7 +40,7 @@ async function fill(label: string, value: string, opener?: string) {
     }
     if (!clicked && opener && i > 5) {
       const button = Array.from(document.querySelectorAll("button")).find(
-        (b) => b.textContent?.trim() === opener,
+        (b) => b.textContent?.trim() === translateText(opener),
       );
       if (button) {
         button.click();
@@ -51,6 +53,7 @@ async function fill(label: string, value: string, opener?: string) {
 }
 
 export function VoiceCommandButton() {
+  const tr = useTranslation();
   const navigate = useNavigate();
   const rec = useRef<Recognition | null>(null);
   const [listening, setListening] = useState(false);
@@ -64,40 +67,40 @@ export function VoiceCommandButton() {
       webkitSpeechRecognition?: new () => Recognition;
     };
     const C = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!C) return setMessage("Este navegador não suporta comandos de voz.");
+    if (!C) return setMessage(tr("Este navegador não suporta comandos de voz."));
     const r = new C();
     rec.current = r;
-    r.lang = "pt-PT";
+    r.lang = getLanguage();
     r.continuous = false;
     r.interimResults = false;
     r.onresult = (e) => void open(e.results[0]?.[0]?.transcript ?? "");
     r.onerror = (e) => {
       setListening(false);
       if (e.error === "not-allowed" || e.error === "service-not-allowed")
-        setMessage("Permissão do microfone recusada.");
-      else if (e.error !== "aborted") setMessage("Não foi possível ouvir. Tente novamente.");
+        setMessage(tr("Permissão do microfone recusada."));
+      else if (e.error !== "aborted") setMessage(tr("Não foi possível ouvir. Tente novamente."));
     };
     r.onend = () => setListening(false);
     try {
       r.start();
       setListening(true);
-      setMessage("A ouvir…");
+      setMessage(tr("A ouvir…"));
     } catch {
-      setMessage("Não foi possível iniciar o microfone.");
+      setMessage(tr("Não foi possível iniciar o microfone."));
     }
   }
 
   async function open(transcript: string) {
     const c = parseVoiceCommand(transcript);
     const target = c.pageAmbiguous ? undefined : c.page;
-    if (!target) return setMessage(`Não percebi a página em «${transcript}». Tente novamente.`);
+    if (!target) return setMessage(tr("Não percebi a página em «{0}». Tente novamente.", [transcript]));
     setMessage("");
     await navigate({ to: target.to });
     const value = c.value.trim();
     if (!value && c.create && target.opener) {
       for (let i = 0; i < 120; i++) {
         const b = Array.from(document.querySelectorAll("button")).find(
-          (x) => x.textContent?.trim() === target.opener,
+          (x) => x.textContent?.trim() === tr(target.opener ?? ""),
         );
         if (b) return b.click();
         await frame();
@@ -106,9 +109,9 @@ export function VoiceCommandButton() {
     }
     if (value && target.fields.length) {
       const field = c.field?.label;
-      if (!field) return setMessage(`Abri ${target.label}. Não percebi o campo para «${value}».`);
+      if (!field) return setMessage(tr("Abri {0}. Não percebi o campo para «{1}».", [target.label, value]));
       const ok = await fill(field, value, target.opener);
-      if (!ok) setMessage(`Não encontrei o campo «${field}». Escreva o texto manualmente.`);
+      if (!ok) setMessage(tr("Não encontrei o campo «{0}». Escreva o texto manualmente.", [field]));
     }
   }
 
@@ -118,18 +121,16 @@ export function VoiceCommandButton() {
         type="button"
         className={listening ? "voice-command listening" : "voice-command"}
         onClick={listen}
-        aria-label={listening ? "Parar comando de voz" : "Comando de voz"}
-        title={listening ? "Parar comando de voz" : "Comando de voz"}
+        aria-label={listening ? tr("Parar comando de voz") : tr("Comando de voz")}
+        title={listening ? tr("Parar comando de voz") : tr("Comando de voz")}
         aria-pressed={listening}
       >
         {listening ? <Square /> : <Mic />}
       </button>
       {message && (
         <div className="voice-command-status" role="status">
-          {message}
-          <button type="button" aria-label="Fechar mensagem" onClick={() => setMessage("")}>
-            ×
-          </button>
+          {tr(message)}
+          <button type="button" aria-label={tr("Fechar mensagem")} onClick={() => setMessage("")}>{tr("×")}</button>
         </div>
       )}
     </>

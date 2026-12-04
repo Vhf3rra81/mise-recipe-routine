@@ -1,3 +1,4 @@
+import { useTranslation } from "./use-language";
 import { useRef, useState, type ReactNode } from "react";
 import { BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,36 +38,33 @@ export function newRecipe(): Recipe {
   };
 }
 export function RecipeDetails({ recipe }: { recipe: Recipe }) {
+  const tr = useTranslation();
   const { notify } = useMise();
   return (
     <>
       <p>
-        <strong>{recipe.name}</strong> · {recipe.category || "Sem categoria"} · Base:{" "}
-        {recipe.yield || "por definir"} pessoas
-      </p>
+        <strong>{recipe.name}</strong> · {tr(recipe.category || "Sem categoria")}{tr(" · Base:")}{" "}
+        {recipe.yield || tr("por definir")}{tr(" pessoas")}</p>
       {recipe.ingredients.length > 0 ? (
         <ul>
           {recipe.ingredients.map(normalizeIngredient).map((i) => (
             <li key={i.id}>
               {i.product} —{" "}
               {standardIngredientUnit(i)
-                ? `${i.quantity || "quantidade por definir"} ${i.unit}`
-                : "peso em kg ou volume em L por definir"}
+                ? `${i.quantity || tr("quantidade por definir")} ${i.unit}`
+                : tr("peso em kg ou volume em L por definir")}
               {(!decimal(i.quantity) || !standardIngredientUnit(i)) && (
-                <span className="text-terracotta"> · não calculável</span>
+                <span className="text-terracotta">{tr(" · não calculável")}</span>
               )}
             </li>
           ))}
         </ul>
       ) : (
-        <p>
-          Sem ingredientes registados. Os anexos estão disponíveis abaixo; preencha os ingredientes
-          para calcular Compras.
-        </p>
+        <p>{tr("Sem ingredientes registados. Os anexos estão disponíveis abaixo; preencha os ingredientes para calcular Compras.")}</p>
       )}
       {recipe.instructions && (
         <p>
-          <strong>Preparação</strong>
+          <strong>{tr("Preparação")}</strong>
           <br />
           {recipe.instructions}
         </p>
@@ -77,13 +75,13 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
           <div className="file-entry" key={f.id}>
             <File size={14} />
             <span>
-              {f.name} · {f.type || "formato não identificado"}
+              {f.name} · {f.type || tr("formato não identificado")}
             </span>
             <Button
               variant="ghost"
               size="icon"
-              title="Abrir ficheiro"
-              aria-label={`Abrir ${f.name}`}
+              title={tr("Abrir ficheiro")}
+              aria-label={tr("Abrir {0}", [f.name])}
               onClick={() => void openFile(f.id, f.name, false).catch((e) => notify(e.message))}
             >
               <BookOpen />
@@ -91,8 +89,8 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
             <Button
               variant="ghost"
               size="icon"
-              title="Descarregar"
-              aria-label={`Descarregar ${f.name}`}
+              title={tr("Descarregar")}
+              aria-label={tr("Descarregar {0}", [f.name])}
               onClick={() => void openFile(f.id, f.name, true).catch((e) => notify(e.message))}
             >
               <Download />
@@ -112,6 +110,7 @@ export function RecipeEditor({
   onClose: () => void;
   onSaved?: (r: Recipe) => void;
 }) {
+  const tr = useTranslation();
   const { save, data } = useMise();
   const [draft, setDraft] = useState(initial);
   const [rules, setRules] = useState(() => data.products ?? {});
@@ -145,8 +144,8 @@ export function RecipeEditor({
     <Modal
       open
       onClose={onClose}
-      title={initial.name ? "Editar ficha técnica" : "Nova ficha técnica"}
-      description="Guarde o saber da cozinha. A base de pessoas permite calcular as compras."
+      title={initial.name ? tr("Editar ficha técnica") : tr("Nova ficha técnica")}
+      description={tr("Guarde o saber da cozinha. A base de pessoas permite calcular as compras.")}
     >
       <form
         onSubmit={async (e) => {
@@ -159,13 +158,13 @@ export function RecipeEditor({
             : ingredientsFromText(text);
           if (ingredients.some((i) => !standardIngredientUnit(i))) {
             setError(
-              "Use kg para sólidos e L para líquidos. Para ingredientes em unidades, indique o peso ou volume total; não é possível converter uma contagem automaticamente.",
+              tr("Use kg para sólidos e L para líquidos. Para ingredientes em unidades, indique o peso ou volume total; não é possível converter uma contagem automaticamente."),
             );
             setBusy(false);
             return;
           }
           if (draft.yield && !decimal(draft.yield)) {
-            setError("Introduza uma base de pessoas superior a zero.");
+            setError(tr("Introduza uma base de pessoas superior a zero."));
             setBusy(false);
             return;
           }
@@ -184,7 +183,7 @@ export function RecipeEditor({
           }
         }}
       >
-        <Field label="Nome da ficha" voice={!isNew}>
+        <Field label={tr("Nome da ficha")} voice={!isNew}>
           <input
             required
             value={draft.name}
@@ -192,52 +191,52 @@ export function RecipeEditor({
           />
         </Field>
         <div className="form-grid">
-          <Field label="Categoria" voice={!isNew}>
+          <Field label={tr("Categoria")} voice={!isNew}>
             <select
               value={draft.category}
               onChange={(e) => setDraft({ ...draft, category: e.target.value })}
             >
-              <option value="">Sem categoria</option>
+              <option value="">{tr("Sem categoria")}</option>
               {draft.category && !RECIPE_CATEGORIES.includes(draft.category) && (
                 <option value={draft.category}>{draft.category}</option>
               )}
               {RECIPE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {tr(c)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Rendimento / base de pessoas" voice={!isNew}>
+          <Field label={tr("Rendimento / base de pessoas")} voice={!isNew}>
             <input
               inputMode="decimal"
               value={draft.yield}
-              placeholder="Ex.: 10"
+              placeholder={tr("Ex.: 10")}
               onChange={(e) => setDraft({ ...draft, yield: e.target.value })}
             />
           </Field>
         </div>
         {error && (
           <p className="warning" role="alert">
-            {error}
+            {tr(error)}
           </p>
         )}
         <div className="section-title">
-          <h2>Ingredientes</h2>
+          <h2>{tr("Ingredientes")}</h2>
         </div>
         {isNew ? (
           <IngredientRows ingredients={ingredientRows} onChange={setIngredientRows} />
         ) : (
           <>
             <div className="ingredient-block">
-              <Field label="Produtos">
+              <Field label={tr("Produtos")}>
                 <textarea
                   value={text.products}
                   placeholder={"Cenoura\nAzeite"}
                   onChange={(e) => setText({ ...text, products: e.target.value })}
                 />
               </Field>
-              <Field label="Quantidades">
+              <Field label={tr("Quantidades")}>
                 <textarea
                   value={text.quantities}
                   inputMode="decimal"
@@ -245,7 +244,7 @@ export function RecipeEditor({
                   onChange={(e) => setText({ ...text, quantities: e.target.value })}
                 />
               </Field>
-              <Field label="Unidades (kg / L)">
+              <Field label={tr("Unidades (kg / L)")}>
                 <textarea
                   value={text.units}
                   placeholder={"kg\nL"}
@@ -253,50 +252,40 @@ export function RecipeEditor({
                 />
               </Field>
             </div>
-            <p className="hint">
-              Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de
-              Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.
-            </p>
+            <p className="hint">{tr("Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.")}</p>
           </>
         )}
         {(isNew
           ? ingredientRows.filter((item) => item.product.trim())
           : ingredientsFromText(text)
         ).some((i) => !decimal(i.quantity)) && (
-          <p className="warning">
-            As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em
-            Compras.
-          </p>
+          <p className="warning">{tr("As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em Compras.")}</p>
         )}
         <ProductRules
           products={(isNew ? ingredientRows : ingredientsFromText(text)).map((i) => i.product)}
           rules={rules}
           onChange={setRules}
         />
-        <Field label="Instruções de preparação" voice={!isNew}>
+        <Field label={tr("Instruções de preparação")} voice={!isNew}>
           <textarea
             value={draft.instructions}
             onChange={(e) => setDraft({ ...draft, instructions: e.target.value })}
           />
         </Field>
-        <Field label="Notas" voice={!isNew}>
+        <Field label={tr("Notas")} voice={!isNew}>
           <textarea
             value={draft.notes}
             onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
           />
         </Field>
         <div className="section-title">
-          <h2>Anexos</h2>
+          <h2>{tr("Anexos")}</h2>
         </div>
         <div className="heading-actions">
           <Button type="button" variant="outline" onClick={() => input.current?.click()}>
-            <Upload />
-            Ficheiros
-          </Button>
+            <Upload />{tr("Ficheiros")}</Button>
           <Button type="button" variant="outline" onClick={() => folder.current?.click()}>
-            <FolderOpen />
-            Pasta
-          </Button>
+            <FolderOpen />{tr("Pasta")}</Button>
         </div>
         <input hidden ref={input} type="file" multiple onChange={(e) => attach(e.target.files)} />
         <input
@@ -307,22 +296,19 @@ export function RecipeEditor({
           {...{ webkitdirectory: "" }}
           onChange={(e) => attach(e.target.files)}
         />
-        <p className="hint">
-          Todos os formatos. Seleção de pastas disponível nos navegadores compatíveis. O conteúdo
-          dos ficheiros não é interpretado automaticamente.
-        </p>
+        <p className="hint">{tr("Todos os formatos. Seleção de pastas disponível nos navegadores compatíveis. O conteúdo dos ficheiros não é interpretado automaticamente.")}</p>
         {draft.attachments.map((f) => (
           <div className="file-entry" key={f.id}>
             <File size={14} />
             <span>
               {f.name} · {f.type} ·{" "}
-              {files.some((x) => x.id === f.id) ? "Pronto para guardar" : "Guardado"}
+              {files.some((x) => x.id === f.id) ? tr("Pronto para guardar") : tr("Guardado")}
             </span>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              aria-label={`Remover anexo ${f.name}`}
+              aria-label={tr("Remover anexo {0}", [f.name])}
               onClick={() =>
                 setDraft({ ...draft, attachments: draft.attachments.filter((a) => a.id !== f.id) })
               }
@@ -332,16 +318,15 @@ export function RecipeEditor({
           </div>
         ))}
         <div className="form-actions">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button disabled={busy}>{busy ? "A guardar…" : "Guardar ficha"}</Button>
+          <Button type="button" variant="outline" onClick={onClose}>{tr("Cancelar")}</Button>
+          <Button disabled={busy}>{busy ? tr("A guardar…") : tr("Guardar ficha")}</Button>
         </div>
       </form>
     </Modal>
   );
 }
 export function Recipes() {
+  const tr = useTranslation();
   const { data, save, notify } = useMise();
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState<Recipe | null>(null);
@@ -359,17 +344,15 @@ export function Recipes() {
   return (
     <Shell>
       <PageHeading
-        eyebrow="O SABER DA COZINHA"
-        title="Fichas técnicas"
-        description="As suas receitas, ingredientes e documentos. Sempre à mão."
+        eyebrow={tr("O SABER DA COZINHA")}
+        title={tr("Fichas técnicas")}
+        description={tr("As suas receitas, ingredientes e documentos. Sempre à mão.")}
         art="recipes"
       >
         <Button onClick={() => setDraft(newRecipe())}>
-          <Plus />
-          Nova ficha
-        </Button>
+          <Plus />{tr("Nova ficha")}</Button>
       </PageHeading>
-      <div className="recipe-tabs" role="tablist" aria-label="Categorias">
+      <div className="recipe-tabs" role="tablist" aria-label={tr("Categorias")}>
         {["", ...RECIPE_CATEGORIES].map((c) => (
           <button
             key={c || "all"}
@@ -379,20 +362,20 @@ export function Recipes() {
             className={tab === c ? "recipe-tab active" : "recipe-tab"}
             onClick={() => setTab(c)}
           >
-            {c || "Todas"}
+            {tr(c || "Todas")}
           </button>
         ))}
       </div>
       <div className="toolbar">
-        <Field label="Pesquisar fichas">
+        <Field label={tr("Pesquisar fichas")}>
           <input
             type="search"
-            placeholder="Nome ou categoria…"
+            placeholder={tr("Nome ou categoria…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </Field>
-        <span className="hint">{recipes.length} fichas técnicas</span>
+        <span className="hint">{recipes.length}{tr(" fichas técnicas")}</span>
       </div>
       {recipes.length ? (
         <div className="recipe-grid">
@@ -409,9 +392,8 @@ export function Recipes() {
                   <div>
                     <span className="item-name">{r.name}</span>
                     <span className="item-meta">
-                      {r.category || "Sem categoria"} · {r.ingredients.length} ingredientes ·{" "}
-                      {r.attachments.length} anexos
-                    </span>
+                      {tr(r.category || "Sem categoria")} · {r.ingredients.length}{tr(" ingredientes ·")}{" "}
+                      {r.attachments.length}{tr(" anexos")}</span>
                   </div>
                   <ChevronDown />
                 </Button>
@@ -420,9 +402,7 @@ export function Recipes() {
               {expanded === r.id && (
                 <div className="item-detail">
                   <RecipeDetails recipe={r} />
-                  <Button variant="outline" size="sm" onClick={() => setDraft(r)}>
-                    Editar ficha
-                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setDraft(r)}>{tr("Editar ficha")}</Button>
                 </div>
               )}
             </div>
@@ -431,11 +411,11 @@ export function Recipes() {
       ) : (
         <Empty
           icon={BookOpen}
-          title={search ? "Nenhuma ficha encontrada" : "O seu receituário começa aqui"}
+          title={search ? tr("Nenhuma ficha encontrada") : tr("O seu receituário começa aqui")}
           text={
             search
-              ? "Experimente outro nome ou categoria."
-              : "Crie uma ficha para registar uma receita da sua cozinha."
+              ? tr("Experimente outro nome ou categoria.")
+              : tr("Crie uma ficha para registar uma receita da sua cozinha.")
           }
         />
       )}
@@ -443,7 +423,7 @@ export function Recipes() {
       <ConfirmDelete
         open={!!remove}
         onClose={() => setRemove(null)}
-        text={`Eliminar “${remove?.name}”? Os anexos serão retirados da ficha.`}
+        text={tr("Eliminar “{0}”? Os anexos serão retirados da ficha.", [remove?.name])}
         onConfirm={() => {
           if (remove)
             void save((d) => ({

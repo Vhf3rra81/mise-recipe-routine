@@ -1,3 +1,5 @@
+import { useTranslation } from "./use-language";
+import { getLanguage } from "./language";
 import {
   Fragment,
   cloneElement,
@@ -54,24 +56,22 @@ export const navigation = [
   { to: "/inventario", label: "Inventário", shortLabel: "Stock", icon: Boxes },
 ] as const;
 export function Wordmark() {
+  const tr = useTranslation();
   return (
-    <span className="wordmark" role="img" aria-label="Mise">
-      <span aria-hidden="true">
-        M
-        <span className="knife-i">
+    <span className="wordmark" role="img" aria-label={tr("Mise")}>
+      <span aria-hidden="true">{tr("M")}<span className="knife-i">
           <svg viewBox="0 0 18 52" aria-hidden="true">
             <path d="M13 1C5 8 2 20 2 32h11V1Z" fill="currentColor" />
             <path d="M8 34h5v15a2.5 2.5 0 0 1-5 0V34Z" fill="currentColor" />
             <path d="M5 30h6M10.5 38v1m0 5v1" className="knife-detail" />
           </svg>
-        </span>
-        se
-      </span>
+        </span>{tr("se")}</span>
       <span className="brand-line" aria-hidden="true" />
     </span>
   );
 }
 export function Brand() {
+  const tr = useTranslation();
   return (
     <span className="brand">
       <ChefHat aria-hidden="true" />
@@ -80,9 +80,11 @@ export function Brand() {
   );
 }
 export function CopyrightNotice() {
-  return <span>© 2026 Vitor Hugo Ferreira · Mise. Todos os direitos reservados.</span>;
+  const tr = useTranslation();
+  return <span>{tr("© 2026 Vitor Hugo Ferreira · Mise. Todos os direitos reservados.")}</span>;
 }
 function ProfileMenu() {
+  const tr = useTranslation();
   const auth = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -110,8 +112,8 @@ function ProfileMenu() {
         className="profile-button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Perfil"
-        title="Perfil"
+        aria-label={tr("Perfil")}
+        title={tr("Perfil")}
         onClick={() => setOpen((v) => !v)}
       >
         <span className="avatar">{(auth.name || "M").charAt(0).toUpperCase()}</span>
@@ -126,8 +128,7 @@ function ProfileMenu() {
               setProfile(true);
             }}
           >
-            <UserRound /> Editar perfil
-          </button>
+            <UserRound />{tr(" Editar perfil")}</button>
           {auth.admin && (
             <button
               type="button"
@@ -137,12 +138,10 @@ function ProfileMenu() {
                 setAdmin(true);
               }}
             >
-              <ShieldCheck /> Gerir contas e grupos
-            </button>
+              <ShieldCheck />{tr(" Gerir contas e grupos")}</button>
           )}
           <button type="button" role="menuitem" onClick={() => void leave()}>
-            <LogOut /> Fechar sessão
-          </button>
+            <LogOut />{tr(" Fechar sessão")}</button>
         </div>
       )}
       <AdminPanel open={admin} onClose={() => setAdmin(false)} />
@@ -151,6 +150,7 @@ function ProfileMenu() {
   );
 }
 function ProfilePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const tr = useTranslation();
   const auth = useAuth();
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -164,12 +164,12 @@ function ProfilePanel({ open, onClose }: { open: boolean; onClose: () => void })
     setMsg("");
   }, [open]);
   return (
-    <Modal open={open} onClose={onClose} title="Perfil" description="Altere o nome e o apelido da sua conta.">
+    <Modal open={open} onClose={onClose} title={tr("Perfil")} description={tr("Altere o nome e o apelido da sua conta.")}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!first.trim()) return setMsg("Indique o seu nome.");
-          if (!last.trim()) return setMsg("Indique o seu apelido.");
+          if (!first.trim()) return setMsg(tr("Indique o seu nome."));
+          if (!last.trim()) return setMsg(tr("Indique o seu apelido."));
           setBusy(true);
           const err = await auth.updateProfile(first.trim(), last.trim());
           setBusy(false);
@@ -177,23 +177,24 @@ function ProfilePanel({ open, onClose }: { open: boolean; onClose: () => void })
           onClose();
         }}
       >
-        <Field label="Nome">
+        <Field label={tr("Nome")}>
           <input value={first} maxLength={40} onChange={(e) => setFirst(e.target.value)} />
         </Field>
-        <Field label="Apelido">
+        <Field label={tr("Apelido")}>
           <input value={last} maxLength={60} onChange={(e) => setLast(e.target.value)} />
         </Field>
-        {msg && <p className="warning" role="alert">{msg}</p>}
-        <p className="hint">E-mail: {auth.user?.email}</p>
+        {msg && <p className="warning" role="alert">{tr(msg)}</p>}
+        <p className="hint">{tr("E-mail: ")}{auth.user?.email}</p>
         <div className="form-actions">
-          <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button type="submit" disabled={busy}>{busy ? "A guardar…" : "Guardar"}</Button>
+          <Button type="button" variant="outline" onClick={onClose}>{tr("Cancelar")}</Button>
+          <Button type="submit" disabled={busy}>{busy ? tr("A guardar…") : tr("Guardar")}</Button>
         </div>
       </form>
     </Modal>
   );
 }
 export function TeamButton() {
+  const tr = useTranslation();
   const auth = useAuth();
   const [open, setOpen] = useState(false);
   if (!auth.user) return null;
@@ -204,11 +205,11 @@ export function TeamButton() {
         size="sm"
         className="team-button"
         onClick={() => setOpen(true)}
-        aria-label="Equipa"
-        title="Equipa"
+        aria-label={tr("Equipa")}
+        title={tr("Equipa")}
       >
         <Users />
-        <span>Equipa</span>
+        <span>{tr("Equipa")}</span>
       </Button>
       <TeamPanel open={open} onClose={() => setOpen(false)} />
     </>
@@ -217,6 +218,7 @@ export function TeamButton() {
 type Group = { id: string; owner_id: string; name: string; code: string };
 type Member = { user_id: string; email: string };
 function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const tr = useTranslation();
   const auth = useAuth();
   const store = useMise();
   const [group, setGroup] = useState<Group | null>(null);
@@ -254,77 +256,77 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   }
   async function join() {
     const { data, error } = await supabase.rpc("join_kitchen_group", { _code: code });
-    if (error || !data) return setMsg("Código inválido.");
-    setMsg("Entrou no grupo. Os dados da cozinha principal já estão visíveis.");
+    if (error || !data) return setMsg(tr("Código inválido."));
+    setMsg(tr("Entrou no grupo. Os dados da cozinha principal já estão visíveis."));
     await load();
     store.resync();
   }
   async function share(g: Group) {
-    const text = `Junte-se à cozinha «${g.name}» na Mise com o código ${g.code}: ${window.location.origin}`;
+    const text = tr("Junte-se à cozinha «{0}» na Mise com o código {1}: {2}", [g.name, g.code, window.location.origin]);
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Código do grupo Mise", text });
+        await navigator.share({ title: tr("Código do grupo Mise"), text });
         return;
       }
       await navigator.clipboard.writeText(text);
-      setMsg("Convite copiado. Cole-o numa mensagem para a equipa.");
+      setMsg(tr("Convite copiado. Cole-o numa mensagem para a equipa."));
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
-      setMsg(`Não foi possível partilhar. Envie este código: ${g.code}`);
+      setMsg(tr("Não foi possível partilhar. Envie este código: {0}", [g.code]));
     }
   }
   async function remove(userId: string) {
     await supabase.from("kitchen_members").delete().eq("user_id", userId);
-    if (userId === uid) setMsg("Saiu do grupo.");
+    if (userId === uid) setMsg(tr("Saiu do grupo."));
     await load();
     store.resync();
   }
   return (
-    <Modal open={open} onClose={onClose} title="Equipa" description="Partilhe tarefas, fichas, mise-en-place e compras com a sua equipa.">
+    <Modal open={open} onClose={onClose} title={tr("Equipa")} description={tr("Partilhe tarefas, fichas, mise-en-place e compras com a sua equipa.")}>
       {group ? (
         <div className="team-panel">
-          <p><strong>{group.name}</strong> {isOwner ? "· conta principal" : "· membro"}</p>
+          <p><strong>{group.name}</strong> {isOwner ? tr("· conta principal") : tr("· membro")}</p>
           {isOwner && (
             <div className="team-code-row">
-              <p>Código do grupo: <strong className="team-code">{group.code}</strong></p>
+              <p>{tr("Código do grupo: ")}<strong className="team-code">{group.code}</strong></p>
               <Button variant="outline" size="sm" onClick={() => void share(group)}>
-                <Share2 /> Partilhar código
-              </Button>
+                <Share2 />{tr(" Partilhar código")}</Button>
             </div>
           )}
-          <h3>Membros</h3>
-          {members.length === 0 ? <p>Ainda sem membros.</p> : (
+          <h3>{tr("Membros")}</h3>
+          {members.length === 0 ? <p>{tr("Ainda sem membros.")}</p> : (
             <ul className="team-members">
               {members.map((m) => (
                 <li key={m.user_id}>
-                  <span>{m.email || "Membro"}</span>
+                  <span>{m.email || tr("Membro")}</span>
                   {isOwner && (
-                    <Button variant="ghost" size="icon" aria-label={`Remover ${m.email}`} onClick={() => void remove(m.user_id)}><X /></Button>
+                    <Button variant="ghost" size="icon" aria-label={tr("Remover {0}", [m.email])} onClick={() => void remove(m.user_id)}><X /></Button>
                   )}
                 </li>
               ))}
             </ul>
           )}
-          {!isOwner && uid && <Button variant="outline" onClick={() => void remove(uid)}>Sair do grupo</Button>}
+          {!isOwner && uid && <Button variant="outline" onClick={() => void remove(uid)}>{tr("Sair do grupo")}</Button>}
         </div>
       ) : (
         <div className="team-panel">
-          <h3>Criar grupo</h3>
-          <p>A sua conta fica como principal e os seus dados passam a ser partilhados.</p>
-          <Field label="Nome do grupo" voice={false}><input value={name} onChange={(e) => setName(e.target.value)} placeholder="A minha cozinha" /></Field>
-          <Button onClick={() => void create()}>Criar grupo</Button>
-          <h3>Entrar num grupo</h3>
-          <Field label="Código do grupo" voice={false}><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="MISE-000000" /></Field>
-          <Button variant="outline" onClick={() => void join()}>Entrar no grupo</Button>
+          <h3>{tr("Criar grupo")}</h3>
+          <p>{tr("A sua conta fica como principal e os seus dados passam a ser partilhados.")}</p>
+          <Field label={tr("Nome do grupo")} voice={false}><input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("A minha cozinha")} /></Field>
+          <Button onClick={() => void create()}>{tr("Criar grupo")}</Button>
+          <h3>{tr("Entrar num grupo")}</h3>
+          <Field label={tr("Código do grupo")} voice={false}><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder={tr("MISE-000000")} /></Field>
+          <Button variant="outline" onClick={() => void join()}>{tr("Entrar no grupo")}</Button>
         </div>
       )}
-      {msg && <p role="status">{msg}</p>}
+      {msg && <p role="status">{tr(msg)}</p>}
     </Modal>
   );
 }
 type AdminUser = { user_id: string; email: string; created_at: string; is_admin: boolean; group_name: string | null };
 type AdminGroup = { id: string; name: string; code: string; owner_id: string };
 function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const tr = useTranslation();
   const auth = useAuth();
   const store = useMise();
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -349,7 +351,7 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     setConfirmUser(null);
     const { error } = await supabase.rpc("admin_delete_user", { _user_id: confirmUser.user_id });
     await load();
-    setMsg(error ? "Não foi possível eliminar esta conta." : `A conta de ${who} foi eliminada.`);
+    setMsg(error ? tr("Não foi possível eliminar esta conta.") : tr("A conta de {0} foi eliminada.", [who]));
   }
   async function dropGroup() {
     if (!confirmGroup) return;
@@ -357,32 +359,31 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     setConfirmGroup(null);
     const { error } = await supabase.rpc("admin_delete_group", { _group_id: confirmGroup.id });
     await load();
-    setMsg(error ? "Não foi possível eliminar este grupo." : `O grupo «${which}» foi eliminado.`);
+    setMsg(error ? tr("Não foi possível eliminar este grupo.") : tr("O grupo «{0}» foi eliminado.", [which]));
     store.resync();
   }
   return (
     <>
-      <Modal open={open} onClose={onClose} title="Gerir contas e grupos" description="Consulte quem se registou na app e elimine contas ou grupos.">
+      <Modal open={open} onClose={onClose} title={tr("Gerir contas e grupos")} description={tr("Consulte quem se registou na app e elimine contas ou grupos.")}>
         <div className="team-panel">
-          <h3>Registados ({users.length})</h3>
-          {users.length === 0 ? <p>Ainda sem registos.</p> : (
+          <h3>{tr("Registados (")}{users.length})</h3>
+          {users.length === 0 ? <p>{tr("Ainda sem registos.")}</p> : (
             <ul className="team-members">
               {users.map((u) => (
                 <li key={u.user_id}>
                   <span className="admin-user">
-                    <strong>{u.email || "Sem e-mail"}</strong>
+                    <strong>{u.email || tr("Sem e-mail")}</strong>
                     <small>
-                      {u.is_admin ? "Administrador · " : ""}
-                      {u.group_name ? `Grupo: ${u.group_name} · ` : ""}
-                      registado em {new Date(u.created_at).toLocaleDateString("pt-PT")}
+                      {u.is_admin ? tr("Administrador · ") : ""}
+                      {u.group_name ? `Grupo: ${u.group_name} · ` : ""}{tr("registado em ")}{new Date(u.created_at).toLocaleDateString(getLanguage())}
                     </small>
                   </span>
                   {u.user_id !== auth.user?.id && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={`Eliminar conta de ${u.email}`}
-                      title="Eliminar conta"
+                      aria-label={tr("Eliminar conta de {0}", [u.email])}
+                      title={tr("Eliminar conta")}
                       onClick={() => setConfirmUser(u)}
                     >
                       <Trash2 />
@@ -392,20 +393,20 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
               ))}
             </ul>
           )}
-          <h3>Grupos de cozinha ({groups.length})</h3>
-          {groups.length === 0 ? <p>Ainda sem grupos.</p> : (
+          <h3>{tr("Grupos de cozinha (")}{groups.length})</h3>
+          {groups.length === 0 ? <p>{tr("Ainda sem grupos.")}</p> : (
             <ul className="team-members">
               {groups.map((g) => (
                 <li key={g.id}>
                   <span className="admin-user">
                     <strong>{g.name}</strong>
-                    <small>Código {g.code}</small>
+                    <small>{tr("Código ")}{g.code}</small>
                   </span>
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Eliminar grupo ${g.name}`}
-                    title="Eliminar grupo"
+                    aria-label={tr("Eliminar grupo {0}", [g.name])}
+                    title={tr("Eliminar grupo")}
                     onClick={() => setConfirmGroup(g)}
                   >
                     <Trash2 />
@@ -415,24 +416,25 @@ function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
             </ul>
           )}
         </div>
-        {msg && <p role="status">{msg}</p>}
+        {msg && <p role="status">{tr(msg)}</p>}
       </Modal>
       <ConfirmDelete
         open={!!confirmUser}
         onClose={() => setConfirmUser(null)}
         onConfirm={() => void dropUser()}
-        text={`Eliminar definitivamente a conta de ${confirmUser?.email ?? ""}? Os dados de cozinha desta pessoa também serão apagados.`}
+        text={tr("Eliminar definitivamente a conta de {0}? Os dados de cozinha desta pessoa também serão apagados.", [confirmUser?.email ?? ""])}
       />
       <ConfirmDelete
         open={!!confirmGroup}
         onClose={() => setConfirmGroup(null)}
         onConfirm={() => void dropGroup()}
-        text={`Eliminar o grupo «${confirmGroup?.name ?? ""}»? Os membros deixam de partilhar a cozinha.`}
+        text={tr("Eliminar o grupo «{0}»? Os membros deixam de partilhar a cozinha.", [confirmGroup?.name ?? ""])}
       />
     </>
   );
 }
 export function Shell({ children }: { children: ReactNode }) {
+  const tr = useTranslation();
   const { pathname } = useLocation();
   const store = useMise();
   const auth = useAuth();
@@ -465,10 +467,10 @@ export function Shell({ children }: { children: ReactNode }) {
         {auth.sessionMessage ? (
           <SignInPanel />
         ) : (
-          <p>Entre com a sua conta ou experimente a Mise sem conta.</p>
+          <p>{tr("Entre com a sua conta ou experimente a Mise sem conta.")}</p>
         )}
         <Button asChild>
-          <Link to="/">Entrar ou criar conta</Link>
+          <Link to="/">{tr("Entrar ou criar conta")}</Link>
         </Button>
       </div>
     );
@@ -476,27 +478,27 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className={installed ? "app-shell installed-app" : "app-shell"}>
       <aside className="sidebar no-print">
-        <Link to="/" aria-label="Mise, início">
+        <Link to="/" aria-label={tr("Mise, início")}>
           <Brand />
         </Link>
-        <div className="sidebar-caption">A SUA COZINHA, EM ORDEM</div>
-        <nav aria-label="Navegação principal">
+        <div className="sidebar-caption">{tr("A SUA COZINHA, EM ORDEM")}</div>
+        <nav aria-label={tr("Navegação principal")}>
           {navigation.map((n, i) => (
             <Fragment key={n.to}>
             {installed && i === 3 && <VoiceCommandButton />}
             <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild>
               <Link
                 to={n.to}
-                aria-label={n.label}
+                aria-label={tr(n.label)}
                 aria-current={pathname === n.to ? "page" : undefined}
                 className={pathname === n.to ? "nav-item active" : "nav-item"}
               >
                 <n.icon />
                 <span className="nav-full-label" aria-hidden="true">
-                  {n.label}
+                  {tr(n.label)}
                 </span>
                 <span className="nav-short-label" aria-hidden="true">
-                  {n.shortLabel}
+                  {tr(n.shortLabel)}
                 </span>
                 {pathname === n.to && <ChevronRight className="nav-chevron" />}
               </Link>
@@ -506,16 +508,10 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="sidebar-bottom">
           <Leaf />
-          <p>
-            Um bom serviço começa
-            <br />
-            com uma boa preparação.
-          </p>
+          <p>{tr("Um bom serviço começa")}<br />{tr("com uma boa preparação.")}</p>
           <div className="local-tag">
-            <HardDrive /> Dados na conta
-          </div>
-          <Link to="/">
-            Apresentação <ArrowUpRight size={14} />
+            <HardDrive />{tr(" Dados na conta")}</div>
+          <Link to="/">{tr("Apresentação ")}<ArrowUpRight size={14} />
           </Link>
         </div>
       </aside>
@@ -524,7 +520,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="topbar-left">
             {installed ? (
               <>
-                <Link to="/plano" className="topbar-brand" aria-label="Mise, Plano de hoje">
+                <Link to="/plano" className="topbar-brand" aria-label={tr("Mise, Plano de hoje")}>
                   <Brand />
                 </Link>
                 <TeamButton />
@@ -542,13 +538,11 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         <main className="main-content">
           {auth.trial && (
-            <p className="trial-banner no-print" role="note">
-              Versão de experiência: pode ver tudo, mas nada é gravado.{" "}
-              <Link to="/">Criar conta</Link> para usar a Mise a 100%.
-            </p>
+            <p className="trial-banner no-print" role="note">{tr("Versão de experiência: pode ver tudo, mas nada é gravado.")}{" "}
+              <Link to="/">{tr("Criar conta")}</Link>{tr(" para usar a Mise a 100%.")}</p>
           )}
           {!store.ready || !auth.ready ? (
-            <p role="status">A abrir o seu caderno de cozinha…</p>
+            <p role="status">{tr("A abrir o seu caderno de cozinha…")}</p>
           ) : (
             children
           )}
@@ -556,29 +550,25 @@ export function Shell({ children }: { children: ReactNode }) {
         <footer className="workspace-footer no-print">
           <CopyrightNotice />
           <span>
-            <span className="status-dot" /> {auth.user ? "Dados sincronizados com a sua conta" : "Versão de experiência: nada é gravado"}
+            <span className="status-dot" /> {auth.user ? tr("Dados sincronizados com a sua conta") : tr("Versão de experiência: nada é gravado")}
           </span>
         </footer>
       </div>
       {store.error && (
         <div className="toast error" role="alert">
-          {store.error}
-          <Button variant="ghost" size="sm" onClick={() => window.location.reload()}>
-            Tentar novamente
-          </Button>
+          {tr(store.error)}
+          <Button variant="ghost" size="sm" onClick={() => window.location.reload()}>{tr("Tentar novamente")}</Button>
         </div>
       )}
       {store.notice && (
         <div className="toast" role="status">
-          {store.notice}
+          {tr(store.notice)}
           <Button
             variant="ghost"
             size="sm"
-            aria-label="Fechar mensagem"
+            aria-label={tr("Fechar mensagem")}
             onClick={() => store.notify("")}
-          >
-            ×
-          </Button>
+          >{tr("×")}</Button>
         </div>
       )}
     </div>
@@ -597,13 +587,14 @@ export function PageHeading({
   children?: ReactNode;
   art?: string;
 }) {
+  const tr = useTranslation();
   return (
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">{eyebrow}</div>
-          <h1>{title}</h1>
-          <p>{description}</p>
+          <div className="eyebrow">{tr(eyebrow)}</div>
+          <h1>{tr(title)}</h1>
+          <p>{tr(description)}</p>
         </div>
         <div className="heading-actions no-print">{children}</div>
       </div>
@@ -620,27 +611,27 @@ export function PageHeading({
           }
           width={1536}
           height={768}
-          alt=""
+          alt={tr("")}
         />
         <div>
           <span className="eyebrow">
-            {art === "plan" ? "CADA COISA NO SEU LUGAR" : "O CADERNO DA SUA COZINHA"}
+            {art === "plan" ? tr("CADA COISA NO SEU LUGAR") : tr("O CADERNO DA SUA COZINHA")}
           </span>
           <h2>
             {art === "plan"
-              ? "Preparar bem. Servir melhor."
+              ? tr("Preparar bem. Servir melhor.")
               : art === "tasks"
-                ? "Tudo pronto, a seu tempo."
+                ? tr("Tudo pronto, a seu tempo.")
                 : art === "recipes"
-                  ? "O saber que fica."
+                  ? tr("O saber que fica.")
                   : art === "mise"
-                    ? "Antes do primeiro pedido."
-                    : "Só o que a cozinha precisa."}
+                    ? tr("Antes do primeiro pedido.")
+                    : tr("Só o que a cozinha precisa.")}
           </h2>
           <p>
             {art === "plan"
-              ? "Um olhar sobre o dia, para uma cozinha mais tranquila."
-              : "Do planeamento ao serviço, sem perder o fio à meada."}
+              ? tr("Um olhar sobre o dia, para uma cozinha mais tranquila.")
+              : tr("Do planeamento ao serviço, sem perder o fio à meada.")}
           </p>
         </div>
       </div>
@@ -658,11 +649,12 @@ export function Empty({
   text: string;
   children?: ReactNode;
 }) {
+  const tr = useTranslation();
   return (
     <div className="empty">
       <Icon />
-      <h3>{title}</h3>
-      <p>{text}</p>
+      <h3>{tr(title)}</h3>
+      <p>{tr(text)}</p>
       {children}
     </div>
   );
@@ -683,6 +675,7 @@ export function Modal({
   /** Deixa as abas do fundo utilizáveis: sem bloqueio exterior e sem fechar ao tocar fora. */
   keepTabs?: boolean;
 }) {
+  const tr = useTranslation();
   return (
     <Dialog
       open={open}
@@ -692,13 +685,14 @@ export function Modal({
       }}
     >
       <DialogContent
+        closeLabel={tr("Fechar")}
         className={keepTabs ? "mise-modal keep-tabs" : "mise-modal"}
         onInteractOutside={(e) => {
           if (keepTabs) e.preventDefault();
         }}
       >
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
+        <DialogTitle>{tr(title)}</DialogTitle>
+        <DialogDescription>{tr(description)}</DialogDescription>
         {children}
       </DialogContent>
     </Dialog>
@@ -713,6 +707,7 @@ export function Field({
   children: ReactNode;
   voice?: boolean;
 }) {
+  const tr = useTranslation();
   const id = useId();
   const control = isValidElement(children)
     ? cloneElement(children as ReactElement<VoiceControlProps>, { id })
@@ -726,9 +721,9 @@ export function Field({
     );
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{tr(label)}</label>
       {canDictate && control ? (
-        <VoiceInput label={label}>{control}</VoiceInput>
+        <VoiceInput label={tr(label)}>{control}</VoiceInput>
       ) : (
         (control ?? children)
       )}
@@ -736,12 +731,13 @@ export function Field({
   );
 }
 export function Actions({ edit, remove }: { edit: () => void; remove: () => void }) {
+  const tr = useTranslation();
   return (
     <div className="item-actions">
-      <Button variant="ghost" size="icon" aria-label="Editar" title="Editar" onClick={edit}>
+      <Button variant="ghost" size="icon" aria-label={tr("Editar")} title={tr("Editar")} onClick={edit}>
         <Pencil />
       </Button>
-      <Button variant="ghost" size="icon" aria-label="Eliminar" title="Eliminar" onClick={remove}>
+      <Button variant="ghost" size="icon" aria-label={tr("Eliminar")} title={tr("Eliminar")} onClick={remove}>
         <Trash2 />
       </Button>
     </div>
@@ -758,15 +754,12 @@ export function ConfirmDelete({
   onConfirm: () => void;
   text: string;
 }) {
+  const tr = useTranslation();
   return (
-    <Modal open={open} onClose={onClose} title="Confirmar eliminação" description={text}>
+    <Modal open={open} onClose={onClose} title={tr("Confirmar eliminação")} description={tr(text)}>
       <div className="form-actions">
-        <Button variant="outline" onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button variant="destructive" onClick={onConfirm}>
-          Eliminar
-        </Button>
+        <Button variant="outline" onClick={onClose}>{tr("Cancelar")}</Button>
+        <Button variant="destructive" onClick={onConfirm}>{tr("Eliminar")}</Button>
       </div>
     </Modal>
   );

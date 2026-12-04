@@ -1,3 +1,4 @@
+import { useTranslation } from "./use-language";
 import { useEffect, useState } from "react";
 import { Download, Share, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ type InstallPrompt = Event & {
 };
 
 export function InstallButton() {
+  const tr = useTranslation();
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [open, setOpen] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -63,27 +65,21 @@ export function InstallButton() {
   const Icon = ios ? Share : Download;
   return (
     <>
-      <Button variant="outline" size="icon" aria-label={label} title={label}
+      <Button variant="outline" size="icon" aria-label={tr(label)} title={tr(label)}
         disabled={busy} onClick={() => void install()} className="shrink-0">
         <Icon aria-hidden="true" />
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title={label}
-        description="Adicionar a Mise ao ecrã principal do telemóvel.">
+      <Modal open={open} onClose={() => setOpen(false)} title={tr(label)}
+        description={tr("Adicionar a Mise ao ecrã principal do telemóvel.")}>
         <div className="space-y-4 text-sm leading-relaxed">
           {ios ? (
-            <p><Share className="mr-2 inline size-4 text-primary" aria-hidden="true" />
-              No Safari, toque em «Partilhar» e depois em «Adicionar ao ecrã principal».</p>
+            <p><Share className="mr-2 inline size-4 text-primary" aria-hidden="true" />{tr("No Safari, toque em «Partilhar» e depois em «Adicionar ao ecrã principal».")}</p>
           ) : (
-            <p><Smartphone className="mr-2 inline size-4 text-primary" aria-hidden="true" />
-              No Chrome ou Edge, abra o menu do navegador e escolha «Instalar aplicação» ou
-              «Adicionar ao ecrã principal».</p>
+            <p><Smartphone className="mr-2 inline size-4 text-primary" aria-hidden="true" />{tr("No Chrome ou Edge, abra o menu do navegador e escolha «Instalar aplicação» ou «Adicionar ao ecrã principal».")}</p>
           )}
-          <p className="text-muted-foreground">Na pré-visualização do editor não é possível instalar.
-            Abra a aplicação publicada diretamente no navegador do telemóvel.</p>
+          <p className="text-muted-foreground">{tr("Na pré-visualização do editor não é possível instalar. Abra a aplicação publicada diretamente no navegador do telemóvel.")}</p>
           <Button asChild variant="outline">
-            <a href="https://mise-recipe-routine.lovable.app" target="_blank" rel="noopener noreferrer">
-              Abrir Mise publicada
-            </a>
+            <a href="https://mise-recipe-routine.lovable.app" target="_blank" rel="noopener noreferrer">{tr("Abrir Mise publicada")}</a>
           </Button>
         </div>
       </Modal>

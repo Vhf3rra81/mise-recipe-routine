@@ -1,3 +1,4 @@
+import { useTranslation } from "./use-language";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "./shared";
@@ -14,6 +15,7 @@ export function IngredientRows({
   ingredients: Ingredient[];
   onChange: (ingredients: Ingredient[]) => void;
 }) {
+  const tr = useTranslation();
   function update(id: string, patch: Partial<Ingredient>) {
     onChange(ingredients.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   }
@@ -21,11 +23,11 @@ export function IngredientRows({
     <>
       {ingredients.map((item, index) => (
         <div className="ingredient-row" key={item.id}>
-          <Field label="Produtos" voice={false}>
+          <Field label={tr("Produtos")} voice={false}>
             <input
-              aria-label={`Produto ${index + 1}`}
+              aria-label={tr("Produto {0}", [index + 1])}
               value={item.product}
-              placeholder="Ex.: Cenoura"
+              placeholder={tr("Ex.: Cenoura")}
               onChange={(event) =>
                 update(item.id, {
                   product: event.target.value,
@@ -34,34 +36,34 @@ export function IngredientRows({
               }
             />
           </Field>
-          <Field label="Quantidades" voice={false}>
+          <Field label={tr("Quantidades")} voice={false}>
             <input
-              aria-label={`Quantidade ${index + 1}`}
+              aria-label={tr("Quantidade {0}", [index + 1])}
               inputMode="decimal"
               value={item.quantity}
-              placeholder="0,5"
+              placeholder={tr("0,5")}
               onChange={(event) => update(item.id, { quantity: event.target.value })}
             />
           </Field>
-          <Field label="Unidades" voice={false}>
+          <Field label={tr("Unidades")} voice={false}>
             <select
-              aria-label={`Unidade ${index + 1}`}
+              aria-label={tr("Unidade {0}", [index + 1])}
               value={item.unit}
               onChange={(event) => update(item.id, { unit: event.target.value })}
             >
               <option value="" disabled>
                 —
               </option>
-              <option value="kg">kg</option>
-              <option value="L">L</option>
+              <option value="kg">{tr("kg")}</option>
+              <option value="L">{tr("L")}</option>
             </select>
           </Field>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`Remover ingrediente ${index + 1}`}
-            title="Remover ingrediente"
+            aria-label={tr("Remover ingrediente {0}", [index + 1])}
+            title={tr("Remover ingrediente")}
             onClick={() => onChange(ingredients.filter((row) => row.id !== item.id))}
           >
             <X />
@@ -74,9 +76,7 @@ export function IngredientRows({
         size="sm"
         onClick={() => onChange([...ingredients, emptyIngredient()])}
       >
-        <Plus />
-        Adicionar ingrediente
-      </Button>
+        <Plus />{tr("Adicionar ingrediente")}</Button>
     </>
   );
 }
