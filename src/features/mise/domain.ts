@@ -38,8 +38,10 @@ export type Data = {
   tasks: Task[];
   productions: Production[];
   people: Record<string, string>;
+  stock?: StockEntry[];
 };
-export const emptyData: Data = { recipes: [], tasks: [], productions: [], people: {} };
+export type StockEntry = { id: string; product: string; unit: string; amount: number; date: string };
+export const emptyData: Data = { recipes: [], tasks: [], productions: [], people: {}, stock: [] };
 export const days = [
   "Segunda-feira",
   "Terça-feira",
@@ -256,5 +258,28 @@ export function mergeData(account: Partial<Data>, device: Partial<Data>): Data {
     tasks: unionById(account.tasks, device.tasks),
     productions: unionById(account.productions, device.productions),
     people: { ...(device.people ?? {}), ...(account.people ?? {}) },
+    stock: unionById(account.stock, device.stock),
   };
+}
+const stockKey = (product: string, unit: string) =>
+  `${product.trim().toLocaleLowerCase("pt-PT")}|${unit}`;
+/** Inventário = stock introduzido menos o que saiu no mise-en-place (tarefas até à data). */
+export function inventory(data: Data, until: string) {
+  const map = new Map<string, ShoppingRow>();
+  for (const e of data.stock ?? []) {
+    if (!e.product.trim() || !(e.amount > 0)) continue;
+    const k = stockKey(e.product, e.unit);
+    const row = map.get(k) ?? { product: e.product.trim(), unit: e.unit, amount: 0 };
+    row.amount += e.amount;
+    map.set(k, row);
+  }
+  const earliest = (data.stock ?? []).reduce((m, e) => (e.date < m ? e.date : m), until);
+  const used = shopping(data, earliest, until).rows;
+  for (const u of used) {
+    const row = map.get(stockKey(u.product, u.unit));
+    if (row) row.amount -= u.amount;
+  }
+  return [...map.values()]
+    .map((r) => ({ ...r, amount: Math.max(0, Math.round(r.amount * 1e6) / 1e6) }))
+    .sort((a, b) => a.product.localeCompare(b.product, "pt-PT"));
 }

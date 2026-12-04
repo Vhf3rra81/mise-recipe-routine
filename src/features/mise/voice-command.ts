@@ -1,6 +1,6 @@
 export type VoiceField = { label: string; words: string[] };
 export type VoicePage = {
-  to: "/plano" | "/tarefas" | "/fichas" | "/mise" | "/compras";
+  to: "/plano" | "/tarefas" | "/fichas" | "/mise" | "/compras" | "/inventario";
   label: string;
   words: string[];
   opener?: string;
@@ -35,6 +35,7 @@ export const voicePages: VoicePage[] = [
   },
   { to: "/mise", label: "Mise-en-place", words: ["mise", "mise-en-place", "misenplace"], fields: [] },
   { to: "/compras", label: "Compras", words: ["compra", "compras"], fields: [] },
+  { to: "/inventario", label: "Inventário", words: ["inventario", "inventário", "stock"], fields: [] },
 ];
 
 export type ParsedCommand = {

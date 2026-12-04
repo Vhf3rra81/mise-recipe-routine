@@ -264,3 +264,17 @@ describe("Sincronização com a conta", () => {
     expect(r.tasks.map((x) => x.name)).toEqual(["Conta", "Nova"]);
   });
 });
+
+import { inventory as inv } from "./domain";
+describe("inventário", () => {
+  it("subtrai ao stock o que sai no mise-en-place", () => {
+    const d = {
+      recipes: [{ id: "r", name: "Sopa", category: "", yield: "10", ingredients: [{ id: "i", product: "Cenoura", quantity: "1", unit: "kg" }] }],
+      tasks: [{ id: "t", name: "Sopa", date: "2026-01-02", type: "Produção", recipeId: "r", people: "20" }],
+      productions: [], people: {},
+      stock: [{ id: "s", product: "Cenoura", unit: "kg", amount: 5, date: "2026-01-01" }],
+    } as never;
+    expect(inv(d, "2026-01-03")).toEqual([{ product: "Cenoura", unit: "kg", amount: 3 }]);
+    expect(inv(d, "2026-01-01")[0]?.amount).toBe(5);
+  });
+});

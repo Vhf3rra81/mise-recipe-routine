@@ -38,3 +38,4 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [x] Equipa: lista de membros atualiza sozinha enquanto a janela está aberta.
 - [x] Criar conta com Nome e Apelido; «Editar perfil» no ícone de perfil para alterar.
 - [x] Retirar o campo Hora da nova tarefa
+- [x] Compras: botão «Introduzir stock»; nova aba «Inventário» com stock menos saídas do mise-en-place.

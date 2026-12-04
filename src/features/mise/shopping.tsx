@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Printer, ShoppingBasket, ArrowRight } from "lucide-react";
+import { Printer, ShoppingBasket, ArrowRight, PackagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
 import { today, monday, addDays, formatDate, shopping, quantity } from "./domain";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
+import { StockDialog } from "./inventory";
 export function Shopping() {
   const { data } = useMise();
   const [week, setWeek] = useState(() => monday(today()));
   const start = week;
   const end = addDays(week, 6);
   const result = shopping(data, start, end);
+  const [stockOpen, setStockOpen] = useState(false);
   return (
     <Shell>
       <PageHeading
@@ -24,7 +26,12 @@ export function Shopping() {
           <Printer />
           Imprimir lista
         </Button>
+        <Button onClick={() => setStockOpen(true)}>
+          <PackagePlus />
+          Introduzir stock
+        </Button>
       </PageHeading>
+      <StockDialog open={stockOpen} onClose={() => setStockOpen(false)} rows={result.rows} />
       <div className="toolbar no-print">
         <WeekNav week={week} setWeek={setWeek} />
       </div>

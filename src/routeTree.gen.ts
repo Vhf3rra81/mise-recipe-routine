@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ComprasRouteImport } from './routes/compras'
 import { Route as FichasRouteImport } from './routes/fichas'
+import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as MiseRouteImport } from './routes/mise'
 import { Route as PlanoRouteImport } from './routes/plano'
 import { Route as TarefasRouteImport } from './routes/tarefas'
@@ -29,6 +30,11 @@ const ComprasRoute = ComprasRouteImport.update({
 const FichasRoute = FichasRouteImport.update({
   id: '/fichas',
   path: '/fichas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventarioRoute = InventarioRouteImport.update({
+  id: '/inventario',
+  path: '/inventario',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MiseRoute = MiseRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compras': typeof ComprasRoute
   '/fichas': typeof FichasRoute
+  '/inventario': typeof InventarioRoute
   '/mise': typeof MiseRoute
   '/plano': typeof PlanoRoute
   '/tarefas': typeof TarefasRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compras': typeof ComprasRoute
   '/fichas': typeof FichasRoute
+  '/inventario': typeof InventarioRoute
   '/mise': typeof MiseRoute
   '/plano': typeof PlanoRoute
   '/tarefas': typeof TarefasRoute
@@ -68,23 +76,46 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/compras': typeof ComprasRoute
   '/fichas': typeof FichasRoute
+  '/inventario': typeof InventarioRoute
   '/mise': typeof MiseRoute
   '/plano': typeof PlanoRoute
   '/tarefas': typeof TarefasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/compras' | '/fichas' | '/mise' | '/plano' | '/tarefas'
+  fullPaths:
+    | '/'
+    | '/compras'
+    | '/fichas'
+    | '/inventario'
+    | '/mise'
+    | '/plano'
+    | '/tarefas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/compras' | '/fichas' | '/mise' | '/plano' | '/tarefas'
+  to:
+    | '/'
+    | '/compras'
+    | '/fichas'
+    | '/inventario'
+    | '/mise'
+    | '/plano'
+    | '/tarefas'
   id:
-    '__root__' | '/' | '/compras' | '/fichas' | '/mise' | '/plano' | '/tarefas'
+    | '__root__'
+    | '/'
+    | '/compras'
+    | '/fichas'
+    | '/inventario'
+    | '/mise'
+    | '/plano'
+    | '/tarefas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ComprasRoute: typeof ComprasRoute
   FichasRoute: typeof FichasRoute
+  InventarioRoute: typeof InventarioRoute
   MiseRoute: typeof MiseRoute
   PlanoRoute: typeof PlanoRoute
   TarefasRoute: typeof TarefasRoute
@@ -111,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/fichas'
       fullPath: '/fichas'
       preLoaderRoute: typeof FichasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventario': {
+      id: '/inventario'
+      path: '/inventario'
+      fullPath: '/inventario'
+      preLoaderRoute: typeof InventarioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mise': {
@@ -141,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ComprasRoute: ComprasRoute,
   FichasRoute: FichasRoute,
+  InventarioRoute: InventarioRoute,
   MiseRoute: MiseRoute,
   PlanoRoute: PlanoRoute,
   TarefasRoute: TarefasRoute,

@@ -14,6 +14,7 @@ import { useAuth } from "./auth";
 import { SignInPanel } from "./sign-in";
 import { installedMode } from "./installed-mode";
 import {
+  Boxes,
   ArrowUpRight,
   BookOpen,
   CalendarDays,
@@ -50,6 +51,7 @@ export const navigation = [
   { to: "/fichas", label: "Fichas técnicas", shortLabel: "Fichas", icon: BookOpen },
   { to: "/mise", label: "Mise-en-place", shortLabel: "Mise", icon: CookingPot },
   { to: "/compras", label: "Compras", shortLabel: "Compras", icon: ShoppingBasket },
+  { to: "/inventario", label: "Inventário", shortLabel: "Stock", icon: Boxes },
 ] as const;
 export function Wordmark() {
   return (
@@ -481,7 +483,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav aria-label="Navegação principal">
           {navigation.map((n, i) => (
             <Fragment key={n.to}>
-            {installed && i === 2 && <VoiceCommandButton />}
+            {installed && i === 3 && <VoiceCommandButton />}
             <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild>
               <Link
                 to={n.to}
