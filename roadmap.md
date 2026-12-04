@@ -41,3 +41,4 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [x] Compras: botão «Introduzir stock»; nova aba «Inventário» com stock menos saídas do mise-en-place.
 - [x] Comando de voz «Nova tarefa» abre a janela de nova tarefa.
 - [x] Número de pessoas sempre visível na tarefa e na lista.
+- [x] Compras e Inventário contam tarefas com ficha de qualquer tipo, não só Produção.

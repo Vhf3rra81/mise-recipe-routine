@@ -193,7 +193,7 @@ export function shopping(data: Data, start: string, end: string) {
   const map = new Map<string, ShoppingRow>();
   const warnings: { message: string; date: string; area: "tarefas" | "recipes" }[] = [];
   for (const item of data.tasks.filter(
-    (t) => t.recipeId && t.type === "Produção" && t.date >= start && t.date <= end,
+    (t) => t.recipeId && t.date >= start && t.date <= end,
   )) {
     const recipe = data.recipes.find((r) => r.id === item.recipeId);
     // Ficha eliminada: os seus valores saem da lista, sem aviso.

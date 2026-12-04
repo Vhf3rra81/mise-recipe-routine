@@ -156,11 +156,9 @@ describe("Regras de compras da Mise", () => {
       shopping(data, "2026-11-28", "2026-11-28").rows.find((r) => r.product === "Arroz")?.amount,
     ).toBe(8);
   });
-  it("inclui só produções planeadas no período", () => {
+  it("inclui só tarefas planeadas no período", () => {
     const data = fixture();
-    const item = data.tasks[0];
-    if (item) item.type = "Descongelação";
-    expect(shopping(data, "2026-11-28", "2026-11-28").rows).toHaveLength(0);
+    expect(shopping(data, "2026-12-28", "2026-12-28").rows).toHaveLength(0);
   });
   it("ignora sempre a água na lista de compras", () => {
     const data = fixture();
@@ -277,4 +275,15 @@ describe("inventário", () => {
     expect(inv(d, "2026-01-03")).toEqual([{ product: "Cenoura", unit: "kg", amount: 3 }]);
     expect(inv(d, "2026-01-01")[0]?.amount).toBe(5);
   });
+});
+
+import { test as tAll, expect as eAll } from "vitest";
+import { shopping as shopAll } from "./domain";
+tAll("Compras contam tarefas com ficha de qualquer tipo", () => {
+  const recipe = { id: "r", name: "Sopa", category: "", yield: "10", instructions: "", notes: "", attachments: [],
+    ingredients: [{ id: "i", product: "Cenoura", quantity: "1", unit: "kg" }] };
+  const task = (id: string, type: string) =>
+    ({ id, name: id, date: "2026-01-02", shift: "Manhã", time: "", type, notes: "", recipeId: "r", people: "10" });
+  const r = shopAll({ recipes: [recipe], tasks: [task("a", "Preparação"), task("b", "Descongelação")], productions: [], people: {} }, "2026-01-01", "2026-01-07");
+  eAll(r.rows[0]?.amount).toBe(2);
 });

@@ -44,7 +44,7 @@ export function Shopping() {
         </div>
       </section>
       <p className="hint mb-5">
-        Todos os ingredientes das tarefas de produção com ficha técnica entram automaticamente
+        Todos os ingredientes das tarefas com ficha técnica entram automaticamente
         nesta lista. A água nunca é incluída.
       </p>
       {result.warnings.map((w, i) => (
@@ -84,7 +84,7 @@ export function Shopping() {
         <Empty
           icon={ShoppingBasket}
           title="Ainda sem necessidades calculadas"
-          text="Crie tarefas de produção com ficha técnica e número de pessoas para este período."
+          text="Crie tarefas com ficha técnica e número de pessoas para este período."
         >
           <Button variant="outline" size="sm" asChild>
             <Link to="/tarefas">
