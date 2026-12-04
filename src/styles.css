@@ -1581,3 +1581,11 @@ textarea {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.product-rules { border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75rem; display: grid; gap: 0.6rem; min-width: 0; }
+.product-rules legend { font-weight: 600; padding: 0 0.25rem; }
+.product-rule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.6rem; align-items: end; }
+.product-rule > strong { grid-column: 1 / -1; }
+.product-rule label { display: grid; gap: 0.2rem; font-size: 0.8rem; min-width: 0; }
+.product-rule select, .product-rule input:not([type="checkbox"]) { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.3rem 0.5rem; background: var(--background); min-width: 0; }
+.product-rule .product-rule-check { display: flex; align-items: center; gap: 0.4rem; }
+@media (min-width: 720px) { .product-rule { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

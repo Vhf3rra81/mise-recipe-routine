@@ -14,6 +14,7 @@ import {
   type Data,
   type Task,
 } from "./domain";
+import { purchaseFor } from "./domain";
 
 function task(id: string, date: string, people: string): Task {
   return {
@@ -294,4 +295,24 @@ tRound("valores apresentados arredondam a uma casa decimal", () => {
   eRound(qRound(2.66)).toBe("2,7");
   eRound(qRound(0.34)).toBe("0,3");
   eRound(qRound(4)).toBe("4");
+});
+
+describe("regras de compra por produto", () => {
+  it("farinha permite retirar 300 g: compra múltiplos de 300 g, sem arredondar a 1 kg", () => {
+    const p = purchaseFor(0.72, "kg", { unit: "g", minUse: "300", pack: "1000", fraction: true });
+    expect(p).toEqual({ amount: 900, unit: "g" });
+  });
+  it("arroz em embalagens inteiras de 1 kg: arredonda às embalagens necessárias", () => {
+    const p = purchaseFor(1.2, "kg", { unit: "kg", minUse: "", pack: "1", fraction: false });
+    expect(p).toMatchObject({ amount: 2, unit: "kg", packs: 2 });
+  });
+  it("sem mínimo nem embalagem arredonda ao inteiro (0,5 sobe, abaixo desce)", () => {
+    const r = { unit: "kg" as const, minUse: "", pack: "", fraction: true };
+    expect(purchaseFor(2.5, "kg", r)?.amount).toBe(3);
+    expect(purchaseFor(2.4, "kg", r)?.amount).toBe(2);
+  });
+  it("sem regra ou com unidade incompatível não inventa compra", () => {
+    expect(purchaseFor(1, "kg")).toBeNull();
+    expect(purchaseFor(1, "kg", { unit: "un", minUse: "", pack: "", fraction: true })).toBeNull();
+  });
 });

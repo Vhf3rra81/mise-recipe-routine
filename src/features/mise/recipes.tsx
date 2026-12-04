@@ -12,6 +12,7 @@ import {
 } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
 import { IngredientRows, emptyIngredient } from "./ingredient-rows";
+import { ProductRules } from "./product-rules";
 export const RECIPE_CATEGORIES = [
   "Saladas simples",
   "Saladas compostas",
@@ -111,8 +112,9 @@ export function RecipeEditor({
   onClose: () => void;
   onSaved?: (r: Recipe) => void;
 }) {
-  const { save } = useMise();
+  const { save, data } = useMise();
   const [draft, setDraft] = useState(initial);
+  const [rules, setRules] = useState(() => data.products ?? {});
   const [text, setText] = useState(() => ingredientsToText(initial.ingredients));
   const isNew = !initial.name;
   const [ingredientRows, setIngredientRows] = useState(() =>
@@ -170,6 +172,7 @@ export function RecipeEditor({
           const ok = await save(
             (d) => ({
               ...d,
+              products: { ...(d.products ?? {}), ...rules },
               recipes: [...d.recipes.filter((r) => r.id !== draft.id), { ...draft, ingredients }],
             }),
             files.filter((f) => draft.attachments.some((a) => a.id === f.id)),
@@ -265,6 +268,11 @@ export function RecipeEditor({
             Compras.
           </p>
         )}
+        <ProductRules
+          products={(isNew ? ingredientRows : ingredientsFromText(text)).map((i) => i.product)}
+          rules={rules}
+          onChange={setRules}
+        />
         <Field label="Instruções de preparação" voice={!isNew}>
           <textarea
             value={draft.instructions}

@@ -39,7 +39,47 @@ export type Data = {
   productions: Production[];
   people: Record<string, string>;
   stock?: StockEntry[];
+  products?: Record<string, ProductRule>;
 };
+/** Regras de compra/uso definidas individualmente para cada produto. */
+export type ProductRule = {
+  unit: "g" | "kg" | "ml" | "L" | "un";
+  minUse: string;
+  pack: string;
+  fraction: boolean;
+};
+export const ruleUnits = ["g", "kg", "ml", "L", "un"] as const;
+export const productKey = (product: string) => product.trim().toLocaleLowerCase("pt-PT");
+/** Arredonda ao inteiro mais próximo: 0,5 ou mais sobe, abaixo de 0,5 desce. */
+export function roundHalfUp(n: number) {
+  return Math.floor(n + 0.5 + 1e-9);
+}
+const baseFactor: Record<string, { dim: string; f: number }> = {
+  g: { dim: "m", f: 1 }, kg: { dim: "m", f: 1000 },
+  ml: { dim: "v", f: 1 }, L: { dim: "v", f: 1000 }, un: { dim: "u", f: 1 },
+};
+export type Purchase = { amount: number; unit: string; packs?: number; pack?: number };
+/**
+ * Quantidade a comprar a partir da necessidade real, segundo a regra do produto.
+ * Converte para a unidade base (g/ml/un), aplica mínimo retirável ou embalagens inteiras
+ * e devolve o resultado na unidade de cálculo do produto, arredondado ao inteiro.
+ */
+export function purchaseFor(need: number, needUnit: string, rule?: ProductRule): Purchase | null {
+  if (!rule) return null;
+  const from = baseFactor[needUnit];
+  const to = baseFactor[rule.unit];
+  if (!from || !to || from.dim !== to.dim) return null;
+  const base = need * from.f;
+  const pack = (decimal(rule.pack) ?? 0) * to.f;
+  const min = (decimal(rule.minUse) ?? 0) * to.f;
+  if (pack && !rule.fraction) {
+    const packs = Math.ceil(base / pack - 1e-9);
+    return { amount: roundHalfUp((packs * pack) / to.f), unit: rule.unit, packs, pack: pack / to.f };
+  }
+  const step = min || 0;
+  const buy = step ? Math.ceil(base / step - 1e-9) * step : base;
+  return { amount: roundHalfUp(buy / to.f), unit: rule.unit };
+}
 export type StockEntry = { id: string; product: string; unit: string; amount: number; date: string };
 export const emptyData: Data = { recipes: [], tasks: [], productions: [], people: {}, stock: [] };
 export const days = [
@@ -262,6 +302,7 @@ export function mergeData(account: Partial<Data>, device: Partial<Data>): Data {
     productions: unionById(account.productions, device.productions),
     people: { ...(device.people ?? {}), ...(account.people ?? {}) },
     stock: unionById(account.stock, device.stock),
+    products: { ...(device.products ?? {}), ...(account.products ?? {}) },
   };
 }
 const stockKey = (product: string, unit: string) =>
