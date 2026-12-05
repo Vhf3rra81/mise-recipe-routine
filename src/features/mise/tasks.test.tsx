@@ -7,7 +7,7 @@ import { Tasks } from "./tasks";
 const mocks = vi.hoisted(() => ({ tasks: [] as Task[], save: vi.fn(async (_update: (data: Data) => Data) => true) }));
 vi.mock("./store", () => ({
   useMise: () => ({
-    data: { tasks: mocks.tasks, recipes: [{ id: "recipe-1", name: "Arroz de bacalhau" }] },
+    data: { tasks: mocks.tasks, people: { [today()]: "10" }, recipes: [{ id: "recipe-1", name: "Arroz de bacalhau", yield: "5", ingredients: [{ id: "i", product: "Arroz", quantity: "1", unit: "kg" }] }] },
     save: mocks.save,
     notify: vi.fn(),
   }),
@@ -36,12 +36,20 @@ it("keeps the task name manual when selecting a recipe and saves that name", asy
   fireEvent.change(recipe, { target: { value: "" } });
   fireEvent.change(recipe, { target: { value: "recipe-1" } });
   expect(name).toHaveValue("Preparar almoço do turno");
-  fireEvent.change(screen.getByRole("textbox", { name: "Número de pessoas" }), { target: { value: "10" } });
   fireEvent.submit(name.closest("form") ?? name);
   await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
   const update = mocks.save.mock.calls[0]?.[0];
   if (!update) throw new Error("Missing save updater");
-  expect(update({ tasks: [] } as unknown as Data).tasks[0]?.name).toBe("Preparar almoço do turno");
+  const saved = update({ tasks: [] } as unknown as Data).tasks[0];
+  expect(saved?.name).toBe("Preparar almoço do turno");
+  expect(saved?.people).toBe("10");
+});
+
+it("shows the same scaled ingredients as mise-en-place in the expanded task", () => {
+  mocks.tasks = [{ id: "t", name: "Preparar arroz", date: today(), shift: "Manhã", time: "", type: "Preparação", notes: "", recipeId: "recipe-1", people: "10" }];
+  render(<Tasks />);
+  fireEvent.click(screen.getByRole("button", { name: /Preparar arroz/ }));
+  expect(screen.getByText("2 kg")).toBeInTheDocument();
 });
 
 it("marks only the selected task completed and allows returning it to pending", async () => {

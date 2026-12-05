@@ -31,7 +31,7 @@ use the editor.
 
 ## Application architecture
 - Kitchen data lives in `public.kitchen_data`; saves fetch, update, upsert, then mirror to IndexedDB before updating React state. Local records and blobs are scoped by signed-in user and kitchen; trial reads no cache, unowned legacy records are quarantined, and legacy blobs require an authorised recipe reference. This prevents cross-account data exposure without deleting old data.
-- Keep shopping calculations in a pure shared domain module and derive them from daily tasks of any type that carry a recipe ID and their own people count, always excluding water; Mise-en-place only displays those tasks' scaled ingredients, so tasks are the single planning source.
+- Shopping and ingredients use task headcount snapshots; new tasks capture the daily plan count after confirmation. Existing snapshots remain unchanged so planning edits preserve consumption.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
 - New recipes use compact ingredient rows with explicit add/remove controls; existing recipes retain the bulk-text editor, preserving stored quantities and the existing editing workflow.
@@ -43,7 +43,7 @@ use the editor.
 - The landing install icon uses the browser's install prompt when available and otherwise opens platform-specific home-screen instructions; this keeps installation accessible without pretending previews can install.
 - Content fields share browser speech recognition through Field and VoiceInput with an explicit opt-out for new recipes; this keeps dictation consistent elsewhere without bypassing validation or local write permissions.
 - Admin rights live in `public.user_roles`; Cloud RPCs and `has_role` validate the signed JWT's password authentication timestamp, while AuthProvider uses the verified deadline to gate the UI and queued local writes; this prevents token refresh or local storage from extending administrative access.
-- Installed navigation uses a hydrated shell class based on display-mode or iOS navigator.standalone; this keeps bottom tabs working when iOS does not report the display-mode media query.
+- Bottom tabs use mobile CSS in browsers and a hydrated display-mode/iOS class when installed; desktop browsers retain a sidebar.
 
 - In installed mode, per-field mics are hidden (html.mise-installed) and one central VoiceCommandButton in the bottom tabs parses commands via the pure voice-command.ts and fills fields by their visible label immediately, navigating without a confirmation dialog and reporting unclear pages or fields in a status note; this keeps one voice entry point without per-page wiring.
 - The task editor dialog uses Modal keepTabs (non-modal, ignores outside taps, sits above the installed tab bar) and keeps its draft in sessionStorage; this lets users switch tabs without losing the draft.
@@ -53,3 +53,4 @@ use the editor.
 - Per-product purchase rules live in `Data.products` keyed by normalized product name and are edited in the recipe editor; the pure `purchaseFor()` converts to base units (g/ml/un) before applying minimum-use steps or whole packs; this keeps the real need separate from the purchase quantity.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
 - Device locale is read after hydration; translate only interface text, keeping persisted option values and user content unchanged to preserve shared data.
+- AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.

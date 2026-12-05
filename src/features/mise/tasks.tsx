@@ -4,7 +4,7 @@ import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMise } from "./store";
-import { today, formatDate, decimal, sections, type Task } from "./domain";
+import { today, formatDate, decimal, sections, taskIngredients, quantity, withDailyPeople, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
 const DRAFT_KEY = "mise-task-draft";
 function blank(date: string): Task {
@@ -46,6 +46,7 @@ export function Tasks() {
   const [remove, setRemove] = useState<Task | null>(null);
   const [busy, setBusy] = useState(false);
   const [peopleError, setPeopleError] = useState("");
+  const [assumePeople, setAssumePeople] = useState(true);
   const [savingCompletion, setSavingCompletion] = useState<string | null>(null);
   async function complete(taskId: string, completed: boolean) {
     setSavingCompletion(taskId);
@@ -142,7 +143,6 @@ export function Tasks() {
                           <span className="item-name">{t.name}</span>
                           <span className="item-meta">
                             {t.section ? `${t.section} · ` : ""}{tr(t.type)}
-                            {t.people ? <> · {t.people} {tr("pessoas")}</> : ""}
                             {t.completed ? tr(" · Concluída") : ""}
                           </span>
                         </div>
@@ -159,9 +159,14 @@ export function Tasks() {
                         {t.recipeId && (
                           <p>{tr("Ficha:")}{" "}
                             {data.recipes.find((r) => r.id === t.recipeId)?.name ||
-                              tr("ficha eliminada")}{" "}
-                            · {t.people || "?"}{tr(" pessoas")}</p>
+                              tr("ficha eliminada")}</p>
                         )}
+                        {t.recipeId && <ul className="mise-ingredients">
+                          {taskIngredients(data, t)?.rows.map((row, index) => <li key={index}>
+                            <span>{row.product}</span>
+                            <strong>{row.amount !== null ? `${quantity(row.amount)} ${row.unit}` : tr("por definir")}</strong>
+                          </li>)}
+                        </ul>}
                         <p>{t.notes || tr("Sem notas adicionais.")}</p>
                         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted-foreground">
                           <Checkbox
@@ -191,7 +196,13 @@ export function Tasks() {
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (draft.recipeId && !Number.isInteger(decimal(draft.people ?? "") ?? 0.5)) {
+              const existing = data.tasks.some((task) => task.id === draft.id);
+              const savedDraft = !existing && assumePeople ? withDailyPeople(data, draft) : draft;
+              if (!existing && !assumePeople && draft.recipeId) {
+                setPeopleError(tr("Confirme o número de pessoas do plano diário."));
+                return;
+              }
+              if (savedDraft.recipeId && !Number.isInteger(decimal(savedDraft.people ?? "") ?? 0.5)) {
                 setPeopleError(tr("Introduza um número inteiro de pessoas superior a zero."));
                 return;
               }
@@ -199,7 +210,7 @@ export function Tasks() {
               setBusy(true);
               const ok = await save((d) => ({
                 ...d,
-                tasks: [...d.tasks.filter((t) => t.id !== draft.id), draft],
+                tasks: [...d.tasks.filter((t) => t.id !== draft.id), savedDraft],
               }));
               setBusy(false);
               if (ok) close();
@@ -223,14 +234,10 @@ export function Tasks() {
                 ))}
               </select>
             </Field>
-            <Field label={tr("Número de pessoas")}>
-              <input
-                required={!!draft.recipeId}
-                inputMode="numeric"
-                value={draft.people ?? ""}
-                onChange={(e) => setDraft({ ...draft, people: e.target.value })}
-              />
-            </Field>
+            {!data.tasks.some((task) => task.id === draft.id) && <label className="flex min-h-11 items-center gap-2 text-sm">
+              <Checkbox checked={assumePeople} onCheckedChange={(checked) => setAssumePeople(checked === true)} />
+              {tr("Assumir {0} pessoas do plano diário", [data.people[draft.date] || "—"])}
+            </label>}
             {peopleError && (
               <p className="warning" role="alert">
                 {peopleError}

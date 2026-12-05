@@ -1,5 +1,16 @@
 /** Interface translations; never apply to user-entered content. */
 export const translations: Record<string, readonly [string, string]> = {
+  "Definido no plano diário": ["Set in the daily plan", "Definido en el plan diario"],
+  "Por definir no plano diário": ["Not set in the daily plan", "Por definir en el plan diario"],
+  "Guardar pessoas": ["Save headcount", "Guardar comensales"],
+  "Confirme o número de pessoas do plano diário.": ["Confirm the daily plan headcount.", "Confirme los comensales del plan diario."],
+  "Assumir {0} pessoas do plano diário": ["Use {0} people from the daily plan", "Usar {0} personas del plan diario"],
+  "Assistente IA": ["AI assistant", "Asistente IA"],
+  "Entre com a sua conta para usar a IA.": ["Sign in to use AI.", "Inicie sesión para usar la IA."],
+  "Pergunta": ["Question", "Pregunta"],
+  "Enviar": ["Send", "Enviar"],
+  "A preparar resposta…": ["Preparing an answer…", "Preparando respuesta…"],
+  "Não foi possível concluir a resposta. A sua pergunta foi mantida.": ["The answer could not be completed. Your question was kept.", "No se pudo completar la respuesta. Se conservó su pregunta."],
   "Fechar": ["Close", "Cerrar"],
   "Sem ligação à conta.": ["Account connection unavailable.", "Sin conexión con la cuenta."],
   "0,5": [

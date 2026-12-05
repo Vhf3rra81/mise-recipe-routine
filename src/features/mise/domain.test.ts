@@ -14,7 +14,7 @@ import {
   type Data,
   type Task,
 } from "./domain";
-import { purchaseFor, purchaseInNeedUnit } from "./domain";
+import { purchaseFor, purchaseInNeedUnit, pendingTasks, withDailyPeople } from "./domain";
 
 function task(id: string, date: string, people: string): Task {
   return {
@@ -334,3 +334,32 @@ describe("stock a partir de «A comprar»", () => {
   });
 });
 function emptyStock() { return { recipes: [], tasks: [], productions: [], people: {}, stock: [] }; }
+
+it("completed tasks leave today's plan but retain shopping, stock consumption and ingredients", () => {
+  const data = fixture();
+  data.stock = [{ id: "stock", product: "Arroz", unit: "kg", amount: 20, date: "2026-11-27" }];
+  const beforeShopping = shopping(data, "2026-11-28", "2026-11-29");
+  const beforeInventory = inv(data, "2026-11-29");
+  const selected = data.tasks[0];
+  if (!selected) throw new Error("Missing task");
+  const beforeIngredients = taskIngredients(data, selected);
+  selected.completed = true;
+  expect(pendingTasks(data, "2026-11-28")).toEqual([]);
+  expect(shopping(data, "2026-11-28", "2026-11-29")).toEqual(beforeShopping);
+  expect(inv(data, "2026-11-29")).toEqual(beforeInventory);
+  expect(taskIngredients(data, selected)).toEqual(beforeIngredients);
+  expect(data.tasks).toHaveLength(2);
+  selected.completed = false;
+  expect(pendingTasks(data, "2026-11-28").map((task) => task.id)).toEqual(["t1"]);
+});
+
+it("new tasks capture the daily headcount without changing previous tasks", () => {
+  const data = fixture();
+  data.people["2026-11-28"] = "40";
+  const saved = withDailyPeople(data, task("new", "2026-11-28", ""));
+  expect(saved.people).toBe("40");
+  data.people["2026-11-28"] = "60";
+  expect(saved.people).toBe("40");
+  expect(data.tasks[0]?.people).toBe("20");
+  expect(taskIngredients(data, saved)?.rows[0]?.amount).toBe(6);
+});

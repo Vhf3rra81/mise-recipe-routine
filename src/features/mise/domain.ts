@@ -99,6 +99,14 @@ export function isoDate(date: Date) {
 export function today() {
   return isoDate(new Date());
 }
+/** Only the daily overview excludes completed tasks; consumption uses all tasks. */
+export function pendingTasks(data: Data, date: string) {
+  return data.tasks.filter((task) => task.date === date && !task.completed);
+}
+/** Capture the daily headcount on creation, without recalculating older tasks. */
+export function withDailyPeople(data: Data, task: Task): Task {
+  return { ...task, people: data.people[task.date] ?? "" };
+}
 export function monday(value: string) {
   const d = new Date(`${value}T12:00:00`);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));

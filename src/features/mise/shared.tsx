@@ -47,6 +47,7 @@ import { formatDate, today } from "./domain";
 import { useMise } from "./store";
 import { VoiceInput, type VoiceControlProps } from "./voice-input";
 import { VoiceCommandButton } from "./voice-command-button";
+import { KitchenAssistant } from "./assistant";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
   { to: "/tarefas", label: "Tarefas diárias", shortLabel: "Tarefas", icon: ClipboardList },
@@ -527,12 +528,14 @@ export function Shell({ children }: { children: ReactNode }) {
               </>
             ) : (
               <>
+                <Link to="/plano" className="browser-mobile-brand" aria-label={tr("Mise, Plano de hoje")}><Brand /></Link>
                 <TeamButton />
                 <span className="topbar-spacer" aria-hidden="true" />
               </>
             )}
           </div>
           <div className="topbar-actions">
+            <KitchenAssistant />
             <ProfileMenu />
           </div>
         </header>

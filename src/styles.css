@@ -1016,16 +1016,17 @@ textarea {
 }
 @media (max-width: 760px) {
   .sidebar {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    inset: auto 0 0;
     width: 100%;
-    height: auto;
-    padding: 13px 15px 0;
+    height: calc(72px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px env(safe-area-inset-bottom, 0px);
     border-right: 0;
-    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+    z-index: 70;
   }
   .sidebar > a {
-    align-self: center;
+    display: none;
   }
   .sidebar .brand > span {
     font-size: 30px;
@@ -1038,16 +1039,17 @@ textarea {
     display: none;
   }
   .sidebar nav {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 3px;
-    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    margin: 0;
   }
   .sidebar .nav-item {
     flex-direction: column;
     padding: 7px 3px;
-    height: 55px;
-    font-size: 8px;
+    height: 60px;
+    min-width: 0;
+    font-size: 10px;
     gap: 4px;
   }
   .sidebar nav > a {
@@ -1058,6 +1060,7 @@ textarea {
   }
   .app-shell {
     flex-direction: column;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
   .workspace {
     width: 100%;
@@ -1214,6 +1217,19 @@ textarea {
 .app-shell.installed-app {
   min-height: 100dvh;
   padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+.browser-mobile-brand { display: none; }
+@media (max-width: 760px) {
+  .browser-mobile-brand { display: flex; flex-shrink: 0; }
+  .browser-mobile-brand .wordmark { font-size: 26px; }
+  .sidebar .nav-full-label { display: none; }
+  .sidebar .nav-short-label { display: inline; }
+  .topbar-left { flex-wrap: nowrap; gap: 8px; }
+  .team-button span { font-size: 12px; }
+  .mise-modal.keep-tabs {
+    top: calc(50% - 36px - env(safe-area-inset-bottom, 0px) / 2);
+    max-height: min(62dvh, calc(100dvh - 150px - env(safe-area-inset-bottom, 0px)));
+  }
 }
 .installed-app .sidebar {
   position: fixed;
