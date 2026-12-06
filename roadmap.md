@@ -1,10 +1,10 @@
 # Mise
-- [ ] Plano: retirar tarefas concluídas sem alterar Compras ou Inventário.
-- [ ] Tarefas: mostrar os ingredientes e quantidades do mise-en-place nos detalhes.
-- [ ] Abas: fixar no fundo também no navegador do telemóvel; verificar três versões.
-- [ ] Pessoas: definir no plano diário e pedir para assumir nas novas tarefas; preservar cálculos anteriores.
-- [ ] Login por username e perfis de secção — aguarda definição se os acessos são por equipa ou globais; nunca guardar palavras-passe em texto simples.
-- [ ] IA: assistente de cozinha sem alterações automáticas aos dados.
+- [x] Plano: retirar tarefas concluídas sem alterar Compras ou Inventário.
+- [x] Tarefas: mostrar os ingredientes e quantidades do mise-en-place nos detalhes.
+- [x] Abas: fixar no fundo também no navegador do telemóvel; verificar três versões.
+- [x] Pessoas: definir no plano diário e pedir para assumir nas novas tarefas; preservar cálculos anteriores.
+- [ ] Login por username e perfis de secção — aguarda duas respostas: acessos por equipa ou globais, e se as contas mantêm e-mail; nunca guardar palavras-passe em texto simples.
+- [x] IA: assistente de cozinha sem alterações automáticas aos dados.
 - [x] Idioma automático: português, inglês e espanhol; interface, datas e voz adaptadas sem alterar os conteúdos guardados; 68 testes e gravação de tarefas verificados com conta temporária nas três versões.
 - [x] Tarefas: opção reversível de conclusão nos detalhes que expandem; gravação e recarregamento verificados com conta temporária no computador, telemóvel e app instalada.
 - [ ] Segurança selecionada: substituir convites previsíveis — aguarda autorização para invalidar códigos antigos, sem remover membros.
