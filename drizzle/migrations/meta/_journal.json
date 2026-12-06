@@ -64,6 +64,13 @@
       "when": 1796546915183,
       "tag": "0008_usernames",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796547185727,
+      "tag": "0009_strong_group_codes",
+      "breakpoints": true
     }
   ]
 }
