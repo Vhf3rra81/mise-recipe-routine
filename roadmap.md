@@ -1,4 +1,5 @@
 # Mise
+- [ ] Ícone de limpeza ao lado de «Em stock»: aguarda escolha entre limpar todo o stock ou selecionar produtos; preservar tarefas e fichas.
 - [x] Stock: unidades inteiras quando a compra é Unid; 35 testes e verificação nas três versões, preservando saldo real e outras unidades.
 - [x] Compras: apresentar a compra em Unid como unidades inteiras; 34 testes aprovados e verificação nas três versões, mantendo necessidade, outras unidades e precisão do stock.
 - [x] Editar ficha: identificação, ingredientes com resumo/adição e regras de compra separados; restantes campos preservados e gravação verificada nas três versões.
