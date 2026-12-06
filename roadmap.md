@@ -62,3 +62,5 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [x] Número de pessoas sempre visível na tarefa e na lista.
 - [x] Compras e Inventário contam tarefas com ficha de qualquer tipo, não só Produção.
 - [x] Valores apresentados arredondados a uma casa decimal.
+- [ ] Consumo idempotente: ids determinísticos por tarefa e ciclo; verificação lógica feita fora do navegador, falta correr os testes e verificar as três versões.
+- [ ] Landing com as seis áreas e textos alinhados; remover o módulo de importação sem uso; falta verificar as três versões.
