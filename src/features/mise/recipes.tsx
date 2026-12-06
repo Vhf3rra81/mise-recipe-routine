@@ -188,6 +188,8 @@ export function RecipeEditor({
           }
         }}
       >
+        <section className={!isNew ? "recipe-editor-part" : undefined}>
+        {!isNew && <h2 className="recipe-editor-part-title"><span>1</span>{tr("Nome da ficha")}</h2>}
         <Field label={tr("Nome da ficha")} voice={!isNew}>
           <input
             required
@@ -221,13 +223,15 @@ export function RecipeEditor({
             />
           </Field>
         </div>
+        </section>
         {error && (
           <p className="warning" role="alert">
             {tr(error)}
           </p>
         )}
+        <section className={!isNew ? "recipe-editor-part" : undefined} aria-label={tr("Ingredientes")}>
         <div className="section-title">
-          <h2>{tr("Ingredientes")}</h2>
+          <h2 className={!isNew ? "recipe-editor-part-title" : undefined}>{!isNew && <span>2</span>}{tr("Ingredientes")}</h2>
         </div>
         {isNew ? (
           <IngredientRows ingredients={ingredientRows} onChange={setIngredientRows} />
@@ -237,11 +241,15 @@ export function RecipeEditor({
         {currentIngredients.filter((item) => item.product.trim()).some((i) => !decimal(i.quantity)) && (
           <p className="warning">{tr("As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em Compras.")}</p>
         )}
+        </section>
+        <section className={!isNew ? "recipe-editor-part" : undefined} aria-label={tr("Regras de compra por produto")}>
+        {!isNew && <h2 className="recipe-editor-part-title"><span>3</span>{tr("Regras de compra por produto")}</h2>}
         <ProductRules
           products={currentIngredients.map((i) => i.product)}
           rules={rules}
           onChange={setRules}
         />
+        </section>
         <Field label={tr("Instruções de preparação")} voice={!isNew}>
           <textarea
             value={draft.instructions}
