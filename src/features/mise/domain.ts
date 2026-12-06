@@ -82,6 +82,12 @@ export function convertMeasure(amount: number, fromUnit: string, toUnit: string,
 export function exactQuantity(n: number) {
   return new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: 12 }).format(n);
 }
+/** Shopping display only; calculations and stock inputs retain their full precision. */
+export function shoppingQuantity(n: number) {
+  const formatter = new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: 2 });
+  if (n > 0 && n < 0.005) return `< ${formatter.format(0.01)}`;
+  return formatter.format(n);
+}
 export function money(n: number) {
   return new Intl.NumberFormat(getLanguage(), { style: "currency", currency: "EUR" }).format(n);
 }

@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Printer, ShoppingBasket, ArrowRight, PackagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { today, monday, addDays, formatDate, shopping, exactQuantity, recipeUnitLabel, purchaseFor, ruleIncompatible, productKey, purchaseInNeedUnit, money, ingredientCost } from "./domain";
+import { today, monday, addDays, formatDate, shopping, shoppingQuantity, recipeUnitLabel, purchaseFor, ruleIncompatible, productKey, purchaseInNeedUnit, money, ingredientCost } from "./domain";
 import type { ProductRule } from "./domain";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
@@ -68,7 +68,7 @@ export function Shopping() {
                     <strong>{r.product}</strong>
                   </td>
                   <td>
-                    {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}
+                    {shoppingQuantity(r.amount)} {recipeUnitLabel(r.unit)}
                   </td>
                   <td>
                     <PurchaseCell need={r.amount} unit={r.unit} rule={data.products?.[productKey(r.product)]} />
@@ -109,11 +109,11 @@ function PurchaseCell({ need, unit, rule }: { need: number; unit: string; rule: 
   return (
     <span>
       <strong>
-        {rule?.packUnit && p.packs !== undefined ? `${exactQuantity(p.packs)} ${tr(recipeUnitLabel(rule.packUnit))}` : `${exactQuantity(p.amount)} ${recipeUnitLabel(p.unit)}`}
+        {rule?.packUnit && p.packs !== undefined ? `${shoppingQuantity(p.packs)} ${tr(recipeUnitLabel(rule.packUnit))}` : `${shoppingQuantity(p.amount)} ${recipeUnitLabel(p.unit)}`}
       </strong>
       {p.packs ? (
         <span className="hint">
-          {" "}· {rule?.packUnit ? `${exactQuantity(p.amount)} ${recipeUnitLabel(p.unit)}` : `${exactQuantity(p.packs)}${tr(" emb. de ")}${exactQuantity(p.pack ?? 0)} ${recipeUnitLabel(p.unit)}`}
+          {" "}· {rule?.packUnit ? `${shoppingQuantity(p.amount)} ${recipeUnitLabel(p.unit)}` : `${shoppingQuantity(p.packs)}${tr(" emb. de ")}${shoppingQuantity(p.pack ?? 0)} ${recipeUnitLabel(p.unit)}`}
         </span>
       ) : null}
     </span>
