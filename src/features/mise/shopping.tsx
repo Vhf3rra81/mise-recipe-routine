@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Printer, ShoppingBasket, ArrowRight, PackagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { today, monday, addDays, formatDate, shopping, quantity, purchaseFor, productKey, purchaseInNeedUnit } from "./domain";
+import { today, monday, addDays, formatDate, shopping, quantity, purchaseFor, ruleIncompatible, productKey, purchaseInNeedUnit } from "./domain";
 import type { ProductRule } from "./domain";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
@@ -96,15 +96,22 @@ export function Shopping() {
 function PurchaseCell({ need, unit, rule }: { need: number; unit: string; rule: ProductRule | undefined }) {
   const tr = useTranslation();
   const p = purchaseFor(need, unit, rule);
-  if (!p) return <span className="hint">{tr("Sem regra na ficha")}</span>;
+  if (!p)
+    return (
+      <span className="hint">
+        {ruleIncompatible(unit, rule)
+          ? tr("Unidade da regra ({0}) diferente da ficha ({1})", [rule?.unit === "un" ? "Unid" : rule?.unit ?? "", unit === "un" ? "Unid" : unit])
+          : tr("Sem regra na ficha")}
+      </span>
+    );
   return (
     <span>
       <strong>
-        {p.amount} {p.unit}
+        {quantity(p.amount)} {p.unit}
       </strong>
       {p.packs ? (
         <span className="hint">
-          {" "}· {p.packs}{tr(" emb. de ")}{quantity(p.pack ?? 0)} {p.unit}
+          {" "}· {quantity(p.packs)}{tr(" emb. de ")}{quantity(p.pack ?? 0)} {p.unit}
         </span>
       ) : null}
     </span>

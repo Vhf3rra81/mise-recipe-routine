@@ -76,11 +76,20 @@ export function purchaseFor(need: number, needUnit: string, rule?: ProductRule):
   const min = (decimal(rule.minUse) ?? 0) * to.f;
   if (pack && !rule.fraction) {
     const packs = Math.ceil(base / pack - 1e-9);
-    return { amount: roundHalfUp((packs * pack) / to.f), unit: rule.unit, packs, pack: pack / to.f };
+    return { amount: Math.round(((packs * pack) / to.f) * 1e6) / 1e6, unit: rule.unit, packs, pack: pack / to.f };
   }
   const step = min || 0;
   const buy = step ? Math.ceil(base / step - 1e-9) * step : base;
-  return { amount: roundHalfUp(buy / to.f), unit: rule.unit };
+  // Integer rounding applies only without pack or minimum, and never turns a real need into 0.
+  const exact = Math.round((buy / to.f) * 1e6) / 1e6;
+  const amount = pack || step ? exact : roundHalfUp(exact) || exact;
+  return pack ? { amount, unit: rule.unit, packs: Math.round((buy / pack) * 100) / 100, pack: pack / to.f } : { amount, unit: rule.unit };
+}
+/** True when a rule exists but its unit measures something else (e.g. Kg in the recipe, Unid in the rule). */
+export function ruleIncompatible(needUnit: string, rule?: ProductRule) {
+  const from = baseFactor[needUnit];
+  const to = rule && baseFactor[rule.unit];
+  return Boolean(from && to && from.dim !== to.dim);
 }
 export type StockEntry = { id: string; product: string; unit: string; amount: number; date: string };
 export const emptyData: Data = { recipes: [], tasks: [], productions: [], people: {}, stock: [] };
