@@ -122,7 +122,8 @@ export function RecipeEditor({
   const [draft, setDraft] = useState(initial);
   const [rules, setRules] = useState(() => data.products ?? {});
   const [text, setText] = useState(() => ingredientsToText(initial.ingredients));
-  const isNew = !initial.name;
+  const isNew = !data.recipes.some((recipe) => recipe.id === initial.id);
+  const ingredientTextRows = Math.max(4, text.products.split("\n").length, text.quantities.split("\n").length, text.units.split("\n").length);
   const [ingredientRows, setIngredientRows] = useState(() =>
     initial.ingredients.length ? initial.ingredients.map(normalizeIngredient) : [emptyIngredient()],
   );
@@ -239,23 +240,29 @@ export function RecipeEditor({
               <Field label={tr("Produtos")}>
                 <textarea
                   value={text.products}
+                  rows={ingredientTextRows}
+                  enterKeyHint="enter"
                   placeholder={"Cenoura\nAzeite"}
-                  onChange={(e) => setText({ ...text, products: e.target.value })}
+                  onChange={(e) => setText((current) => ({ ...current, products: e.target.value }))}
                 />
               </Field>
               <Field label={tr("Quantidades")}>
                 <textarea
                   value={text.quantities}
-                  inputMode="decimal"
+                  rows={ingredientTextRows}
+                  inputMode="text"
+                  enterKeyHint="enter"
                   placeholder={"0,5\n0,03"}
-                  onChange={(e) => setText({ ...text, quantities: e.target.value })}
+                  onChange={(e) => setText((current) => ({ ...current, quantities: e.target.value }))}
                 />
               </Field>
               <Field label={`${tr("Unidades")} (g / Kg / ml / L / Unid)`}>
                 <textarea
                   value={text.units}
+                  rows={ingredientTextRows}
+                  enterKeyHint="enter"
                   placeholder={"Kg\nL\nUnid"}
-                  onChange={(e) => setText({ ...text, units: e.target.value })}
+                  onChange={(e) => setText((current) => ({ ...current, units: e.target.value }))}
                 />
               </Field>
             </div>
