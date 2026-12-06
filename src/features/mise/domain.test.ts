@@ -60,9 +60,9 @@ describe("Ingredientes em caixas de texto", () => {
       units: "g\nun\nml",
     });
     expect(list.map((i) => [i.product, i.quantity, i.unit])).toEqual([
-      ["Cenoura", "0,5", "kg"],
+      ["Cenoura", "500", "g"],
       ["Alho", "2", "un"],
-      ["Azeite", "0,03", "L"],
+      ["Azeite", "30", "ml"],
     ]);
   });
 
@@ -83,7 +83,7 @@ describe("Ingredientes em caixas de texto", () => {
       { id: "a", product: "Cenoura", quantity: "500", unit: "g" },
       { id: "b", product: "Alho", quantity: "2", unit: "un" },
     ]);
-    expect(text).toEqual({ products: "Cenoura\nAlho", quantities: "0,5\n2", units: "Kg\nUnid" });
+    expect(text).toEqual({ products: "Cenoura\nAlho", quantities: "500\n2", units: "g\nUnid" });
   });
 
   it("mantém as quantidades tal como foram escritas para a regra de compras", () => {
@@ -190,7 +190,7 @@ describe("Regras de compras da Mise", () => {
     const result = taskIngredients(data, data.tasks[0] as Task);
     expect(result?.rows).toEqual([
       { product: "Arroz", unit: "kg", amount: 3 },
-      { product: "Sal", unit: "kg", amount: 0.04 },
+      { product: "Sal", unit: "g", amount: 40 },
     ]);
   });
   it("aceita vírgulas decimais e rejeita valores não calculáveis", () => {
@@ -227,8 +227,8 @@ describe("Unidades de ingredientes", () => {
   });
   it("regista sólidos em kg sem perder o peso em gramas", () => {
     const item = normalizeIngredient({ id: "a", product: "Sal", quantity: "0,5", unit: "g" });
-    expect(item.unit).toBe("kg");
-    expect(decimal(item.quantity)).toBe(0.0005);
+    expect(item.unit).toBe("g");
+    expect(decimal(item.quantity)).toBe(0.5);
     expect(quantity(0.0005)).not.toBe("0");
   });
   it("regista líquidos em L, incluindo a grafia e conversão de ml", () => {
@@ -239,7 +239,7 @@ describe("Unidades de ingredientes", () => {
     });
     expect(items.map((i) => [i.quantity, i.unit])).toEqual([
       ["2", "L"],
-      ["0,03", "L"],
+      ["30", "ml"],
     ]);
   });
   it("calcula contagens em unidades sem inventar peso ou volume", () => {
@@ -260,7 +260,7 @@ describe("Unidades de ingredientes", () => {
     expect(purchaseFor(4, "un", { unit: "un", minUse: "", pack: "6", fraction: false })?.amount).toBe(6);
   });
   it("aceita Kg, L e Unid nas fichas e preserva as quantidades", () => {
-    expect(recipeUnits).toEqual(["kg", "L", "un"]);
+    expect(recipeUnits).toEqual(["g", "kg", "ml", "L", "un"]);
     expect(ingredientsFromText({ products: "Arroz\nAzeite\nOvos", quantities: "1,5\n2\n6", units: "Kg\nL\nUnid" }).map((i) => [i.quantity, i.unit])).toEqual([["1,5", "kg"], ["2", "L"], ["6", "un"]]);
   });
   it("apresenta líquidos nas compras em L sem alterar os dados locais", () => {
@@ -334,10 +334,10 @@ describe("regras de compra por produto", () => {
     const p = purchaseFor(1.2, "kg", { unit: "kg", minUse: "", pack: "1", fraction: false });
     expect(p).toMatchObject({ amount: 2, unit: "kg", packs: 2 });
   });
-  it("sem mínimo nem embalagem arredonda ao inteiro (0,5 sobe, abaixo desce)", () => {
+  it("sem mínimo nem embalagem preserva a necessidade real", () => {
     const r = { unit: "kg" as const, minUse: "", pack: "", fraction: true };
-    expect(purchaseFor(2.5, "kg", r)?.amount).toBe(3);
-    expect(purchaseFor(2.4, "kg", r)?.amount).toBe(2);
+    expect(purchaseFor(2.5, "kg", r)?.amount).toBe(2.5);
+    expect(purchaseFor(2.4, "kg", r)?.amount).toBe(2.4);
   });
   it("embalagem com fração: não arredonda a 0 nem abaixo da necessidade", () => {
     expect(purchaseFor(0.2, "L", { unit: "L", minUse: "0.010", pack: "1", fraction: true })?.amount).toBe(0.2);

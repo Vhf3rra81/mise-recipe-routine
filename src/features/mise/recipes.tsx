@@ -10,6 +10,7 @@ import {
   normalizeIngredient,
   recipeUnitLabel,
   standardIngredientUnit,
+  ingredientCost, recipeCost, productKey, money,
   type Recipe,
 } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
@@ -40,7 +41,8 @@ export function newRecipe(): Recipe {
 }
 export function RecipeDetails({ recipe }: { recipe: Recipe }) {
   const tr = useTranslation();
-  const { notify } = useMise();
+  const { notify, data } = useMise();
+  const cost = recipeCost(recipe, data.products);
   return (
     <>
       <p>
@@ -57,6 +59,7 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
               {(!decimal(i.quantity) || !standardIngredientUnit(i)) && (
                 <span className="text-terracotta">{tr(" · não calculável")}</span>
               )}
+              {ingredientCost(i, data.products?.[productKey(i.product)]) !== null && <span className="hint"> · {money(ingredientCost(i, data.products?.[productKey(i.product)]) ?? 0)}</span>}
             </li>
           ))}
         </ul>
@@ -70,6 +73,9 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
           {recipe.instructions}
         </p>
       )}
+      <p><strong>{tr("Custo total da ficha")}: </strong>{cost.total === null ? tr("Preço ou conversão por definir") : money(cost.total)}
+        {cost.perPerson !== null && <> · {tr("Custo por pessoa")}: {money(cost.perPerson)}</>}
+      </p>
       {recipe.notes && <p>{recipe.notes}</p>}
       <div className="file-list">
         {recipe.attachments.map((f) => (
@@ -159,7 +165,7 @@ export function RecipeEditor({
             : ingredientsFromText(text);
           if (ingredients.some((i) => !standardIngredientUnit(i))) {
             setError(
-              tr("Use Kg, L ou Unid para os ingredientes."),
+              tr("Use g, Kg, ml, L ou Unid para os ingredientes."),
             );
             setBusy(false);
             return;
@@ -245,7 +251,7 @@ export function RecipeEditor({
                   onChange={(e) => setText({ ...text, quantities: e.target.value })}
                 />
               </Field>
-              <Field label={`${tr("Unidades")} (Kg / L / Unid)`}>
+              <Field label={`${tr("Unidades")} (g / Kg / ml / L / Unid)`}>
                 <textarea
                   value={text.units}
                   placeholder={"Kg\nL\nUnid"}

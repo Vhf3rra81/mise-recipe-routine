@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, CookingPot, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { today, monday, addDays, days, formatDate, quantity, taskIngredients } from "./domain";
+import { today, monday, addDays, days, formatDate, exactQuantity, recipeUnitLabel, taskIngredients } from "./domain";
 import { useMise } from "./store";
 import { Shell, PageHeading, Empty } from "./shared";
 export function WeekNav({
@@ -100,7 +100,7 @@ export function Planning() {
                       <li key={i}>
                         <span>{r.product || tr("Ingrediente sem nome")}</span>
                         <strong>
-                          {r.amount !== null ? `${quantity(r.amount)} ${r.unit}` : tr("por definir")}
+                          {r.amount !== null ? `${exactQuantity(r.amount)} ${recipeUnitLabel(r.unit)}` : tr("por definir")}
                         </strong>
                       </li>
                     ))}

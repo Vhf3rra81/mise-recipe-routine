@@ -36,7 +36,7 @@ use the editor.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
 - New recipes use compact ingredient rows with explicit add/remove controls; existing recipes retain the bulk-text editor, preserving stored quantities and the existing editing workflow.
 - Infer ingredient units through a pure known-food matcher, leaving ambiguous products for explicit selection; this avoids guessing weight or volume from an unknown name.
-- Normalize ingredient measurements through the shared pure domain helper for editing, saving, display and shopping; preserve canonical mass, volume and count units, and scale counts without converting them to weight or volume to prevent invented quantities.
+- Preserve recipe utilization amounts and units; aggregate compatible measures only for calculations through shared pure conversion helpers, and require an explicit per-product equivalence across count and mass/volume to prevent invented quantities.
 
 - Accounts use Lovable Cloud email/password auth; the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
 - Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.
@@ -50,7 +50,7 @@ use the editor.
 - Kitchen groups: `kitchen_groups` (one per owner, share code) and `kitchen_members` (one group per user); `kitchen_data` RLS targets `my_kitchen_owner()`, so members read/write the owner's row; members skip the local-merge; the store polls every 30s plus on focus; this shares one kitchen without copying data.
 - Verify every change in all app versions before reporting it done: desktop, phone browser and the installed app (simulate installation with `navigator.standalone` so the shell really renders installed mode); this catches layouts that only break in one version.
 - Inventory is derived in the pure domain `inventory()` from `Data.stock` entries minus `shopping()` consumption of tasks up to today; purchases only enter through explicit stock entry, and no balances are stored, so deleting tasks or recipes self-corrects.
-- Per-product purchase rules live in `Data.products` keyed by normalized product name and are edited in the recipe editor; the pure `purchaseFor()` converts to base units (g/ml/un) before applying minimum-use steps or whole packs; this keeps the real need separate from the purchase quantity.
+- Per-product purchase rules in `Data.products` retain legacy fields and add optional supplier unit, content, price and count equivalence; shared pure conversion drives costs, purchases and stock receipts, which store physical quantity snapshots so later packaging edits do not change received stock.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
 - Device locale is read after hydration; translate only interface text, keeping persisted option values and user content unchanged to preserve shared data.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.

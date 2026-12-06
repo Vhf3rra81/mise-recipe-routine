@@ -1,5 +1,5 @@
 import { useTranslation } from "./use-language";
-import { productKey, ruleUnits, type ProductRule } from "./domain";
+import { productKey, ruleUnits, purchaseUnits, recipeUnitLabel, purchaseContent, exactQuantity, type ProductRule } from "./domain";
 
 export const emptyRule = (): ProductRule => ({ unit: "kg", minUse: "", pack: "", fraction: true });
 
@@ -27,7 +27,7 @@ export function ProductRules({
         return (
           <div className="product-rule" key={k}>
             <strong>{name}</strong>
-            <label>{tr("Unidade de cálculo")}<select value={r.unit} onChange={(e) => set(k, { unit: e.target.value as ProductRule["unit"] })}>
+            <label>{tr("Unidade de cálculo")}<select aria-label={tr("Unidade de cálculo")} value={r.unit} onChange={(e) => set(k, { unit: e.target.value as ProductRule["unit"] })}>
                 {ruleUnits.map((u) => (
                   <option key={u} value={u}>
                     {u === "un" ? tr("unidade") : u}
@@ -35,10 +35,21 @@ export function ProductRules({
                 ))}
               </select>
             </label>
-            <label>{tr("Mínimo retirável")}<input inputMode="decimal" value={r.minUse} placeholder={tr("ex.: 300")} onChange={(e) => set(k, { minUse: e.target.value })} />
+            <label>{tr("Unidade de compra")}<select aria-label={tr("Unidade de compra")} value={r.packUnit ?? ""} onChange={(e) => set(k, { packUnit: e.target.value })}>
+              <option value="">{tr("Por definir")}</option>
+              {purchaseUnits.map((u) => <option key={u} value={u}>{tr(recipeUnitLabel(u))}</option>)}
+            </select></label>
+            <label>{tr("Preço por unidade de compra (€)")}<input inputMode="decimal" value={r.price ?? ""} onChange={(e) => set(k, { price: e.target.value })} /></label>
+            <label>{tr("Mínimo retirável")} ({recipeUnitLabel(r.unit)})<input inputMode="decimal" value={r.minUse} placeholder={tr("ex.: 300")} onChange={(e) => set(k, { minUse: e.target.value })} />
             </label>
-            <label>{tr("Embalagem de compra")}<input inputMode="decimal" value={r.pack} placeholder={tr("ex.: 1")} onChange={(e) => set(k, { pack: e.target.value })} />
+            <label>{tr("Embalagem de compra")} ({recipeUnitLabel(r.unit)})<input inputMode="decimal" disabled={ruleUnits.some((u) => u === r.packUnit)} value={ruleUnits.some((u) => u === r.packUnit) ? (purchaseContent(r) ?? "") : r.pack} placeholder={tr("ex.: 1")} onChange={(e) => set(k, { pack: e.target.value })} />
             </label>
+            <label>{tr("Equivalência de 1 Unid (opcional)")}<input inputMode="decimal" value={r.perUnit ?? ""} onChange={(e) => set(k, { perUnit: e.target.value })} /></label>
+            <label>{tr("Unidade da equivalência")}<select aria-label={tr("Unidade da equivalência")} value={r.perUnitUnit ?? ""} onChange={(e) => set(k, { perUnitUnit: e.target.value as NonNullable<ProductRule["perUnitUnit"]> })}>
+              <option value="">—</option>
+              {ruleUnits.filter((u) => u !== "un").map((u) => <option value={u} key={u}>{recipeUnitLabel(u)}</option>)}
+            </select></label>
+            {purchaseContent(r) ? <span className="hint product-conversion">1 {tr(recipeUnitLabel(r.packUnit || "embalagem"))} = {exactQuantity(purchaseContent(r) ?? 0)} {recipeUnitLabel(r.unit)}</span> : null}
             <label className="product-rule-check">
               <input type="checkbox" checked={r.fraction} onChange={(e) => set(k, { fraction: e.target.checked })} />{tr("Permite fração da embalagem")}</label>
           </div>

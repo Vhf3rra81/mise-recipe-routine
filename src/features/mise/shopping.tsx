@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Printer, ShoppingBasket, ArrowRight, PackagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { today, monday, addDays, formatDate, shopping, quantity, purchaseFor, ruleIncompatible, productKey, purchaseInNeedUnit } from "./domain";
+import { today, monday, addDays, formatDate, shopping, exactQuantity, recipeUnitLabel, purchaseFor, ruleIncompatible, productKey, purchaseInNeedUnit, money, ingredientCost } from "./domain";
 import type { ProductRule } from "./domain";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
@@ -58,6 +58,7 @@ export function Shopping() {
                 <th>{tr("PRODUTO")}</th>
                 <th>{tr("NECESSIDADE")}</th>
                 <th>{tr("A COMPRAR")}</th>
+                <th>{tr("CUSTO DA NECESSIDADE")}</th>
               </tr>
             </thead>
             <tbody>
@@ -67,11 +68,12 @@ export function Shopping() {
                     <strong>{r.product}</strong>
                   </td>
                   <td>
-                    {quantity(r.amount)} {r.unit}
+                    {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}
                   </td>
                   <td>
                     <PurchaseCell need={r.amount} unit={r.unit} rule={data.products?.[productKey(r.product)]} />
                   </td>
+                  <td>{(() => { const cost = ingredientCost({ id: "", product: r.product, quantity: String(r.amount), unit: r.unit }, data.products?.[productKey(r.product)]); return cost === null ? "—" : money(cost); })()}</td>
                 </tr>
               ))}
             </tbody>
@@ -101,17 +103,17 @@ function PurchaseCell({ need, unit, rule }: { need: number; unit: string; rule: 
       <span className="hint">
         {ruleIncompatible(unit, rule)
           ? tr("Unidade da regra ({0}) diferente da ficha ({1})", [rule?.unit === "un" ? "Unid" : rule?.unit ?? "", unit === "un" ? "Unid" : unit])
-          : tr("Sem regra na ficha")}
+          : rule?.packUnit ? tr("Conteúdo da compra por definir") : tr("Sem regra na ficha")}
       </span>
     );
   return (
     <span>
       <strong>
-        {quantity(p.amount)} {p.unit}
+        {rule?.packUnit && p.packs !== undefined ? `${exactQuantity(p.packs)} ${tr(recipeUnitLabel(rule.packUnit))}` : `${exactQuantity(p.amount)} ${recipeUnitLabel(p.unit)}`}
       </strong>
       {p.packs ? (
         <span className="hint">
-          {" "}· {quantity(p.packs)}{tr(" emb. de ")}{quantity(p.pack ?? 0)} {p.unit}
+          {" "}· {rule?.packUnit ? `${exactQuantity(p.amount)} ${recipeUnitLabel(p.unit)}` : `${exactQuantity(p.packs)}${tr(" emb. de ")}${exactQuantity(p.pack ?? 0)} ${recipeUnitLabel(p.unit)}`}
         </span>
       ) : null}
     </span>

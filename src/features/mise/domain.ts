@@ -49,8 +49,13 @@ export type ProductRule = {
   minUse: string;
   pack: string;
   fraction: boolean;
+  packUnit?: string;
+  price?: string;
+  perUnit?: string;
+  perUnitUnit?: "g" | "kg" | "ml" | "L";
 };
 export const ruleUnits = ["g", "kg", "ml", "L", "un"] as const;
+export const purchaseUnits = ["embalagem", "garrafa", "saco", "caixa", "lata", "kg", "L", "un"] as const;
 export const productKey = (product: string) => product.trim().toLocaleLowerCase("pt-PT");
 /** Arredonda ao inteiro mais próximo: 0,5 ou mais sobe, abaixo de 0,5 desce. */
 export function roundHalfUp(n: number) {
@@ -60,36 +65,72 @@ const baseFactor: Record<string, { dim: string; f: number }> = {
   g: { dim: "m", f: 1 }, kg: { dim: "m", f: 1000 },
   ml: { dim: "v", f: 1 }, L: { dim: "v", f: 1000 }, un: { dim: "u", f: 1 },
 };
+/** Cross-dimension conversion requires an explicit product equivalence per counted unit. */
+export function convertMeasure(amount: number, fromUnit: string, toUnit: string, rule?: ProductRule): number | null {
+  const from = baseFactor[fromUnit];
+  const to = baseFactor[toUnit];
+  if (!from || !to || !Number.isFinite(amount)) return null;
+  if (from.dim === to.dim) return amount * from.f / to.f;
+  const each = decimal(rule?.perUnit ?? "");
+  const factor = baseFactor[rule?.perUnitUnit ?? ""];
+  if (!each || !factor) return null;
+  if (from.dim === "u" && factor.dim === to.dim) return amount * each * factor.f / to.f;
+  if (to.dim === "u" && factor.dim === from.dim) return amount * from.f / (each * factor.f);
+  return null;
+}
+export function exactQuantity(n: number) {
+  return new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: 12 }).format(n);
+}
+export function money(n: number) {
+  return new Intl.NumberFormat(getLanguage(), { style: "currency", currency: "EUR" }).format(n);
+}
+export function purchaseContent(rule: ProductRule): number | null {
+  const measured = baseFactor[rule.packUnit ?? ""];
+  if (measured) return convertMeasure(1, rule.packUnit ?? "", rule.unit, rule);
+  return decimal(rule.pack);
+}
+export function ingredientCost(ingredient: Ingredient, rule?: ProductRule): number | null {
+  const i = normalizeIngredient(ingredient);
+  const amount = decimal(i.quantity);
+  const price = rule?.price?.trim().replace(",", ".");
+  if (!rule || !amount || !price || !/^\d+(\.\d+)?$/.test(price)) return null;
+  const content = purchaseContent(rule);
+  const used = convertMeasure(amount, i.unit, rule.unit, rule);
+  return content && used !== null ? used / content * Number(price) : null;
+}
+export function recipeCost(recipe: Recipe, products: Record<string, ProductRule> = {}) {
+  const rows = recipe.ingredients.map((i) => ingredientCost(i, products[productKey(i.product)]));
+  const complete = rows.length > 0 && rows.every((n) => n !== null);
+  const total = complete ? rows.reduce<number>((sum, n) => sum + (n ?? 0), 0) : null;
+  const base = decimal(recipe.yield);
+  return { total, perPerson: total !== null && base ? total / base : null };
+}
 export type Purchase = { amount: number; unit: string; packs?: number; pack?: number };
 /**
  * Quantidade a comprar a partir da necessidade real, segundo a regra do produto.
  * Converte para a unidade base (g/ml/un), aplica mínimo retirável ou embalagens inteiras
- * e devolve o resultado na unidade de cálculo do produto, arredondado ao inteiro.
+ * e devolve o conteúdo real e o número de unidades de compra, sem arredondamento global.
  */
 export function purchaseFor(need: number, needUnit: string, rule?: ProductRule): Purchase | null {
   if (!rule) return null;
-  const from = baseFactor[needUnit];
-  const to = baseFactor[rule.unit];
-  if (!from || !to || from.dim !== to.dim) return null;
-  const base = need * from.f;
-  const pack = (decimal(rule.pack) ?? 0) * to.f;
-  const min = (decimal(rule.minUse) ?? 0) * to.f;
+  const converted = convertMeasure(need, needUnit, rule.unit, rule);
+  if (converted === null || need <= 0) return null;
+  const pack = purchaseContent(rule) ?? 0;
+  if (rule.packUnit && !pack) return null;
+  const min = decimal(rule.minUse) ?? 0;
+  const base = converted;
   if (pack && !rule.fraction) {
     const packs = Math.ceil(base / pack - 1e-9);
-    return { amount: Math.round(((packs * pack) / to.f) * 1e6) / 1e6, unit: rule.unit, packs, pack: pack / to.f };
+    return { amount: packs * pack, unit: rule.unit, packs, pack };
   }
   const step = min || 0;
   const buy = step ? Math.ceil(base / step - 1e-9) * step : base;
-  // Integer rounding applies only without pack or minimum, and never turns a real need into 0.
-  const exact = Math.round((buy / to.f) * 1e6) / 1e6;
-  const amount = pack || step ? exact : roundHalfUp(exact) || exact;
-  return pack ? { amount, unit: rule.unit, packs: Math.round((buy / pack) * 100) / 100, pack: pack / to.f } : { amount, unit: rule.unit };
+  const amount = buy;
+  return pack ? { amount, unit: rule.unit, packs: buy / pack, pack } : { amount, unit: rule.unit };
 }
 /** True when a rule exists but its unit measures something else (e.g. Kg in the recipe, Unid in the rule). */
 export function ruleIncompatible(needUnit: string, rule?: ProductRule) {
-  const from = baseFactor[needUnit];
-  const to = rule && baseFactor[rule.unit];
-  return Boolean(from && to && from.dim !== to.dim);
+  return Boolean(rule && convertMeasure(1, needUnit, rule.unit, rule) === null);
 }
 export type StockEntry = { id: string; product: string; unit: string; amount: number; date: string };
 export const emptyData: Data = { recipes: [], tasks: [], productions: [], people: {}, stock: [] };
@@ -147,7 +188,7 @@ export function quantity(n: number) {
     Math.round(n * 10 + 1e-9) / 10,
   );
 }
-export const recipeUnits = ["kg", "L", "un"] as const;
+export const recipeUnits = ["g", "kg", "ml", "L", "un"] as const;
 export function recipeUnitLabel(unit: string) {
   return unit === "kg" ? "Kg" : unit === "un" ? "Unid" : unit;
 }
@@ -162,14 +203,8 @@ export function normalizeIngredient(ingredient: Ingredient): Ingredient {
     return { ...ingredient, unit: "un" };
   const smallMass = ["g", "grama", "gramas"];
   const smallVolume = ["ml", "mililitro", "mililitros"];
-  const amount = decimal(ingredient.quantity);
-  if (amount && (smallMass.includes(unit) || smallVolume.includes(unit))) {
-    return {
-      ...ingredient,
-      quantity: String(amount / 1000).replace(".", ","),
-      unit: smallMass.includes(unit) ? "kg" : "L",
-    };
-  }
+  if (smallMass.includes(unit)) return { ...ingredient, unit: "g" };
+  if (smallVolume.includes(unit)) return { ...ingredient, unit: "ml" };
   return ingredient;
 }
 export function standardIngredientUnit(ingredient: Ingredient) {
@@ -302,14 +337,14 @@ export function shopping(data: Data, start: string, end: string) {
         });
         continue;
       }
-      const unit = ingredient.unit;
+      const unit = ingredient.unit === "g" ? "kg" : ingredient.unit === "ml" ? "L" : ingredient.unit;
       const key = `${ingredient.product.trim().toLocaleLowerCase("pt-PT")}|${unit}`;
       const row = map.get(key) ?? {
         product: ingredient.product.trim(),
         unit,
         amount: 0,
       };
-      row.amount += (amount * people) / base;
+      row.amount += (convertMeasure(amount, ingredient.unit, unit) ?? amount) * people / base;
       map.set(key, row);
     }
   }
@@ -341,6 +376,11 @@ const stockKey = (product: string, unit: string) =>
  */
 export function inventory(data: Data, until: string) {
   const map = new Map<string, ShoppingRow>();
+  const canonical = (unit: string) => unit === "g" ? "kg" : unit === "ml" ? "L" : unit;
+  const stockUnit = (product: string, unit: string) => {
+    const rule = data.products?.[productKey(product)];
+    return canonical(rule && convertMeasure(1, unit, rule.unit, rule) !== null ? rule.unit : unit);
+  };
   const add = (product: string, unit: string, amount: number) => {
     const k = stockKey(product, unit);
     const row = map.get(k) ?? { product: product.trim(), unit, amount: 0 };
@@ -349,22 +389,28 @@ export function inventory(data: Data, until: string) {
   };
   for (const e of data.stock ?? []) {
     if (!e.product.trim() || !(e.amount > 0)) continue;
-    add(e.product, e.unit, e.amount);
+    if (e.date > until) continue;
+    const unit = stockUnit(e.product, e.unit);
+    add(e.product, unit, convertMeasure(e.amount, e.unit, unit, data.products?.[productKey(e.product)]) ?? e.amount);
   }
   // Only consumption on or after a product's first stock entry is deducted.
   const starts = new Map<string, string>();
   for (const e of data.stock ?? []) {
     if (!e.product.trim() || !(e.amount > 0)) continue;
-    const k = stockKey(e.product, e.unit);
+    if (e.date > until) continue;
+    const k = stockKey(e.product, stockUnit(e.product, e.unit));
     const s = starts.get(k);
     if (!s || e.date < s) starts.set(k, e.date);
   }
   for (const start of new Set(starts.values())) {
     if (start > until) continue;
     for (const u of shopping(data, start, until).rows) {
-      const k = stockKey(u.product, u.unit);
-      const row = map.get(k);
-      if (row && starts.get(k) === start) row.amount -= u.amount;
+      const rule = data.products?.[productKey(u.product)];
+      const target = [...map.entries()].find(([k, row]) => productKey(row.product) === productKey(u.product) && starts.get(k) === start && convertMeasure(u.amount, u.unit, row.unit, rule) !== null);
+      if (target) {
+        const [, row] = target;
+        row.amount -= convertMeasure(u.amount, u.unit, row.unit, rule) ?? 0;
+      }
     }
   }
   return [...map.values()]
@@ -374,7 +420,5 @@ export function inventory(data: Data, until: string) {
 /** Quantidade «A comprar» expressa na unidade da necessidade (kg/L); sem regra, a necessidade real. */
 export function purchaseInNeedUnit(data: Data, row: ShoppingRow): number {
   const p = purchaseFor(row.amount, row.unit, data.products?.[productKey(row.product)]);
-  const from = baseFactor[p?.unit ?? ""];
-  const to = baseFactor[row.unit];
-  return p && from && to ? (p.amount * from.f) / to.f : row.amount;
+  return p ? convertMeasure(p.amount, p.unit, row.unit, data.products?.[productKey(row.product)]) ?? row.amount : row.amount;
 }

@@ -4,7 +4,7 @@ import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMise } from "./store";
-import { today, formatDate, decimal, sections, taskIngredients, quantity, withDailyPeople, type Task } from "./domain";
+import { today, formatDate, decimal, sections, taskIngredients, exactQuantity, recipeUnitLabel, withDailyPeople, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
 const DRAFT_KEY = "mise-task-draft";
 function blank(date: string): Task {
@@ -164,7 +164,7 @@ export function Tasks() {
                         {t.recipeId && <ul className="mise-ingredients">
                           {taskIngredients(data, t)?.rows.map((row, index) => <li key={index}>
                             <span>{row.product}</span>
-                            <strong>{row.amount !== null ? `${quantity(row.amount)} ${row.unit}` : tr("por definir")}</strong>
+                            <strong>{row.amount !== null ? `${exactQuantity(row.amount)} ${recipeUnitLabel(row.unit)}` : tr("por definir")}</strong>
                           </li>)}
                         </ul>}
                         <p>{t.notes || tr("Sem notas adicionais.")}</p>

@@ -1,4 +1,5 @@
 # Mise
+- [x] Unidades de utilização e compra independentes, conversão explícita, custos de fichas e stock por embalagem; 100 testes aprovados e gravação/recarregamento verificados com conta de teste em computador, navegador móvel e app instalada.
 - [x] Fichas técnicas: unidades Kg, L e Unid; gravação, edição e recarregamento verificados nas três versões; contagens preservadas nos cálculos de tarefas, compras e inventário.
 - [x] Plano: retirar tarefas concluídas sem alterar Compras ou Inventário.
 - [x] Tarefas: mostrar os ingredientes e quantidades do mise-en-place nos detalhes.

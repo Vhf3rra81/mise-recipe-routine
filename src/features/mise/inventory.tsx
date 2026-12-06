@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { Boxes, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { decimal, inventory, quantity, today, type ShoppingRow } from "./domain";
+import { decimal, inventory, exactQuantity, today, convertMeasure, purchaseContent, productKey, recipeUnitLabel, type ShoppingRow } from "./domain";
 import { Shell, PageHeading, Empty, Modal } from "./shared";
 
 /** Introduzir stock a partir da lista de compras da semana: cada produto recebe a quantidade recebida. */
@@ -19,21 +19,48 @@ export function StockDialog({
   rows: ShoppingRow[];
 }) {
   const tr = useTranslation();
-  const { save } = useMise();
+  const { save, data } = useMise();
   const [values, setValues] = useState<Record<string, string>>({});
+  const [units, setUnits] = useState<Record<string, string>>({});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (open)
-      setValues(Object.fromEntries(rows.map((r) => [`${r.product}|${r.unit}`, String(Math.round(r.amount * 1e6) / 1e6).replace(".", ",")])));
+    if (open) {
+      setError("");
+      const nextUnits: Record<string, string> = {};
+      setValues(Object.fromEntries(rows.map((r) => {
+        const rule = data.products?.[productKey(r.product)];
+        const content = rule && purchaseContent(rule);
+        const converted = rule && content ? convertMeasure(r.amount, r.unit, rule.unit, rule) : null;
+        const packaged = Boolean(rule?.packUnit && content && converted !== null);
+        const k = `${r.product}|${r.unit}`;
+        nextUnits[k] = packaged ? "purchase" : r.unit;
+        const amount = packaged && content ? (converted ?? 0) / content : r.amount;
+        return [k, String(Number(amount.toPrecision(12))).replace(".", ",")];
+      })));
+      setUnits(nextUnits);
+    }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   async function submit() {
+    if (busy) return;
     const date = today();
+    let invalid = false;
     const entries = rows.flatMap((r) => {
       const input = (values[`${r.product}|${r.unit}`] ?? "").replace(/\s/g, "");
       const amount = decimal(getLanguage() === "en" ? input.replace(/,/g, "") : input);
-      return amount ? [{ id: crypto.randomUUID(), product: r.product, unit: r.unit, amount, date }] : [];
+      if (!input || Number(input.replace(",", ".")) === 0) return [];
+      if (!amount) { invalid = true; return []; }
+      const rule = data.products?.[productKey(r.product)];
+      const content = rule && purchaseContent(rule);
+      const received = units[`${r.product}|${r.unit}`] === "purchase" ? (rule && content ? convertMeasure(amount * content, rule.unit, r.unit, rule) : null) : amount;
+      if (received === null) { invalid = true; return []; }
+      return [{ id: crypto.randomUUID(), product: r.product, unit: r.unit, amount: received, date }];
     });
+    if (invalid) { setError(tr("Indique uma quantidade válida e a conversão da compra.")); return; }
     if (!entries.length) return onClose();
+    setBusy(true);
     const ok = await save((d) => ({ ...d, stock: [...(d.stock ?? []), ...entries] }));
+    setBusy(false);
     if (ok) onClose();
   }
   return (
@@ -48,7 +75,7 @@ export function StockDialog({
           {rows.map((r) => {
             const k = `${r.product}|${r.unit}`;
             return (
-              <label key={k} className="stock-row">
+              <div key={k} className="stock-row">
                 <span>{r.product}</span>
                 <input
                   inputMode="decimal"
@@ -56,13 +83,28 @@ export function StockDialog({
                   value={values[k] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
                 />
-                <span className="hint">{r.unit}</span>
-              </label>
+                <select aria-label={tr("Unidade de stock de {0}", [r.product])} value={units[k] ?? r.unit} onChange={(e) => {
+                  const next = e.target.value;
+                  const rule = data.products?.[productKey(r.product)];
+                  const content = rule && purchaseContent(rule);
+                  const amount = decimal(values[k] ?? "");
+                  if (amount && rule && content) {
+                    const physical = units[k] === "purchase" ? convertMeasure(amount * content, rule.unit, r.unit, rule) : amount;
+                    const converted = physical === null ? null : next === "purchase" ? (convertMeasure(physical, r.unit, rule.unit, rule) ?? 0) / content : physical;
+                    if (converted !== null) setValues((v) => ({ ...v, [k]: String(Number(converted.toPrecision(12))).replace(".", ",") }));
+                  }
+                  setUnits((u) => ({ ...u, [k]: next }));
+                }}>
+                  <option value={r.unit}>{recipeUnitLabel(r.unit)}</option>
+                  {data.products?.[productKey(r.product)]?.packUnit && <option value="purchase">{tr(recipeUnitLabel(data.products?.[productKey(r.product)]?.packUnit ?? ""))}</option>}
+                </select>
+              </div>
             );
           })}
+          {error && <p className="warning" role="alert">{error}</p>}
           <div className="form-actions">
             <Button variant="outline" onClick={onClose}>{tr("Cancelar")}</Button>
-            <Button onClick={submit}>{tr("Guardar stock")}</Button>
+            <Button disabled={busy} onClick={submit}>{busy ? tr("A guardar…") : tr("Guardar stock")}</Button>
           </div>
         </div>
       ) : (
@@ -100,7 +142,7 @@ export function Inventory() {
                     <strong>{r.product}</strong>
                   </td>
                   <td>
-                    {quantity(r.amount)} {r.unit}
+                    {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}
                   </td>
                 </tr>
               ))}

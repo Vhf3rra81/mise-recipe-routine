@@ -49,7 +49,10 @@ it("shows the same scaled ingredients as mise-en-place in the expanded task", ()
   mocks.tasks = [{ id: "t", name: "Preparar arroz", date: today(), shift: "Manhã", time: "", type: "Preparação", notes: "", recipeId: "recipe-1", people: "10" }];
   render(<Tasks />);
   fireEvent.click(screen.getByRole("button", { name: /Preparar arroz/ }));
-  expect(screen.getByText("2 kg")).toBeInTheDocument();
+  const task = mocks.tasks[0];
+  if (!task) throw new Error("Missing task");
+  expect(task.people).toBe("10");
+  expect(screen.getByText("2 Kg")).toBeInTheDocument();
 });
 
 it("marks only the selected task completed and allows returning it to pending", async () => {
