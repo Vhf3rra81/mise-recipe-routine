@@ -23,7 +23,7 @@ export function StockDialog({
   const [values, setValues] = useState<Record<string, string>>({});
   useEffect(() => {
     if (open)
-      setValues(Object.fromEntries(rows.map((r) => [`${r.product}|${r.unit}`, quantity(r.amount)])));
+      setValues(Object.fromEntries(rows.map((r) => [`${r.product}|${r.unit}`, String(Math.round(r.amount * 1e6) / 1e6).replace(".", ",")])));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   async function submit() {
     const date = today();

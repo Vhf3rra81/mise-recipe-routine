@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   shopping,
+  inventory,
   decimal,
   quantity,
   monday,
@@ -91,6 +92,14 @@ describe("Ingredientes em caixas de texto", () => {
   });
 });
 describe("Regras de compras da Mise", () => {
+  it("o stock só desconta consumos desde a data de entrada", () => {
+    const data = fixture();
+    data.stock = [{ id: "s", product: "Arroz", unit: "kg", amount: 10, date: "2026-11-30" }];
+    expect(inventory(data, "2026-11-30").find((r) => r.product === "Arroz")?.amount).toBe(10);
+  });
+  it("mostra pequenas quantidades sem as transformar em 0", () => {
+    expect(quantity(0.02)).not.toBe("0");
+  });
   it("calcula quantidade da ficha × pessoas / rendimento, não uma porção fixa", () => {
     const result = shopping(fixture(), "2026-11-28", "2026-11-28");
     expect(result.rows.find((r) => r.product === "Arroz")?.amount).toBe(3);
@@ -220,7 +229,7 @@ describe("Unidades de ingredientes", () => {
     const item = normalizeIngredient({ id: "a", product: "Sal", quantity: "0,5", unit: "g" });
     expect(item.unit).toBe("kg");
     expect(decimal(item.quantity)).toBe(0.0005);
-    expect(quantity(0.0005)).toBe("0");
+    expect(quantity(0.0005)).not.toBe("0");
   });
   it("regista líquidos em L, incluindo a grafia e conversão de ml", () => {
     const items = ingredientsFromText({

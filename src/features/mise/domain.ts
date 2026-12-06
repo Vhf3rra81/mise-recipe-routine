@@ -131,6 +131,9 @@ export function decimal(value: string): number | null {
 }
 /** Valores apresentados: uma casa decimal (segunda casa ≥ 5 sobe, < 5 desce). */
 export function quantity(n: number) {
+  // Tiny non-zero amounts keep two significant digits instead of showing "0".
+  if (n !== 0 && Math.abs(n) < 0.05)
+    return new Intl.NumberFormat(getLanguage(), { maximumSignificantDigits: 2 }).format(n);
   return new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: 1 }).format(
     Math.round(n * 10 + 1e-9) / 10,
   );
@@ -333,14 +336,21 @@ export function inventory(data: Data, until: string) {
     if (!e.product.trim() || !(e.amount > 0)) continue;
     add(e.product, e.unit, e.amount);
   }
-  const dates = data.tasks.filter((t) => t.recipeId && t.date <= until).map((t) => t.date);
-  const earliest = [...dates, ...(data.stock ?? []).map((e) => e.date)].reduce(
-    (m, d) => (d < m ? d : m),
-    until,
-  );
-  for (const u of shopping(data, earliest, until).rows) {
-    const row = map.get(stockKey(u.product, u.unit));
-    if (row) row.amount -= u.amount;
+  // Only consumption on or after a product's first stock entry is deducted.
+  const starts = new Map<string, string>();
+  for (const e of data.stock ?? []) {
+    if (!e.product.trim() || !(e.amount > 0)) continue;
+    const k = stockKey(e.product, e.unit);
+    const s = starts.get(k);
+    if (!s || e.date < s) starts.set(k, e.date);
+  }
+  for (const start of new Set(starts.values())) {
+    if (start > until) continue;
+    for (const u of shopping(data, start, until).rows) {
+      const k = stockKey(u.product, u.unit);
+      const row = map.get(k);
+      if (row && starts.get(k) === start) row.amount -= u.amount;
+    }
   }
   return [...map.values()]
     .map((r) => ({ ...r, amount: Math.max(0, Math.round(r.amount * 1e6) / 1e6) }))

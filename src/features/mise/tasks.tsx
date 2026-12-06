@@ -197,7 +197,8 @@ export function Tasks() {
             onSubmit={async (e) => {
               e.preventDefault();
               const existing = data.tasks.some((task) => task.id === draft.id);
-              const savedDraft = !existing && assumePeople ? withDailyPeople(data, draft) : draft;
+              const needsPeople = existing && draft.recipeId && !Number.isInteger(decimal(draft.people ?? "") ?? 0.5);
+              const savedDraft = (!existing && assumePeople) || needsPeople ? withDailyPeople(data, draft) : draft;
               if (!existing && !assumePeople && draft.recipeId) {
                 setPeopleError(tr("Confirme o número de pessoas do plano diário."));
                 return;
