@@ -1,4 +1,5 @@
 # Mise
+- [x] Compras: apresentar a compra em Unid como unidades inteiras; 34 testes aprovados e verificação nas três versões, mantendo necessidade, outras unidades e precisão do stock.
 - [x] Editar ficha: identificação, ingredientes com resumo/adição e regras de compra separados; restantes campos preservados e gravação verificada nas três versões.
 - [x] Unidades de utilização e compra independentes, conversão explícita, custos de fichas e stock por embalagem; 100 testes aprovados e gravação/recarregamento verificados com conta de teste em computador, navegador móvel e app instalada.
 - [x] Fichas técnicas: unidades Kg, L e Unid; gravação, edição e recarregamento verificados nas três versões; contagens preservadas nos cálculos de tarefas, compras e inventário.

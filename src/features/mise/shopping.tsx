@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
 import { today, monday, addDays, formatDate, shopping, shoppingQuantity, recipeUnitLabel, purchaseFor, ruleIncompatible, productKey, purchaseInNeedUnit, money, ingredientCost } from "./domain";
 import type { ProductRule } from "./domain";
+import { purchaseDisplay } from "./purchase-display";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
 import { StockDialog } from "./inventory";
@@ -106,12 +107,13 @@ function PurchaseCell({ need, unit, rule }: { need: number; unit: string; rule: 
           : rule?.packUnit ? tr("Conteúdo da compra por definir") : tr("Sem regra na ficha")}
       </span>
     );
+  const display = purchaseDisplay(p, rule);
   return (
     <span>
       <strong>
-        {rule?.packUnit && p.packs !== undefined ? `${shoppingQuantity(p.packs)} ${tr(recipeUnitLabel(rule.packUnit))}` : `${shoppingQuantity(p.amount)} ${recipeUnitLabel(p.unit)}`}
+        {shoppingQuantity(display.amount)} {display.isCount ? tr("Unid").toLowerCase() : tr(recipeUnitLabel(display.unit))}
       </strong>
-      {p.packs ? (
+      {p.packs && !display.isCount ? (
         <span className="hint">
           {" "}· {rule?.packUnit ? `${shoppingQuantity(p.amount)} ${recipeUnitLabel(p.unit)}` : `${shoppingQuantity(p.packs)}${tr(" emb. de ")}${shoppingQuantity(p.pack ?? 0)} ${recipeUnitLabel(p.unit)}`}
         </span>
