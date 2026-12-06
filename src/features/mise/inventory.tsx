@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
 import { decimal, inventory, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, convertMeasure, purchaseContent, productKey, recipeUnitLabel, type ShoppingRow } from "./domain";
 import { Shell, PageHeading, Empty, Modal } from "./shared";
+import { purchaseDisplay } from "./purchase-display";
 
 /** Introduzir stock a partir da lista de compras da semana: cada produto recebe a quantidade recebida. */
 export function StockDialog({
@@ -137,6 +138,7 @@ export function Inventory() {
               {rows.map((r) => {
                 const rule = data.products?.[productKey(r.product)];
                 const purchase = stockInPurchaseUnit(r.amount, r.unit, rule);
+                const display = purchaseDisplay(purchase ?? { amount: r.amount, unit: r.unit });
                 return (
                 <tr key={`${r.product}|${r.unit}`}>
                   <td>
@@ -145,12 +147,12 @@ export function Inventory() {
                   <td>
                     {purchase ? (
                       <>
-                        <strong>{shoppingQuantity(purchase.amount)} {tr(recipeUnitLabel(purchase.unit))}</strong>
-                        <span className="hint"> · {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}</span>
+                        <strong>{shoppingQuantity(display.amount)} {display.isCount ? tr("Unid").toLowerCase() : tr(recipeUnitLabel(display.unit))}</strong>
+                        {!display.isCount && <span className="hint"> · {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}</span>}
                       </>
                     ) : (
                       <>
-                        {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}
+                        {display.isCount ? `${shoppingQuantity(display.amount)} ${tr("Unid").toLowerCase()}` : `${exactQuantity(r.amount)} ${recipeUnitLabel(r.unit)}`}
                         {rule?.packUnit && <span className="hint"> · {tr("Conteúdo da compra por definir")}</span>}
                       </>
                     )}

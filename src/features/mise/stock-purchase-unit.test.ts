@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { inventory, stockInPurchaseUnit, type Data, type ProductRule } from "./domain";
+import { purchaseDisplay } from "./purchase-display";
 
 const oil: ProductRule = { unit: "ml", packUnit: "garrafa", pack: "750", minUse: "", fraction: false };
 describe("Stock na unidade de compra", () => {
+  it.each([1, 2, 3])("apresenta %i unidades inteiras no stock", (amount) => {
+    const stock = stockInPurchaseUnit(amount, "un", { ...oil, unit: "un", packUnit: "un", packContent: "1" });
+    if (!stock) throw new Error("Stock não convertido");
+    expect(purchaseDisplay(stock).amount).toBe(amount);
+  });
+  it("aplica a apresentação inteira ao stock comprado à unidade sem alterar o saldo físico", () => {
+    const stock = stockInPurchaseUnit(0.65, "kg", { ...oil, unit: "kg", packUnit: "un", packContent: "0.75" });
+    if (!stock) throw new Error("Stock não convertido");
+    const before = { ...stock };
+    expect(purchaseDisplay(stock).amount).toBe(1);
+    expect(stock.amount).toBeCloseTo(0.65 / 0.75, 12);
+    expect(stock).toEqual(before);
+  });
   it("apresenta 1,5 L como duas garrafas de 750 ml", () => {
     expect(stockInPurchaseUnit(1.5, "L", oil)).toEqual({ amount: 2, unit: "garrafa" });
   });
