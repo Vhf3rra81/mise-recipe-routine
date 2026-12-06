@@ -12,6 +12,8 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { adminSessionActive } from "./admin-session";
+import { signInWithUsername } from "./username.functions";
+import { isEmailLogin } from "./username";
 
 const TRIAL_KEY = "mise-trial";
 type Auth = {
@@ -187,7 +189,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setTrial(true);
     },
     async signIn(email, password) {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      let error: { message: string } | null = null;
+      if (isEmailLogin(email)) {
+        ({ error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }));
+      } else {
+        try {
+          const r = await signInWithUsername({ data: { username: email.trim(), password } });
+          if (!r.ok) error = { message: "invalid login" };
+          else ({ error } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token }));
+        } catch { error = { message: "invalid login" }; }
+      }
       if (!error) {
         window.sessionStorage.removeItem(TRIAL_KEY);
         await validateSession();

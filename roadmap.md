@@ -3,7 +3,8 @@
 - [x] Tarefas: mostrar os ingredientes e quantidades do mise-en-place nos detalhes.
 - [x] Abas: fixar no fundo também no navegador do telemóvel; verificar três versões.
 - [x] Pessoas: definir no plano diário e pedir para assumir nas novas tarefas; preservar cálculos anteriores.
-- [ ] Login por username e perfis de secção — aguarda duas respostas: acessos por equipa ou globais, e se as contas mantêm e-mail; nunca guardar palavras-passe em texto simples.
+- [x] Perfis de secção por equipa (código + secção + palavra-passe gerada, mostrada uma vez).
+- [x] Username nas contas atuais, mantendo o e-mail para confirmação e recuperação.
 - [x] IA: assistente de cozinha sem alterações automáticas aos dados.
 - [x] Idioma automático: português, inglês e espanhol; interface, datas e voz adaptadas sem alterar os conteúdos guardados; 68 testes e gravação de tarefas verificados com conta temporária nas três versões.
 - [x] Tarefas: opção reversível de conclusão nos detalhes que expandem; gravação e recarregamento verificados com conta temporária no computador, telemóvel e app instalada.

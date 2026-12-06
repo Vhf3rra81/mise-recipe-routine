@@ -57,6 +57,13 @@
       "when": 1796120057387,
       "tag": "0007_admin_list_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796546915183,
+      "tag": "0008_usernames",
+      "breakpoints": true
     }
   ]
 }

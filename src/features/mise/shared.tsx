@@ -43,11 +43,14 @@ import kitchen from "@/assets/kitchen.jpg";
 import tasksArt from "@/assets/tasks.jpg";
 import recipesArt from "@/assets/recipes.jpg";
 import shoppingArt from "@/assets/shopping.jpg";
-import { formatDate, today } from "./domain";
+import { formatDate, today, sections as sectionNames } from "./domain";
 import { useMise } from "./store";
 import { VoiceInput, type VoiceControlProps } from "./voice-input";
 import { VoiceCommandButton } from "./voice-command-button";
 import { KitchenAssistant } from "./assistant";
+import { useServerFn } from "@tanstack/react-start";
+import { issueSectionAccounts } from "./section-accounts.functions";
+import { usernamePattern } from "./username";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
   { to: "/tarefas", label: "Tarefas diárias", shortLabel: "Tarefas", icon: ClipboardList },
@@ -157,12 +160,15 @@ function ProfilePanel({ open, onClose }: { open: boolean; onClose: () => void })
   const [last, setLast] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [username, setUsername] = useState("");
   useEffect(() => {
     if (!open) return;
     const parts = auth.name.includes("@") ? [] : auth.name.split(" ");
     setFirst(auth.firstName || parts[0] || "");
     setLast(auth.lastName || parts.slice(1).join(" "));
     setMsg("");
+    if (auth.user) void supabase.from("usernames").select("username").eq("user_id", auth.user.id).maybeSingle()
+      .then(({ data }) => setUsername(data?.username ?? ""));
   }, [open]);
   return (
     <Modal open={open} onClose={onClose} title={tr("Perfil")} description={tr("Altere o nome e o apelido da sua conta.")}>
@@ -171,7 +177,13 @@ function ProfilePanel({ open, onClose }: { open: boolean; onClose: () => void })
           e.preventDefault();
           if (!first.trim()) return setMsg(tr("Indique o seu nome."));
           if (!last.trim()) return setMsg(tr("Indique o seu apelido."));
+          const handle = username.trim();
+          if (handle && !usernamePattern.test(handle)) return setMsg(tr("O username deve ter 3 a 30 letras, números, pontos, hífenes ou sublinhados."));
           setBusy(true);
+          if (handle && auth.user) {
+            const { error } = await supabase.from("usernames").upsert({ user_id: auth.user.id, username: handle });
+            if (error) { setBusy(false); return setMsg(tr(error.code === "23505" ? "Esse username já está a ser usado." : "Não foi possível guardar o perfil. Tente novamente.")); }
+          }
           const err = await auth.updateProfile(first.trim(), last.trim());
           setBusy(false);
           if (err) return setMsg(err);
@@ -183,6 +195,9 @@ function ProfilePanel({ open, onClose }: { open: boolean; onClose: () => void })
         </Field>
         <Field label={tr("Apelido")}>
           <input value={last} maxLength={60} onChange={(e) => setLast(e.target.value)} />
+        </Field>
+        <Field label={tr("Username")} voice={false}>
+          <input value={username} maxLength={30} autoComplete="username" onChange={(e) => setUsername(e.target.value)} />
         </Field>
         {msg && <p className="warning" role="alert">{tr(msg)}</p>}
         <p className="hint">{tr("E-mail: ")}{auth.user?.email}</p>
@@ -227,6 +242,19 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState("");
+  const issue = useServerFn(issueSectionAccounts);
+  const [issued, setIssued] = useState<{ section: string; username: string; password: string }[]>([]);
+  const [issuing, setIssuing] = useState(false);
+  async function createAccess(section?: (typeof sectionNames)[number]) {
+    setIssuing(true);
+    try {
+      const result = await issue({ data: { section } });
+      setIssued(result.accounts);
+      setMsg(result.error);
+      await load();
+    } catch { setMsg("Não foi possível criar os acessos."); }
+    finally { setIssuing(false); }
+  }
   const uid = auth.user?.id;
   async function load() {
     const { data } = await supabase.from("kitchen_groups").select("id, owner_id, name, code").maybeSingle();
@@ -308,6 +336,20 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
             </ul>
           )}
           {!isOwner && uid && <Button variant="outline" onClick={() => void remove(uid)}>{tr("Sair do grupo")}</Button>}
+          {isOwner && (
+            <>
+              <h3>{tr("Acessos das secções")}</h3>
+              <p>{tr("Entram com o código do grupo, a secção e a palavra-passe gerada. A palavra-passe só é mostrada agora; pode gerar uma nova a qualquer momento.")}</p>
+              <Button disabled={issuing} onClick={() => void createAccess()}>{tr(issuing ? "Aguarde…" : "Criar ou renovar os quatro acessos")}</Button>
+              {issued.length > 0 && (
+                <ul className="team-members" aria-label={tr("Acessos gerados")}>
+                  {issued.map((a) => (
+                    <li key={a.section}><span>{a.username}</span><strong className="team-code">{a.password}</strong></li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
         </div>
       ) : (
         <div className="team-panel">

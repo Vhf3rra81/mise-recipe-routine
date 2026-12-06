@@ -54,3 +54,4 @@ use the editor.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
 - Device locale is read after hydration; translate only interface text, keeping persisted option values and user content unchanged to preserve shared data.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.
+- Username/section logins resolve emails server-side only.
