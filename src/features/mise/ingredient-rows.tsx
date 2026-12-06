@@ -11,9 +11,15 @@ export function emptyIngredient(): Ingredient {
 export function IngredientRows({
   ingredients,
   onChange,
+  showAdd = true,
+  showRemove = true,
+  inferUnit = true,
 }: {
   ingredients: Ingredient[];
   onChange: (ingredients: Ingredient[]) => void;
+  showAdd?: boolean;
+  showRemove?: boolean;
+  inferUnit?: boolean;
 }) {
   const tr = useTranslation();
   function update(id: string, patch: Partial<Ingredient>) {
@@ -31,7 +37,7 @@ export function IngredientRows({
               onChange={(event) =>
                 update(item.id, {
                   product: event.target.value,
-                  unit: ingredientUnitForProduct(event.target.value),
+                  unit: inferUnit ? ingredientUnitForProduct(event.target.value) : item.unit,
                 })
               }
             />
@@ -59,7 +65,7 @@ export function IngredientRows({
               ))}
             </select>
           </Field>
-          <Button
+          {showRemove && <Button
             type="button"
             variant="ghost"
             size="icon"
@@ -68,16 +74,16 @@ export function IngredientRows({
             onClick={() => onChange(ingredients.filter((row) => row.id !== item.id))}
           >
             <X />
-          </Button>
+          </Button>}
         </div>
       ))}
-      <Button
+      {showAdd && <Button
         type="button"
         variant="outline"
         size="sm"
         onClick={() => onChange([...ingredients, emptyIngredient()])}
       >
-        <Plus />{tr("Adicionar ingrediente")}</Button>
+        <Plus />{tr("Adicionar ingrediente")}</Button>}
     </>
   );
 }

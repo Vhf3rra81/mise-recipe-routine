@@ -765,6 +765,30 @@ textarea {
   min-height: 64px;
   max-height: 140px;
 }
+.ingredient-summary {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ingredient-summary > li {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 0;
+}
+.ingredient-summary-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.ingredient-summary-line > button {
+  flex-shrink: 0;
+}
+.new-recipe-ingredient {
+  margin-top: 14px;
+}
+.recipe-ingredients-editor .ingredient-row {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr);
+}
 .ingredient-row {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 32px;

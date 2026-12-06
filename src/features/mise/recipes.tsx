@@ -5,8 +5,6 @@ import { Button } from "@/components/ui/button";
 import { useMise, openFile } from "./store";
 import {
   decimal,
-  ingredientsFromText,
-  ingredientsToText,
   normalizeIngredient,
   recipeUnitLabel,
   standardIngredientUnit,
@@ -15,6 +13,7 @@ import {
 } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
 import { IngredientRows, emptyIngredient } from "./ingredient-rows";
+import { RecipeIngredients } from "./recipe-ingredients";
 import { ProductRules } from "./product-rules";
 export const RECIPE_CATEGORIES = [
   "Saladas simples",
@@ -121,12 +120,12 @@ export function RecipeEditor({
   const { save, data } = useMise();
   const [draft, setDraft] = useState(initial);
   const [rules, setRules] = useState(() => data.products ?? {});
-  const [text, setText] = useState(() => ingredientsToText(initial.ingredients));
   const isNew = !data.recipes.some((recipe) => recipe.id === initial.id);
-  const ingredientTextRows = Math.max(4, text.products.split("\n").length, text.quantities.split("\n").length, text.units.split("\n").length);
   const [ingredientRows, setIngredientRows] = useState(() =>
-    initial.ingredients.length ? initial.ingredients.map(normalizeIngredient) : [emptyIngredient()],
+    initial.ingredients.length ? initial.ingredients.map(normalizeIngredient) : isNew ? [emptyIngredient()] : [],
   );
+  const [pendingIngredient, setPendingIngredient] = useState(emptyIngredient);
+  const currentIngredients = !isNew && pendingIngredient.product.trim() ? [...ingredientRows, pendingIngredient] : ingredientRows;
   const [files, setFiles] = useState<{ id: string; file: File }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -159,11 +158,9 @@ export function RecipeEditor({
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
-          const ingredients = isNew
-            ? ingredientRows
+          const ingredients = currentIngredients
                 .filter((item) => item.product.trim())
-                .map((item) => normalizeIngredient({ ...item, product: item.product.trim() }))
-            : ingredientsFromText(text);
+                .map((item) => normalizeIngredient({ ...item, product: item.product.trim() }));
           if (ingredients.some((i) => !standardIngredientUnit(i))) {
             setError(
               tr("Use g, Kg, ml, L ou Unid para os ingredientes."),
@@ -235,48 +232,13 @@ export function RecipeEditor({
         {isNew ? (
           <IngredientRows ingredients={ingredientRows} onChange={setIngredientRows} />
         ) : (
-          <>
-            <div className="ingredient-block">
-              <Field label={tr("Produtos")}>
-                <textarea
-                  value={text.products}
-                  rows={ingredientTextRows}
-                  enterKeyHint="enter"
-                  placeholder={"Cenoura\nAzeite"}
-                  onChange={(e) => setText((current) => ({ ...current, products: e.target.value }))}
-                />
-              </Field>
-              <Field label={tr("Quantidades")}>
-                <textarea
-                  value={text.quantities}
-                  rows={ingredientTextRows}
-                  inputMode="text"
-                  enterKeyHint="enter"
-                  placeholder={"0,5\n0,03"}
-                  onChange={(e) => setText((current) => ({ ...current, quantities: e.target.value }))}
-                />
-              </Field>
-              <Field label={`${tr("Unidades")} (g / Kg / ml / L / Unid)`}>
-                <textarea
-                  value={text.units}
-                  rows={ingredientTextRows}
-                  enterKeyHint="enter"
-                  placeholder={"Kg\nL\nUnid"}
-                  onChange={(e) => setText((current) => ({ ...current, units: e.target.value }))}
-                />
-              </Field>
-            </div>
-            <p className="hint">{tr("Uma linha por ingrediente: a linha 1 de Quantidades e Unidades pertence à linha 1 de Produtos. Escreva tudo de seguida, sem adicionar ingrediente a ingrediente.")}</p>
-          </>
+          <RecipeIngredients ingredients={ingredientRows} onChange={setIngredientRows} pending={pendingIngredient} onPendingChange={setPendingIngredient} />
         )}
-        {(isNew
-          ? ingredientRows.filter((item) => item.product.trim())
-          : ingredientsFromText(text)
-        ).some((i) => !decimal(i.quantity)) && (
+        {currentIngredients.filter((item) => item.product.trim()).some((i) => !decimal(i.quantity)) && (
           <p className="warning">{tr("As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em Compras.")}</p>
         )}
         <ProductRules
-          products={(isNew ? ingredientRows : ingredientsFromText(text)).map((i) => i.product)}
+          products={currentIngredients.map((i) => i.product)}
           rules={rules}
           onChange={setRules}
         />
