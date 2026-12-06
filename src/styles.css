@@ -1605,3 +1605,12 @@ textarea {
 .product-rule select, .product-rule input:not([type="checkbox"]) { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.3rem 0.5rem; background: var(--background); min-width: 0; }
 .product-rule .product-rule-check { display: flex; align-items: center; gap: 0.4rem; }
 @media (min-width: 720px) { .product-rule { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.stat-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed currentColor;
+  padding: 0;
+  outline-offset: 2px;
+}

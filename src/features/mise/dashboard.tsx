@@ -1,6 +1,6 @@
 import { useTranslation } from "./use-language";
 import { getLanguage } from "./language";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   CalendarDays,
@@ -17,14 +17,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
 import { today, formatDate, decimal, pendingTasks } from "./domain";
-import { Shell, PageHeading, Empty, Field } from "./shared";
+import { Shell, PageHeading, Empty } from "./shared";
 export function Dashboard() {
   const tr = useTranslation();
   const { data, save } = useMise();
   const date = today();
-  const [serviceDate, setServiceDate] = useState(date);
   const [headcount, setHeadcount] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  // Grava automaticamente o número de pessoas do dia, sem botão.
+  useEffect(() => {
+    if (headcount === null) return;
+    const number = decimal(headcount);
+    if (!number || !Number.isInteger(number) || number < 1) return;
+    if (data.people[date] === headcount) return;
+    const timer = setTimeout(() => {
+      void save((current) => ({ ...current, people: { ...current.people, [date]: headcount } }));
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [headcount, date, data.people, save]);
   const tasks = pendingTasks(data, date);
   const productions = data.productions.filter((p) => p.date === date);
   const peopleToday = Number(data.people[date]) || 0;
@@ -68,27 +77,27 @@ export function Dashboard() {
         title={tr("Plano de hoje")}
         description={tr("{0}, {1} · Vamos preparar um bom serviço.", [new Date().toLocaleDateString(getLanguage(), { weekday: "long" }), formatDate(date, true)])}
       />
-      <form className="toolbar" onSubmit={async (event) => {
-        event.preventDefault();
-        const value = headcount ?? data.people[serviceDate] ?? "";
-        const number = decimal(value);
-        if (!number || !Number.isInteger(number)) return;
-        setSaving(true);
-        try {
-          const ok = await save((current) => ({ ...current, people: { ...current.people, [serviceDate]: value } }));
-          if (ok) setHeadcount(null);
-        } finally { setSaving(false); }
-      }}>
-        <Field label={tr("Data")}>
-          <input type="date" required value={serviceDate} onChange={(event) => { setServiceDate(event.target.value); setHeadcount(null); }} />
-        </Field>
-        <Field label={tr("Número de pessoas")}>
-          <input type="number" min="1" step="1" required value={headcount ?? data.people[serviceDate] ?? ""} onChange={(event) => setHeadcount(event.target.value)} />
-        </Field>
-        <Button disabled={saving}>{tr(saving ? "A guardar…" : "Guardar pessoas")}</Button>
-      </form>
       <div className="stats-grid">
-        {stats.map((s) => (
+        {stats.map((s) => s.name === "Número de pessoas" ? (
+          <label className="stat" key={s.name}>
+            <div className="stat-top">
+              <span>{tr(s.name)}</span>
+              <s.icon />
+            </div>
+            <input
+              className="stat-number stat-input"
+              type="number"
+              min="1"
+              step="1"
+              inputMode="numeric"
+              placeholder="—"
+              aria-label={tr("Número de pessoas")}
+              value={headcount ?? data.people[date] ?? ""}
+              onChange={(event) => setHeadcount(event.target.value)}
+            />
+            <div className="stat-bottom">{tr(s.detail)}</div>
+          </label>
+        ) : (
           <Link to={s.to} className="stat" key={s.name}>
             <div className="stat-top">
               <span>{tr(s.name)}</span>
