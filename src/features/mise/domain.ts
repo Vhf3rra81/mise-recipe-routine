@@ -386,6 +386,10 @@ export function mergeData(account: Partial<Data>, device: Partial<Data>): Data {
 }
 const stockKey = (product: string, unit: string) =>
   `${product.trim().toLocaleLowerCase("pt-PT")}|${unit}`;
+/** Clear values only, keeping stock products and all other kitchen data. */
+export function resetInventoryValues(data: Data): Data {
+  return { ...data, stock: (data.stock ?? []).map((entry) => ({ ...entry, amount: 0 })) };
+}
 /**
  * Inventário = stock introduzido menos o que saiu no mise-en-place
  * (tarefas com ficha até à data). Compras não são entradas automáticas.
@@ -404,7 +408,7 @@ export function inventory(data: Data, until: string) {
     map.set(k, row);
   };
   for (const e of data.stock ?? []) {
-    if (!e.product.trim() || !(e.amount > 0)) continue;
+    if (!e.product.trim() || !Number.isFinite(e.amount) || e.amount < 0) continue;
     if (e.date > until) continue;
     const unit = stockUnit(e.product, e.unit);
     add(e.product, unit, convertMeasure(e.amount, e.unit, unit, data.products?.[productKey(e.product)]) ?? e.amount);

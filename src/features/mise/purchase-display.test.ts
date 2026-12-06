@@ -3,6 +3,9 @@ import { purchaseFor } from "./domain";
 import { purchaseDisplay } from "./purchase-display";
 
 describe("Apresentação das compras em unidades inteiras", () => {
+  it("apresenta zero sem sinal negativo após limpar stock", () => {
+    expect(purchaseDisplay({ amount: 0, unit: "un" }).amount).toBe(0);
+  });
   it.each([1, 2, 3])("mantém %i unidades inteiras", (amount) => {
     expect(purchaseDisplay({ amount, unit: "un" }).amount).toBe(amount);
   });

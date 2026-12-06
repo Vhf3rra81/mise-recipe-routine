@@ -1,5 +1,8 @@
 /** Interface translations; never apply to user-entered content. */
 export const translations: Record<string, readonly [string, string]> = {
+  "Limpar valores do inventário": ["Clear inventory values", "Limpiar valores del inventario"],
+  "Repor valores a zero": ["Reset values to zero", "Restablecer valores a cero"],
+  "Repor todos os valores de stock a zero? Os produtos, as fichas técnicas e as tarefas serão mantidos.": ["Reset all stock values to zero? Products, recipes and tasks will be kept.", "¿Restablecer todos los valores de stock a cero? Se conservarán los productos, las recetas y las tareas."],
   "Unidade de compra": ["Purchase unit", "Unidad de compra"],
   "Preço por unidade de compra (€)": ["Price per purchase unit (€)", "Precio por unidad de compra (€)"],
   "Equivalência de 1 Unid (opcional)": ["Equivalent of 1 unit (optional)", "Equivalencia de 1 unidad (opcional)"],

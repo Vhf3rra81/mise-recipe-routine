@@ -7,5 +7,5 @@ export function purchaseDisplay(purchase: Purchase, rule?: ProductRule) {
   const amount = hasPurchaseUnit ? purchase.packs ?? purchase.amount : purchase.amount;
   const isCount = ["un", "unid", "unid.", "unidade", "unidades"].includes(unit.trim().toLowerCase());
   // Show enough whole units to cover the calculated purchase, without changing it.
-  return { amount: isCount ? Math.ceil(amount - 1e-9) : amount, unit, isCount };
+  return { amount: isCount ? Math.ceil(amount - 1e-9) + 0 : amount, unit, isCount };
 }

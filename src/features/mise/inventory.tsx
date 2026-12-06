@@ -2,10 +2,10 @@ import { useTranslation } from "./use-language";
 import { getLanguage } from "./language";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Boxes, ArrowRight } from "lucide-react";
+import { Boxes, ArrowRight, Eraser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { decimal, inventory, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, convertMeasure, purchaseContent, productKey, recipeUnitLabel, type ShoppingRow } from "./domain";
+import { decimal, inventory, resetInventoryValues, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, convertMeasure, purchaseContent, productKey, recipeUnitLabel, type ShoppingRow } from "./domain";
 import { Shell, PageHeading, Empty, Modal } from "./shared";
 import { purchaseDisplay } from "./purchase-display";
 
@@ -34,8 +34,7 @@ export function StockDialog({
         const purchase = stockInPurchaseUnit(r.amount, r.unit, rule);
         const k = `${r.product}|${r.unit}`;
         nextUnits[k] = purchase ? "purchase" : r.unit;
-        const amount = purchase?.amount ?? r.amount;
-        return [k, String(Number(amount.toPrecision(12))).replace(".", ",")];
+        return [k, ""];
       })));
       setUnits(nextUnits);
     }
@@ -115,8 +114,19 @@ export function StockDialog({
 
 export function Inventory() {
   const tr = useTranslation();
-  const { data } = useMise();
+  const { data, save } = useMise();
+  const [clearOpen, setClearOpen] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const rows = inventory(data, today());
+  async function clearValues() {
+    if (clearing) return;
+    setClearing(true);
+    try {
+      if (await save(resetInventoryValues)) setClearOpen(false);
+    } finally {
+      setClearing(false);
+    }
+  }
   return (
     <Shell>
       <PageHeading
@@ -131,7 +141,14 @@ export function Inventory() {
             <thead>
               <tr>
                 <th>{tr("PRODUTO")}</th>
-                <th>{tr("EM STOCK")}</th>
+                <th>
+                  <div className="flex items-center gap-2">
+                    {tr("EM STOCK")}
+                    <Button variant="ghost" size="icon" title={tr("Limpar valores do inventário")} aria-label={tr("Limpar valores do inventário")} onClick={() => setClearOpen(true)} disabled={clearing || !rows.some((r) => r.amount > 0)}>
+                      <Eraser />
+                    </Button>
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -175,6 +192,12 @@ export function Inventory() {
           </Button>
         </Empty>
       )}
+      <Modal open={clearOpen} onClose={() => { if (!clearing) setClearOpen(false); }} title={tr("Limpar valores do inventário")} description={tr("Repor todos os valores de stock a zero? Os produtos, as fichas técnicas e as tarefas serão mantidos.")}>
+        <div className="form-actions">
+          <Button variant="outline" disabled={clearing} onClick={() => setClearOpen(false)}>{tr("Cancelar")}</Button>
+          <Button variant="destructive" disabled={clearing} onClick={clearValues}>{clearing ? tr("A guardar…") : tr("Repor valores a zero")}</Button>
+        </div>
+      </Modal>
     </Shell>
   );
 }
