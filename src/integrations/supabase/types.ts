@@ -316,6 +316,59 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_movements: {
+        Row: {
+          created_at: string
+          created_by: string
+          entity_key: string
+          id: string
+          kind: string
+          kitchen_owner: string
+          note: string | null
+          product_id: string
+          product_key: string
+          product_name: string
+          qty_purchase_unit: number
+          task_id: string | null
+          task_key: string | null
+          unit: string
+          stock_movement_row: Json | null
+        }
+        ComputedFields: "stock_movement_row"
+        Insert: {
+          created_at?: string
+          created_by?: string
+          entity_key: string
+          id?: string
+          kind: string
+          kitchen_owner?: string
+          note?: string | null
+          product_id: string
+          product_key?: string
+          product_name?: string
+          qty_purchase_unit: number
+          task_id?: string | null
+          task_key?: string | null
+          unit?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          entity_key?: string
+          id?: string
+          kind?: string
+          kitchen_owner?: string
+          note?: string | null
+          product_id?: string
+          product_key?: string
+          product_name?: string
+          qty_purchase_unit?: number
+          task_id?: string | null
+          task_key?: string | null
+          unit?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           deleted_at: string | null
@@ -444,6 +497,15 @@ export type Database = {
       }
       my_group_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_kitchen_owner: { Args: Record<PropertyKey, never>; Returns: string }
+      stock_movement_row: {
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["stock_movements"]["Row"],
+            Database["public"]["Tables"]["stock_movements"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"

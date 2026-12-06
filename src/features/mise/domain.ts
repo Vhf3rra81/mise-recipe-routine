@@ -42,6 +42,7 @@ export type Data = {
   people: Record<string, string>;
   stock?: StockEntry[];
   products?: Record<string, ProductRule>;
+  movements?: import("./movements").StockMovement[];
 };
 /** Regras de compra/uso definidas individualmente para cada produto. */
 export type ProductRule = {
@@ -149,7 +150,7 @@ export function ruleIncompatible(needUnit: string, rule?: ProductRule) {
   return Boolean(rule && convertMeasure(1, needUnit, rule.unit, rule) === null);
 }
 export type StockEntry = { id: string; product: string; unit: string; amount: number; date: string };
-export const emptyData: Data = { recipes: [], tasks: [], productions: [], people: {}, stock: [] };
+export const emptyData: Data = { recipes: [], tasks: [], productions: [], people: {}, stock: [], movements: [] };
 export const days = [
   "Segunda-feira",
   "Terça-feira",
@@ -381,6 +382,7 @@ export function mergeData(account: Partial<Data>, device: Partial<Data>): Data {
     productions: unionById(account.productions, device.productions),
     people: { ...(device.people ?? {}), ...(account.people ?? {}) },
     stock: unionById(account.stock, device.stock),
+    movements: unionById(account.movements, device.movements),
     products: { ...(device.products ?? {}), ...(account.products ?? {}) },
   };
 }

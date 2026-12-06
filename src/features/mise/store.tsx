@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { getChanges, sendOperations } from './sync-api';
 import { applyRows, diff, hydrate, project, rebase, rowKey, type Snapshot, type SyncState } from './sync-model';
 import { openSyncDB, readSync, writeSync } from './sync-db';
+import { migrationMovements, needsMovementMigration } from './movements';
+import { today } from './domain';
 async function fetchAccount(_userId: string): Promise<Data> { return hydrate(applyRows({}, (await getChanges(null)).rows)); }
 const openDB = openSyncDB;
 export async function openFile(id: string, name: string, download: boolean) {
@@ -169,6 +171,13 @@ export function MiseProvider({ children }: { children: ReactNode }) {
     });
     return awaiting ? awaiting : ok;
   }
+  const migrated = useRef<string | null>(null);
+  useEffect(() => {
+    // One-off conversion of the legacy stock into entry movements (deterministic ids keep it idempotent).
+    if (!userId || !ready || loadedFor !== userId || migrated.current === userId || !auth.canWrite() || !needsMovementMigration(data)) return;
+    migrated.current = userId;
+    void save(d => needsMovementMigration(d) ? { ...d, movements: migrationMovements(d, today()) } : d);
+  }, [data, ready, loadedFor, userId]); // eslint-disable-line react-hooks/exhaustive-deps
   async function resolveConflict(reapply: boolean) {
     if (!userId) return;
     const uid = userId;

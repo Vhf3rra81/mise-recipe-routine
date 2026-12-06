@@ -2,11 +2,12 @@ import { useTranslation } from "./use-language";
 import { getLanguage } from "./language";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Boxes, ArrowRight, Eraser } from "lucide-react";
+import { Boxes, ArrowRight, Eraser, PackagePlus, CircleMinus, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { decimal, inventory, resetInventoryValues, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, convertMeasure, purchaseContent, productKey, recipeUnitLabel, type ShoppingRow } from "./domain";
-import { Shell, PageHeading, Empty, Modal } from "./shared";
+import { decimal, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, purchaseContent, productKey, recipeUnitLabel, convertMeasure, shopping, monday, addDays, purchaseInNeedUnit, type ShoppingRow } from "./domain";
+import { balances, clearMovements, movement, toStockUnit, type StockBalance, type StockMovement } from "./movements";
+import { Shell, PageHeading, Empty, Modal, Field } from "./shared";
 import { purchaseDisplay } from "./purchase-display";
 
 /** Introduzir stock a partir da lista de compras da semana: cada produto recebe a quantidade recebida. */
@@ -41,7 +42,6 @@ export function StockDialog({
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   async function submit() {
     if (busy) return;
-    const date = today();
     let invalid = false;
     const entries = rows.flatMap((r) => {
       const input = (values[`${r.product}|${r.unit}`] ?? "").replace(/\s/g, "");
@@ -49,15 +49,17 @@ export function StockDialog({
       if (!input || Number(input.replace(",", ".")) === 0) return [];
       if (!amount) { invalid = true; return []; }
       const rule = data.products?.[productKey(r.product)];
-      const content = rule && purchaseContent(rule);
-      const received = units[`${r.product}|${r.unit}`] === "purchase" ? (rule && content ? convertMeasure(amount * content, rule.unit, r.unit, rule) : null) : amount;
-      if (received === null) { invalid = true; return []; }
-      return [{ id: crypto.randomUUID(), product: r.product, unit: r.unit, amount: received, date }];
+      // Entries are stored in the purchase unit; "A comprar" values never enter on their own.
+      const stock = units[`${r.product}|${r.unit}`] === "purchase"
+        ? (rule?.packUnit && purchaseContent(rule) ? { qty: amount, unit: rule.packUnit } : null)
+        : toStockUnit(amount, r.unit, rule);
+      if (!stock) { invalid = true; return []; }
+      return [movement(r.product, "entry", stock.qty, stock.unit)];
     });
     if (invalid) { setError(tr("Indique uma quantidade válida e a conversão da compra.")); return; }
     if (!entries.length) return onClose();
     setBusy(true);
-    const ok = await save((d) => ({ ...d, stock: [...(d.stock ?? []), ...entries] }));
+    const ok = await save((d) => ({ ...d, movements: [...(d.movements ?? []), ...entries] }));
     setBusy(false);
     if (ok) onClose();
   }
@@ -112,17 +114,72 @@ export function StockDialog({
   );
 }
 
+const kindLabel: Record<StockMovement["kind"], string> = { entry: "Entrada", consumption: "Consumo", waste: "Desperdício", adjustment: "Ajuste" };
+function unitText(unit: string, tr: (s: string) => string) {
+  return ["un", "unid"].includes(unit.toLowerCase()) ? tr("Unid").toLowerCase() : tr(recipeUnitLabel(unit));
+}
+function parseAmount(input: string) {
+  const clean = input.replace(/\s/g, "");
+  return decimal(getLanguage() === "en" ? clean.replace(/,/g, "") : clean);
+}
+
+/** Waste (quantity + reason) or physical count (adjustment with the difference). */
+function MovementDialog({ target, mode, onClose }: { target: StockBalance | null; mode: "waste" | "count"; onClose: () => void }) {
+  const tr = useTranslation();
+  const { save } = useMise();
+  const [qty, setQty] = useState("");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setQty(""); setNote(""); setError(""); }, [target, mode]);
+  async function submit() {
+    if (!target || busy) return;
+    const zero = qty.trim() !== "" && Number(qty.replace(",", ".")) === 0;
+    const amount = zero ? 0 : parseAmount(qty);
+    if (amount === null || (mode === "waste" && !amount)) { setError(tr("Indique uma quantidade válida.")); return; }
+    if (mode === "waste" && !note.trim()) { setError(tr("Indique o motivo do desperdício.")); return; }
+    const diff = mode === "waste" ? -amount : amount - target.qty;
+    if (diff === 0) return onClose();
+    setBusy(true);
+    const m = movement(target.product, mode === "waste" ? "waste" : "adjustment", diff, target.unit, { note: mode === "waste" ? note.trim() : tr("Contagem física") });
+    const ok = await save((d) => ({ ...d, movements: [...(d.movements ?? []), m] }));
+    setBusy(false);
+    if (ok) onClose();
+  }
+  return (
+    <Modal open={Boolean(target)} onClose={() => { if (!busy) onClose(); }}
+      title={mode === "waste" ? tr("Registar desperdício") : tr("Contagem física")}
+      description={target ? (mode === "waste" ? tr("{0}: quantidade desperdiçada e motivo.", [target.product]) : tr("{0}: quantidade contada; o ajuste regista a diferença.", [target.product])) : ""}>
+      <div className="stock-form">
+        <Field label={tr("Quantidade ({0})", [target ? unitText(target.unit, tr) : ""])} voice={false}>
+          <input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
+        </Field>
+        {mode === "waste" && <Field label={tr("Motivo")}><input value={note} onChange={(e) => setNote(e.target.value)} /></Field>}
+        {error && <p className="warning" role="alert">{error}</p>}
+        <div className="form-actions">
+          <Button variant="outline" disabled={busy} onClick={onClose}>{tr("Cancelar")}</Button>
+          <Button disabled={busy} onClick={submit}>{busy ? tr("A guardar…") : tr("Guardar")}</Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 export function Inventory() {
   const tr = useTranslation();
   const { data, save } = useMise();
   const [clearOpen, setClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
-  const rows = inventory(data, today());
+  const [stockOpen, setStockOpen] = useState(false);
+  const [action, setAction] = useState<{ target: StockBalance; mode: "waste" | "count" } | null>(null);
+  const rows = balances(data);
+  const week = monday(today());
+  const weekRows = shopping(data, week, addDays(week, 6)).rows.map((r) => ({ ...r, amount: purchaseInNeedUnit(data, r) }));
   async function clearValues() {
     if (clearing) return;
     setClearing(true);
     try {
-      if (await save(resetInventoryValues)) setClearOpen(false);
+      if (await save(clearMovements)) setClearOpen(false);
     } finally {
       setClearing(false);
     }
@@ -134,7 +191,10 @@ export function Inventory() {
         title={tr("Inventário")}
         description={tr("Stock introduzido, menos o que já saiu no mise-en-place até hoje.")}
         art="shopping"
-      />
+      >
+        <Button onClick={() => setStockOpen(true)}><PackagePlus />{tr("Introduzir stock")}</Button>
+      </PageHeading>
+      <StockDialog open={stockOpen} onClose={() => setStockOpen(false)} rows={weekRows} />
       {rows.length ? (
         <div className="table-wrap">
           <table className="shopping-table">
@@ -144,7 +204,7 @@ export function Inventory() {
                 <th>
                   <div className="flex items-center gap-2">
                     {tr("EM STOCK")}
-                    <Button variant="ghost" size="icon" title={tr("Limpar valores do inventário")} aria-label={tr("Limpar valores do inventário")} onClick={() => setClearOpen(true)} disabled={clearing || !rows.some((r) => r.amount > 0)}>
+                    <Button variant="ghost" size="icon" title={tr("Limpar valores do inventário")} aria-label={tr("Limpar valores do inventário")} onClick={() => setClearOpen(true)} disabled={clearing || !rows.some((r) => r.qty !== 0)}>
                       <Eraser />
                     </Button>
                   </div>
@@ -153,26 +213,32 @@ export function Inventory() {
             </thead>
             <tbody>
               {rows.map((r) => {
-                const rule = data.products?.[productKey(r.product)];
-                const purchase = stockInPurchaseUnit(r.amount, r.unit, rule);
-                const display = purchaseDisplay(purchase ?? { amount: r.amount, unit: r.unit });
+                const display = purchaseDisplay({ amount: r.qty, unit: r.unit });
                 return (
-                <tr key={`${r.product}|${r.unit}`}>
+                <tr key={`${r.productKey}|${r.unit}`}>
                   <td>
                     <strong>{r.product}</strong>
+                    <details className="mt-1">
+                      <summary className="hint cursor-pointer">{tr("Histórico ({0})", [String(r.movements.length)])}</summary>
+                      <ul className="mt-1 space-y-1 text-sm">
+                        {r.movements.map((m) => (
+                          <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                            <span className="min-w-0">
+                              {m.createdAt ? new Date(m.createdAt).toLocaleString(getLanguage(), { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : tr("A guardar…")} · {tr(kindLabel[m.kind])}{m.note ? ` · ${tr(m.note)}` : ""}
+                            </span>
+                            <span className="shrink-0 tabular-nums">{m.qty > 0 ? "+" : ""}{exactQuantity(m.qty)} {unitText(m.unit, tr)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
                   </td>
                   <td>
-                    {purchase ? (
-                      <>
-                        <strong>{shoppingQuantity(display.amount)} {display.isCount ? tr("Unid").toLowerCase() : tr(recipeUnitLabel(display.unit))}</strong>
-                        {!display.isCount && <span className="hint"> · {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}</span>}
-                      </>
-                    ) : (
-                      <>
-                        {display.isCount ? `${shoppingQuantity(display.amount)} ${tr("Unid").toLowerCase()}` : `${exactQuantity(r.amount)} ${recipeUnitLabel(r.unit)}`}
-                        {rule?.packUnit && <span className="hint"> · {tr("Conteúdo da compra por definir")}</span>}
-                      </>
-                    )}
+                    <strong>{display.isCount ? shoppingQuantity(display.amount) : exactQuantity(r.qty)} {unitText(r.unit, tr)}</strong>
+                    {display.isCount && display.amount !== r.qty && <span className="hint"> · {exactQuantity(r.qty)}</span>}
+                    <div className="mt-1 flex gap-1">
+                      <Button variant="ghost" size="icon" title={tr("Registar desperdício")} aria-label={tr("Registar desperdício de {0}", [r.product])} onClick={() => setAction({ target: r, mode: "waste" })}><CircleMinus /></Button>
+                      <Button variant="ghost" size="icon" title={tr("Contagem física")} aria-label={tr("Contagem física de {0}", [r.product])} onClick={() => setAction({ target: r, mode: "count" })}><ClipboardCheck /></Button>
+                    </div>
                   </td>
                 </tr>
                 );
@@ -192,6 +258,7 @@ export function Inventory() {
           </Button>
         </Empty>
       )}
+      <MovementDialog target={action?.target ?? null} mode={action?.mode ?? "waste"} onClose={() => setAction(null)} />
       <Modal open={clearOpen} onClose={() => { if (!clearing) setClearOpen(false); }} title={tr("Limpar valores do inventário")} description={tr("Repor todos os valores de stock a zero? Os produtos, as fichas técnicas e as tarefas serão mantidos.")}>
         <div className="form-actions">
           <Button variant="outline" disabled={clearing} onClick={() => setClearOpen(false)}>{tr("Cancelar")}</Button>

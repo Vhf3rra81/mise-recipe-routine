@@ -28,7 +28,7 @@ it("guarda apenas a quantidade introduzida e limpa os campos ao reabrir", async 
   await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
   const update = mocks.save.mock.calls[0]?.[0];
   if (!update) throw new Error("Stock não guardado");
-  expect(update({ recipes: [], tasks: [], productions: [], people: {} }).stock?.[0]).toMatchObject({ product: "Azeite", amount: 1.5, unit: "L" });
+  expect(update({ recipes: [], tasks: [], productions: [], people: {} }).movements?.[0]).toMatchObject({ product: "Azeite", kind: "entry", qty: 2, unit: "garrafa" });
   view.rerender(<StockDialog open={false} onClose={onClose} rows={rows} />);
   view.rerender(<StockDialog open onClose={onClose} rows={rows} />);
   expect(screen.getByLabelText("Stock de Azeite")).toHaveValue("");

@@ -1,3 +1,4 @@
+import { setTaskCompleted } from "./movements";
 import { useTranslation } from "./use-language";
 import { useEffect, useRef, useState } from "react";
 import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
@@ -67,10 +68,7 @@ export function Tasks() {
   async function complete(taskId: string, completed: boolean) {
     setSavingCompletion(taskId);
     try {
-      const ok = await save((d) => ({
-        ...d,
-        tasks: d.tasks.map((t) => t.id === taskId ? { ...t, completed } : t),
-      }));
+      const ok = await save((d) => setTaskCompleted(d, taskId, completed));
       if (ok) notify(completed ? "Tarefa concluída." : "Tarefa marcada como pendente.");
     } finally {
       setSavingCompletion(null);

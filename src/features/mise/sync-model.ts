@@ -1,6 +1,6 @@
 import { emptyData, type Data, type Ingredient, type Recipe } from './domain';
 
-export const entityTables = ['recipes', 'recipe_ingredients', 'tasks', 'products', 'day_plans', 'stock_entries', 'productions'] as const;
+export const entityTables = ['recipes', 'recipe_ingredients', 'tasks', 'products', 'day_plans', 'stock_entries', 'productions', 'stock_movements'] as const;
 export type EntityTable = typeof entityTables[number];
 export type Payload = Record<string, unknown>;
 export type EntityRow = { table: EntityTable; id: string; kitchen_owner: string; entity_key: string; version: number; updated_at: string; deleted_at: string | null; payload: Payload };
@@ -21,6 +21,7 @@ export function flatten(data: Data): Record<string, { table: EntityTable; key: s
   data.tasks.forEach(t => add('tasks', t.id, { ...t }));
   data.productions.forEach(p => add('productions', p.id, { ...p }));
   (data.stock ?? []).forEach(s => add('stock_entries', s.id, { ...s }));
+  (data.movements ?? []).forEach(m => add('stock_movements', m.id, { ...m }));
   Object.entries(data.products ?? {}).forEach(([key, p]) => add('products', key, { ...p }));
   Object.entries(data.people).forEach(([key, people]) => add('day_plans', key, { people }));
   return result;
@@ -53,6 +54,7 @@ export function hydrate(rows: Snapshot): Data {
       case 'tasks': data.tasks.push(value as Data['tasks'][number]); break;
       case 'productions': data.productions.push(value as Data['productions'][number]); break;
       case 'stock_entries': data.stock?.push(value as NonNullable<Data['stock']>[number]); break;
+      case 'stock_movements': data.movements?.push({ ...(value as NonNullable<Data['movements']>[number]), qty: Number(value['qty']) }); break;
       case 'products': data.products[row.entity_key] = value as NonNullable<Data['products']>[string]; break;
       case 'day_plans': data.people[row.entity_key] = String(value['people'] ?? ''); break;
     }
@@ -83,6 +85,8 @@ export function diff(base: Snapshot, next: Data): Operation[] {
   for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
     const old = before[key]; const item = after[key] ?? old;
     if (!item || equal(old?.value, after[key]?.value)) continue;
+    // Stock movements are append-only: only new rows are sent.
+    if (item.table === 'stock_movements' && (old || !after[key])) continue;
     const value = after[key]?.value ?? old?.value ?? {};
     const patch = Object.fromEntries(Object.entries(value).filter(([field, v]) => !equal(v, old?.value[field])));
     const removed = Object.keys(old?.value ?? {}).filter(field => !(field in value));
