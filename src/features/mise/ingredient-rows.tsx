@@ -2,7 +2,7 @@ import { useTranslation } from "./use-language";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "./shared";
-import { ingredientUnitForProduct, type Ingredient } from "./domain";
+import { ingredientUnitForProduct, recipeUnits, recipeUnitLabel, type Ingredient } from "./domain";
 
 export function emptyIngredient(): Ingredient {
   return { id: crypto.randomUUID(), product: "", quantity: "", unit: "" };
@@ -54,8 +54,9 @@ export function IngredientRows({
               <option value="" disabled>
                 —
               </option>
-              <option value="kg">{tr("kg")}</option>
-              <option value="L">{tr("L")}</option>
+              {recipeUnits.map((unit) => (
+                <option key={unit} value={unit}>{recipeUnitLabel(unit)}</option>
+              ))}
             </select>
           </Field>
           <Button

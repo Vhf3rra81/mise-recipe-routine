@@ -1,5 +1,8 @@
 /** Interface translations; never apply to user-entered content. */
 export const translations: Record<string, readonly [string, string]> = {
+  "Unidade por definir (Kg / L / Unid)": ["Unit not set (Kg / L / Unid)", "Unidad sin definir (Kg / L / Unid)"],
+  "Use Kg, L ou Unid para os ingredientes.": ["Use Kg, L or Unid for ingredients.", "Use Kg, L o Unid para los ingredientes."],
+  "{0} — {1}: indique uma quantidade válida em Kg, L ou Unid.": ["{0} — {1}: enter a valid quantity in Kg, L or Unid.", "{0} — {1}: indique una cantidad válida en Kg, L o Unid."],
   "E-mail ou username": ["Email or username", "Correo o nombre de usuario"],
   "Indique o e-mail ou username.": ["Enter your email or username.", "Indique el correo o nombre de usuario."],
   "Username": ["Username", "Nombre de usuario"],

@@ -138,6 +138,10 @@ export function quantity(n: number) {
     Math.round(n * 10 + 1e-9) / 10,
   );
 }
+export const recipeUnits = ["kg", "L", "un"] as const;
+export function recipeUnitLabel(unit: string) {
+  return unit === "kg" ? "Kg" : unit === "un" ? "Unid" : unit;
+}
 // Never infer a weight from a count, or a volume from a weight.
 export function normalizeIngredient(ingredient: Ingredient): Ingredient {
   const unit = ingredient.unit.trim().toLocaleLowerCase("pt-PT");
@@ -145,6 +149,8 @@ export function normalizeIngredient(ingredient: Ingredient): Ingredient {
   const volume = ["l", "litro", "litros"];
   if (mass.includes(unit)) return { ...ingredient, unit: "kg" };
   if (volume.includes(unit)) return { ...ingredient, unit: "L" };
+  if (["un", "unid", "unid.", "unidade", "unidades"].includes(unit))
+    return { ...ingredient, unit: "un" };
   const smallMass = ["g", "grama", "gramas"];
   const smallVolume = ["ml", "mililitro", "mililitros"];
   const amount = decimal(ingredient.quantity);
@@ -158,7 +164,7 @@ export function normalizeIngredient(ingredient: Ingredient): Ingredient {
   return ingredient;
 }
 export function standardIngredientUnit(ingredient: Ingredient) {
-  return ingredient.unit === "kg" || ingredient.unit === "L";
+  return recipeUnits.some((unit) => unit === ingredient.unit);
 }
 // Match known foods only; unknown or ambiguous preparations need an explicit unit.
 export function ingredientUnitForProduct(product: string): "kg" | "L" | "" {
@@ -211,7 +217,7 @@ export function ingredientsToText(ingredients: Ingredient[]): IngredientText {
   return {
     products: normalized.map((i) => i.product).join("\n"),
     quantities: normalized.map((i) => i.quantity).join("\n"),
-    units: normalized.map((i) => i.unit).join("\n"),
+    units: normalized.map((i) => recipeUnitLabel(i.unit)).join("\n"),
   };
 }
 export type ShoppingRow = {
@@ -281,7 +287,7 @@ export function shopping(data: Data, start: string, end: string) {
       const amount = decimal(ingredient.quantity);
       if (!amount || !ingredient.product.trim() || !standardIngredientUnit(ingredient)) {
         warnings.push({
-          message: tr("{0} — {1}: indique uma quantidade válida em kg (sólidos) ou L (líquidos).", [recipe.name, ingredient.product || "ingrediente"]),
+          message: tr("{0} — {1}: indique uma quantidade válida em Kg, L ou Unid.", [recipe.name, ingredient.product || "ingrediente"]),
           date: item.date,
           area: "recipes",
         });

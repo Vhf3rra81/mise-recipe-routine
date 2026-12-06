@@ -8,6 +8,7 @@ import {
   ingredientsFromText,
   ingredientsToText,
   normalizeIngredient,
+  recipeUnitLabel,
   standardIngredientUnit,
   type Recipe,
 } from "./domain";
@@ -51,8 +52,8 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
             <li key={i.id}>
               {i.product} —{" "}
               {standardIngredientUnit(i)
-                ? `${i.quantity || tr("quantidade por definir")} ${i.unit}`
-                : tr("peso em kg ou volume em L por definir")}
+                ? `${i.quantity || tr("quantidade por definir")} ${recipeUnitLabel(i.unit)}`
+                : tr("Unidade por definir (Kg / L / Unid)")}
               {(!decimal(i.quantity) || !standardIngredientUnit(i)) && (
                 <span className="text-terracotta">{tr(" · não calculável")}</span>
               )}
@@ -158,7 +159,7 @@ export function RecipeEditor({
             : ingredientsFromText(text);
           if (ingredients.some((i) => !standardIngredientUnit(i))) {
             setError(
-              tr("Use kg para sólidos e L para líquidos. Para ingredientes em unidades, indique o peso ou volume total; não é possível converter uma contagem automaticamente."),
+              tr("Use Kg, L ou Unid para os ingredientes."),
             );
             setBusy(false);
             return;
@@ -244,10 +245,10 @@ export function RecipeEditor({
                   onChange={(e) => setText({ ...text, quantities: e.target.value })}
                 />
               </Field>
-              <Field label={tr("Unidades (kg / L)")}>
+              <Field label={`${tr("Unidades")} (Kg / L / Unid)`}>
                 <textarea
                   value={text.units}
-                  placeholder={"kg\nL"}
+                  placeholder={"Kg\nL\nUnid"}
                   onChange={(e) => setText({ ...text, units: e.target.value })}
                 />
               </Field>

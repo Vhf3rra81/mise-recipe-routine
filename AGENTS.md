@@ -36,7 +36,7 @@ use the editor.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
 - New recipes use compact ingredient rows with explicit add/remove controls; existing recipes retain the bulk-text editor, preserving stored quantities and the existing editing workflow.
 - Infer ingredient units through a pure known-food matcher, leaving ambiguous products for explicit selection; this avoids guessing weight or volume from an unknown name.
-- Normalize ingredient measurements through the shared pure domain helper for editing, saving, display and shopping; convert compatible measurements only, requiring explicit weight or volume for legacy counts to prevent invented quantities.
+- Normalize ingredient measurements through the shared pure domain helper for editing, saving, display and shopping; preserve canonical mass, volume and count units, and scale counts without converting them to weight or volume to prevent invented quantities.
 
 - Accounts use Lovable Cloud email/password auth; the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
 - Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.

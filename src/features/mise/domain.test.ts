@@ -15,7 +15,7 @@ import {
   type Data,
   type Task,
 } from "./domain";
-import { purchaseFor, purchaseInNeedUnit, pendingTasks, withDailyPeople } from "./domain";
+import { purchaseFor, purchaseInNeedUnit, pendingTasks, withDailyPeople, recipeUnits } from "./domain";
 
 function task(id: string, date: string, people: string): Task {
   return {
@@ -83,7 +83,7 @@ describe("Ingredientes em caixas de texto", () => {
       { id: "a", product: "Cenoura", quantity: "500", unit: "g" },
       { id: "b", product: "Alho", quantity: "2", unit: "un" },
     ]);
-    expect(text).toEqual({ products: "Cenoura\nAlho", quantities: "0,5\n2", units: "kg\nun" });
+    expect(text).toEqual({ products: "Cenoura\nAlho", quantities: "0,5\n2", units: "Kg\nUnid" });
   });
 
   it("mantém as quantidades tal como foram escritas para a regra de compras", () => {
@@ -242,16 +242,26 @@ describe("Unidades de ingredientes", () => {
       ["0,03", "L"],
     ]);
   });
-  it("não inventa peso para produtos contados em unidades", () => {
+  it("calcula contagens em unidades sem inventar peso ou volume", () => {
     const original = { id: "a", product: "Ovo", quantity: "2", unit: "un" };
     const item = normalizeIngredient(original);
     expect(item).toEqual(original);
-    expect(standardIngredientUnit(item)).toBe(false);
+    expect(standardIngredientUnit(item)).toBe(true);
     const data = fixture();
     data.recipes[0]?.ingredients.push(original);
     const result = shopping(data, "2026-11-28", "2026-11-28");
-    expect(result.rows.some((row) => row.product === "Ovo")).toBe(false);
-    expect(result.warnings).toHaveLength(1);
+    expect(result.rows.find((row) => row.product === "Ovo")).toEqual({ product: "Ovo", amount: 4, unit: "un" });
+    expect(result.warnings).toHaveLength(0);
+    const selected = data.tasks[0];
+    if (!selected) throw new Error("Missing task");
+    expect(taskIngredients(data, selected)?.rows.find((row) => row.product === "Ovo")?.amount).toBe(4);
+    data.stock = [{ id: "s", product: "Ovo", unit: "un", amount: 10, date: "2026-11-28" }];
+    expect(inventory(data, "2026-11-28").find((row) => row.product === "Ovo")?.amount).toBe(6);
+    expect(purchaseFor(4, "un", { unit: "un", minUse: "", pack: "6", fraction: false })?.amount).toBe(6);
+  });
+  it("aceita Kg, L e Unid nas fichas e preserva as quantidades", () => {
+    expect(recipeUnits).toEqual(["kg", "L", "un"]);
+    expect(ingredientsFromText({ products: "Arroz\nAzeite\nOvos", quantities: "1,5\n2\n6", units: "Kg\nL\nUnid" }).map((i) => [i.quantity, i.unit])).toEqual([["1,5", "kg"], ["2", "L"], ["6", "un"]]);
   });
   it("apresenta líquidos nas compras em L sem alterar os dados locais", () => {
     const data = fixture();
