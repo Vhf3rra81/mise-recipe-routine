@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { Boxes, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { decimal, inventory, exactQuantity, today, convertMeasure, purchaseContent, productKey, recipeUnitLabel, type ShoppingRow } from "./domain";
+import { decimal, inventory, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, convertMeasure, purchaseContent, productKey, recipeUnitLabel, type ShoppingRow } from "./domain";
 import { Shell, PageHeading, Empty, Modal } from "./shared";
 
 /** Introduzir stock a partir da lista de compras da semana: cada produto recebe a quantidade recebida. */
@@ -30,12 +30,10 @@ export function StockDialog({
       const nextUnits: Record<string, string> = {};
       setValues(Object.fromEntries(rows.map((r) => {
         const rule = data.products?.[productKey(r.product)];
-        const content = rule && purchaseContent(rule);
-        const converted = rule && content ? convertMeasure(r.amount, r.unit, rule.unit, rule) : null;
-        const packaged = Boolean(rule?.packUnit && content && converted !== null);
+        const purchase = stockInPurchaseUnit(r.amount, r.unit, rule);
         const k = `${r.product}|${r.unit}`;
-        nextUnits[k] = packaged ? "purchase" : r.unit;
-        const amount = packaged && content ? (converted ?? 0) / content : r.amount;
+        nextUnits[k] = purchase ? "purchase" : r.unit;
+        const amount = purchase?.amount ?? r.amount;
         return [k, String(Number(amount.toPrecision(12))).replace(".", ",")];
       })));
       setUnits(nextUnits);
@@ -136,16 +134,30 @@ export function Inventory() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.map((r) => {
+                const rule = data.products?.[productKey(r.product)];
+                const purchase = stockInPurchaseUnit(r.amount, r.unit, rule);
+                return (
                 <tr key={`${r.product}|${r.unit}`}>
                   <td>
                     <strong>{r.product}</strong>
                   </td>
                   <td>
-                    {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}
+                    {purchase ? (
+                      <>
+                        <strong>{shoppingQuantity(purchase.amount)} {tr(recipeUnitLabel(purchase.unit))}</strong>
+                        <span className="hint"> · {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}</span>
+                      </>
+                    ) : (
+                      <>
+                        {exactQuantity(r.amount)} {recipeUnitLabel(r.unit)}
+                        {rule?.packUnit && <span className="hint"> · {tr("Conteúdo da compra por definir")}</span>}
+                      </>
+                    )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

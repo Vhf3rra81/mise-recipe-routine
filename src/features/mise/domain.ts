@@ -97,6 +97,14 @@ export function purchaseContent(rule: ProductRule): number | null {
   if (measured) return convertMeasure(1, rule.packUnit ?? "", rule.unit, rule);
   return decimal(rule.pack);
 }
+/** Convert physical stock to the supplier's unit without changing stored receipts. */
+export function stockInPurchaseUnit(amount: number, unit: string, rule?: ProductRule): { amount: number; unit: string } | null {
+  if (!rule?.packUnit) return null;
+  const content = purchaseContent(rule);
+  const converted = convertMeasure(amount, unit, rule.unit, rule);
+  if (!content || converted === null) return null;
+  return { amount: converted / content, unit: rule.packUnit };
+}
 export function ingredientCost(ingredient: Ingredient, rule?: ProductRule): number | null {
   const i = normalizeIngredient(ingredient);
   const amount = decimal(i.quantity);
