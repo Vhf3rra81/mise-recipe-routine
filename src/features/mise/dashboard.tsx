@@ -1,6 +1,6 @@
 import { useTranslation } from "./use-language";
 import { getLanguage } from "./language";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   CalendarDays,
@@ -18,22 +18,33 @@ import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
 import { today, formatDate, decimal, pendingTasks } from "./domain";
 import { Shell, PageHeading, Empty } from "./shared";
+import type { Snapshot } from "./sync-model";
 export function Dashboard() {
   const tr = useTranslation();
-  const { data, save } = useMise();
+  const { data, save, capture } = useMise();
+  const headcountBase = useRef<Snapshot | undefined>(undefined);
+  const saving = useRef(false);
+  const latestHeadcount = useRef<string | null>(null);
+  const [saveCycle, setSaveCycle] = useState(0);
   const date = today();
   const [headcount, setHeadcount] = useState<string | null>(null);
   // Grava automaticamente o número de pessoas do dia, sem botão.
   useEffect(() => {
-    if (headcount === null) return;
+    if (headcount === null || saving.current) return;
     const number = decimal(headcount);
     if (!number || !Number.isInteger(number) || number < 1) return;
     if (data.people[date] === headcount) return;
     const timer = setTimeout(() => {
-      void save((current) => ({ ...current, people: { ...current.people, [date]: headcount } }));
+      saving.current = true;
+      void save((current) => ({ ...current, people: { ...current.people, [date]: headcount } }), [], headcountBase.current).then(ok => {
+        saving.current = false;
+        if (ok) headcountBase.current = capture?.();
+        if (ok && latestHeadcount.current === headcount) setHeadcount(null);
+        else if (ok) { setHeadcount(latestHeadcount.current); setSaveCycle(c => c + 1); }
+      });
     }, 600);
     return () => clearTimeout(timer);
-  }, [headcount, date, data.people, save]);
+  }, [headcount, date, data.people, save, saveCycle]);
   const tasks = pendingTasks(data, date);
   const productions = data.productions.filter((p) => p.date === date);
   const peopleToday = Number(data.people[date]) || 0;
@@ -93,7 +104,11 @@ export function Dashboard() {
               placeholder="—"
               aria-label={tr("Número de pessoas")}
               value={headcount ?? data.people[date] ?? ""}
-              onChange={(event) => setHeadcount(event.target.value)}
+              onChange={(event) => {
+                if (headcount === null) headcountBase.current = capture?.();
+                latestHeadcount.current = event.target.value;
+                setHeadcount(event.target.value);
+              }}
             />
             <div className="stat-bottom">{tr(s.detail)}</div>
           </label>

@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Kitchen data lives in `public.kitchen_data`; saves fetch, update, upsert, then mirror to IndexedDB before updating React state. Local records and blobs are scoped by signed-in user and kitchen; trial reads no cache, unowned legacy records are quarantined, and legacy blobs require an authorised recipe reference. This prevents cross-account data exposure without deleting old data.
+- Kitchen entities use versioned rows, atomic idempotent CAS batches and scoped IndexedDB queues; JSONB is an immutable backup. Editors capture opening versions, conflicts require a choice, polling uses server cursors and tombstones; this prevents concurrent overwrite. Cache/blobs remain user/kitchen-scoped, trial reads none and legacy blobs require authorised recipe references.
 - Shopping and ingredients use task headcount snapshots; new tasks capture the daily plan count after confirmation. Existing snapshots remain unchanged so planning edits preserve consumption.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
 - Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import; this keeps a single, predictable creation path.
@@ -47,7 +47,7 @@ use the editor.
 
 - In installed mode, per-field mics are hidden (html.mise-installed) and one central VoiceCommandButton in the bottom tabs parses commands via the pure voice-command.ts and fills fields by their visible label immediately, navigating without a confirmation dialog and reporting unclear pages or fields in a status note; this keeps one voice entry point without per-page wiring.
 - The task editor dialog uses Modal keepTabs (non-modal, ignores outside taps, sits above the installed tab bar) and keeps its draft in sessionStorage; this lets users switch tabs without losing the draft.
-- Kitchen groups: `kitchen_groups` (one per owner, share code) and `kitchen_members` (one group per user); `kitchen_data` RLS targets `my_kitchen_owner()`, so members read/write the owner's row; members skip the local-merge; the store polls every 30s plus on focus; this shares one kitchen without copying data.
+- Kitchen groups have one owner and one membership per user; entity RLS targets `my_kitchen_owner()` and queued batches verify their destination; polling runs every 30s and on focus, sharing one kitchen without copies.
 - Verify every change in all app versions before reporting it done: desktop, phone browser and the installed app (simulate installation with `navigator.standalone` so the shell really renders installed mode); this catches layouts that only break in one version.
 - Inventory derives receipts minus task consumption; resetInventoryValues zeroes receipts but retains product rows. Zero receipts never start consumption; only explicit receipts add stock, so task/recipe deletion self-corrects.
 - Product rules in `Data.products` retain legacy fields; optional `packContent` overrides automatic content after editing, including explicit blanks. Shared conversion drives costs, purchases and stock; receipts store physical snapshots so later packaging edits cannot change received stock.

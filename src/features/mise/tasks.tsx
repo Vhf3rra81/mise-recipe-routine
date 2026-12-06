@@ -1,11 +1,12 @@
 import { useTranslation } from "./use-language";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Clock, ChevronDown, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useMise } from "./store";
 import { today, formatDate, decimal, sections, taskIngredients, exactQuantity, recipeUnitLabel, withDailyPeople, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
+import type { Snapshot } from "./sync-model";
 const DRAFT_KEY = "mise-task-draft";
 function blank(date: string): Task {
   return {
@@ -23,27 +24,42 @@ function blank(date: string): Task {
 }
 export function Tasks() {
   const tr = useTranslation();
-  const { data, save, notify } = useMise();
+  const { data, save, notify, capture, scope } = useMise();
+  const draftKey = `${DRAFT_KEY}:${scope ?? 'trial'}`;
+  const draftBase = useRef<Snapshot | undefined>(undefined);
+  const draftScope = useRef(draftKey);
+  function startDraft(task: Task) {
+    draftScope.current = draftKey;
+    draftBase.current = capture?.();
+    if (draftBase.current) sessionStorage.setItem(`${draftKey}-base`, JSON.stringify(draftBase.current));
+    setDraft(task);
+  }
   const [date, setDate] = useState(today);
   const [shift, setShift] = useState("Manhã");
   const [section, setSection] = useState("Todas");
   const [draft, setDraft] = useState<Task | null>(null);
   // O rascunho sobrevive à mudança de aba e volta a abrir ao regressar.
   useEffect(() => {
-    const saved = sessionStorage.getItem(DRAFT_KEY);
+    setDraft(null);
+    draftBase.current = undefined;
+    const saved = sessionStorage.getItem(draftKey);
     if (saved) {
       try {
         setDraft(JSON.parse(saved) as Task);
+        draftScope.current = draftKey;
+        const base = sessionStorage.getItem(`${draftKey}-base`);
+        draftBase.current = base ? JSON.parse(base) as Snapshot : capture?.();
       } catch {
-        sessionStorage.removeItem(DRAFT_KEY);
+        sessionStorage.removeItem(draftKey);
       }
     }
-  }, []);
+  }, [draftKey]);
   useEffect(() => {
-    if (draft) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  }, [draft]);
+    if (draft && draftScope.current === draftKey) sessionStorage.setItem(draftKey, JSON.stringify(draft));
+  }, [draft, draftKey]);
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Task | null>(null);
+  const removeBase = useRef<Snapshot | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [peopleError, setPeopleError] = useState("");
   const [assumePeople, setAssumePeople] = useState(true);
@@ -61,7 +77,9 @@ export function Tasks() {
     }
   }
   function close() {
-    sessionStorage.removeItem(DRAFT_KEY);
+    sessionStorage.removeItem(draftKey);
+    sessionStorage.removeItem(`${draftKey}-base`);
+    draftBase.current = undefined;
     setDraft(null);
     setPeopleError("");
   }
@@ -79,7 +97,7 @@ export function Tasks() {
       >
         <Button
           onClick={() =>
-            setDraft({ ...blank(date), section: section === "Todas" ? "Garde-manger" : section })
+            startDraft({ ...blank(date), section: section === "Todas" ? "Garde-manger" : section })
           }
         >
           <Plus />{tr("Nova tarefa")}</Button>
@@ -148,7 +166,7 @@ export function Tasks() {
                         </div>
                         <ChevronDown />
                       </Button>
-                      <Actions edit={() => setDraft({ ...t })} remove={() => setRemove(t)} />
+                      <Actions edit={() => startDraft({ ...t })} remove={() => { removeBase.current = capture?.(); setRemove(t); }} />
                     </div>
                     {expanded === t.id && (
                       <div className="item-detail">
@@ -212,7 +230,7 @@ export function Tasks() {
               const ok = await save((d) => ({
                 ...d,
                 tasks: [...d.tasks.filter((t) => t.id !== draft.id), savedDraft],
-              }));
+              }), [], draftBase.current);
               setBusy(false);
               if (ok) close();
             }}
@@ -309,7 +327,7 @@ export function Tasks() {
         text={tr("Eliminar “{0}”? Esta ação não pode ser desfeita.", [remove?.name])}
         onConfirm={() => {
           if (remove)
-            void save((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== remove.id) })).then(
+            void save((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== remove.id) }), [], removeBase.current).then(
               (ok) => {
                 if (ok) {
                   setRemove(null);

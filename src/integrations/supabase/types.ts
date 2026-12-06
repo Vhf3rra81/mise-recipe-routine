@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      day_plans: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          people: string
+          plan_date: string | null
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          people?: string
+          plan_date?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          people?: string
+          plan_date?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       kitchen_data: {
         Row: {
           data: NonNullable<Json>
@@ -88,6 +125,228 @@ export type Database = {
           },
         ]
       }
+      kitchen_sync_receipts: {
+        Row: {
+          created_at: string
+          id: string
+          kitchen_owner: string
+          result: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          kitchen_owner?: string
+          result?: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kitchen_owner?: string
+          result?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      productions: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      recipe_ingredients: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          position: number
+          recipe_id: string | null
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          position?: number
+          recipe_id?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          position?: number
+          recipe_id?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      stock_entries: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      tasks: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -156,6 +415,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      apply_kitchen_batch: {
+        Args: { _batch_id: string; _kitchen_owner: string; _operations: Json }
+        Returns: Json
+      }
+      apply_kitchen_operations: { Args: { _operations: Json }; Returns: Json }
+      apply_kitchen_operations_scoped: {
+        Args: { _kitchen_owner: string; _operations: Json }
+        Returns: Json
+      }
       create_kitchen_group: { Args: { _name: string }; Returns: string }
       current_admin_session_deadline: {
         Args: Record<PropertyKey, never>
@@ -169,6 +437,11 @@ export type Database = {
         Returns: boolean
       }
       join_kitchen_group: { Args: { _code: string }; Returns: boolean }
+      kitchen_changes: { Args: { _since?: string }; Returns: Json }
+      kitchen_entity_id: {
+        Args: { _key: string; _owner: string; _table: string }
+        Returns: string
+      }
       my_group_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_kitchen_owner: { Args: Record<PropertyKey, never>; Returns: string }
     }

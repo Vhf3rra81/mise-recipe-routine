@@ -71,6 +71,27 @@
       "when": 1796547185727,
       "tag": "0009_strong_group_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796558110817,
+      "tag": "0010_normalized_kitchen_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796558232501,
+      "tag": "0011_scope_sync_and_preserve_backup_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796558413501,
+      "tag": "0012_idempotent_sync_batches",
+      "breakpoints": true
     }
   ]
 }

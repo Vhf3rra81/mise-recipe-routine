@@ -1,65 +1,16 @@
-import { useTranslation } from "./use-language";
-import { t as translateText } from "./language";
-import { useAuth } from "./auth";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { emptyData, mergeData, type Data } from "./domain";
-import { supabase } from "@/integrations/supabase/client";
-async function fetchAccount(userId: string): Promise<Data | null> {
-  const { data, error } = await supabase
-    .from("kitchen_data").select("data").eq("user_id", userId).maybeSingle();
-  if (error) throw new Error(translateText("Não foi possível ler os dados da conta. Verifique a ligação à internet."));
-  return data ? mergeData(data.data as Partial<Data>, {}) : null;
-}
-async function pushAccount(userId: string, next: Data) {
-  const { error } = await supabase.from("kitchen_data").upsert({
-    user_id: userId,
-    data: next as never,
-    updated_at: new Date().toISOString(),
-  });
-  if (error) throw new Error(translateText("Não foi possível guardar na conta. Verifique a ligação à internet."));
-}
-function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open("mise-local", 1);
-    req.onupgradeneeded = () => {
-      req.result.createObjectStore("records");
-      req.result.createObjectStore("files");
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(new Error(translateText("Não foi possível abrir o armazenamento local.")));
-  });
-}
-async function readData(scope: string): Promise<Data> {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction("records", "readonly");
-    const req = tx.objectStore("records").get(`data:${scope}`);
-    req.onsuccess = () => resolve(req.result ?? structuredClone(emptyData));
-    tx.oncomplete = () => db.close();
-    req.onerror = () => reject(new Error(translateText("Não foi possível ler os dados.")));
-  });
-}
-async function persist(scope: string, data: Data, files: { id: string; file: File }[] = []) {
-  const db = await openDB();
-  return new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(["records", "files"], "readwrite");
-    tx.objectStore("records").put(data, `data:${scope}`);
-    files.forEach((f) => tx.objectStore("files").put(f.file, `${scope}:${f.id}`));
-    tx.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-    tx.onerror = () => {
-      db.close();
-      reject(
-        new Error(
-          translateText("Não foi possível guardar. Verifique o espaço livre e as permissões do navegador."),
-        ),
-      );
-    };
-    tx.onabort = tx.onerror;
-  });
-}
+import { useTranslation } from './use-language';
+import { t as translateText } from './language';
+import { useAuth } from './auth';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { emptyData, type Data } from './domain';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { getChanges, sendOperations } from './sync-api';
+import { applyRows, diff, hydrate, project, rebase, rowKey, type Snapshot, type SyncState } from './sync-model';
+import { openSyncDB, readSync, writeSync } from './sync-db';
+async function fetchAccount(_userId: string): Promise<Data> { return hydrate(applyRows({}, (await getChanges(null)).rows)); }
+const openDB = openSyncDB;
 export async function openFile(id: string, name: string, download: boolean) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error(translateText("Entre na conta para abrir anexos."));
@@ -95,135 +46,173 @@ export async function openFile(id: string, name: string, download: boolean) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 type Store = {
-  data: Data;
-  ready: boolean;
-  error: string;
-  notice: string;
+  data: Data; ready: boolean; error: string; notice: string;
+  scope: string | null;
+  capture: () => Snapshot;
   resync: () => void;
-  save: (update: (d: Data) => Data, files?: { id: string; file: File }[]) => Promise<boolean>;
+  save: (update: (d: Data) => Data, files?: { id: string; file: File }[], base?: Snapshot) => Promise<boolean>;
   notify: (s: string) => void;
 };
 const Context = createContext<Store | null>(null);
 export function MiseProvider({ children }: { children: ReactNode }) {
   const tr = useTranslation();
-  const [data, setData] = useState<Data>(structuredClone(emptyData));
-  const current = useRef(data);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const auth = useAuth();
   const userId = auth.user?.id ?? null;
-  const activeUser = useRef(userId);
-  activeUser.current = userId;
+  const activeUser = useRef(userId); activeUser.current = userId;
+  const canWrite = useRef(auth.canWrite); canWrite.current = auth.canWrite;
+  const state = useRef<SyncState | null>(null);
+  const [data, setData] = useState<Data>(structuredClone(emptyData));
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
-  const owner = useRef<string | null>(null);
-  const [version, setVersion] = useState(0);
+  const [conflict, setConflict] = useState<string | null>(null);
+  const blocked = useRef<string | null>(null);
+  const serial = useRef<Promise<unknown>>(Promise.resolve());
+  const waiters = useRef(new Map<string, (ok: boolean) => void>());
+  const [revision, setRevision] = useState(0);
+  function run<T>(work: () => Promise<T>): Promise<T> {
+    const task = serial.current.then(work);
+    serial.current = task.catch(() => undefined);
+    return task;
+  }
+  async function publish(uid: string, next: SyncState, files: { id: string; file: File }[] = []) {
+    if (activeUser.current !== uid) return;
+    await writeSync(`${uid}:${next.owner}`, next, files);
+    await writeSync(`active:${uid}`, next);
+    if (activeUser.current !== uid) return;
+    state.current = next;
+    setData(hydrate(project(next))); setLoadedFor(uid); setReady(true);
+  }
+  async function drain(uid: string) {
+    while (activeUser.current === uid && state.current?.pending.length && !blocked.current && canWrite.current()) {
+      const current = state.current;
+      const batch = current.pending[0];
+      if (!batch) return;
+      const result = await sendOperations(batch.operations, current.owner, batch.id);
+      if (activeUser.current !== uid) return;
+      if (result.conflicts.length) {
+        let rows = applyRows(current.rows, result.conflicts.flatMap(c => c.row ? [c.row] : []));
+        for (const c of result.conflicts) if (!c.row) { rows = { ...rows }; delete rows[rowKey(c.table,c.key)]; }
+        blocked.current = batch.id;
+        await publish(uid, { ...current, rows });
+        setConflict(batch.id); return;
+      }
+      await publish(uid, { ...current, rows: applyRows(current.rows,result.rows), pending: current.pending.slice(1) });
+      waiters.current.get(batch.id)?.(true); waiters.current.delete(batch.id);
+      setError('');
+    }
+  }
+  async function synchronize(uid: string) {
+    if (activeUser.current !== uid) return;
+    try {
+      const change = await getChanges(state.current?.cursor ?? null);
+      if (activeUser.current !== uid) return;
+      if (state.current?.owner !== change.owner) {
+        for (const resolve of waiters.current.values()) resolve(false);
+        waiters.current.clear(); blocked.current = null; setConflict(null);
+        const cache = await readSync(`${uid}:${change.owner}`);
+        const full = await getChanges(null);
+        await publish(uid, { owner: full.owner, rows: applyRows(cache?.rows ?? {},full.rows), pending: cache?.pending ?? [], cursor: full.cursor });
+      } else {
+        await publish(uid, { ...state.current, rows: applyRows(state.current.rows, change.rows), cursor: change.cursor });
+      }
+      await drain(uid); setError('');
+    } catch (e) {
+      if (activeUser.current === uid) { setError(e instanceof Error ? e.message : tr('Sem ligação à conta.')); setReady(true); }
+    }
+  }
   useEffect(() => {
-    owner.current = null;
-    current.current = structuredClone(emptyData);
-    setData(current.current);
-    setLoadedFor(null);
-    setError("");
-    setNotice("");
-    setReady(!userId);
+    state.current = null; blocked.current = null;
+    setConflict(null); setData(structuredClone(emptyData)); setLoadedFor(null); setError(''); setNotice(''); setReady(!userId);
+    for (const resolve of waiters.current.values()) resolve(false);
+    waiters.current.clear();
     if (!userId) return;
     const uid = userId;
     let alive = true;
-    async function sync() {
-      const task = queue.current.then(async () => {
-        if (!alive || activeUser.current !== uid) return;
-        try {
-          const { data: ownerId, error: ownerError } = await supabase.rpc("my_kitchen_owner");
-          if (ownerError) throw new Error(tr("Não foi possível verificar a conta."));
-          if (!alive || activeUser.current !== uid) return;
-          const kitchen = (ownerId as string | null) ?? uid;
-          owner.current = kitchen;
-          const account = await fetchAccount(kitchen);
-          const scope = `${uid}:${kitchen}`;
-          // Unowned legacy records are quarantined, never read or merged into an account.
-          const next = account ?? await readData(scope);
-          if (!alive || activeUser.current !== uid) return;
-          if (!account) await pushAccount(kitchen, next);
-          await persist(scope, next);
-          if (!alive || activeUser.current !== uid) return;
-          current.current = next;
-          setData(next);
-          setLoadedFor(uid);
-          setReady(true);
-          setError("");
-        } catch (e) {
-          if (alive && activeUser.current === uid) {
-            setError(e instanceof Error ? e.message : "Sem ligação à conta.");
-            setReady(true);
-          }
-        }
-      });
-      queue.current = task;
-      await task;
-    }
-    void sync();
-    const refresh = () => {
-      if (document.visibilityState === "visible") void sync();
-    };
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    const poll = window.setInterval(refresh, 30000);
-    return () => {
-      alive = false;
-      window.clearInterval(poll);
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [userId, version]);
-  async function save(update: (d: Data) => Data, files: { id: string; file: File }[] = []) {
-    if (!auth.canWrite()) {
-      setNotice(tr("Versão de experiência: crie conta para gravar alterações."));
-      return false;
-    }
-    let ok = false;
-    const task = queue.current.then(async () => {
-      try {
-        if (!auth.canWrite() || !userId || activeUser.current !== userId) {
-          setNotice(tr("Entre novamente para guardar alterações."));
-          return;
-        }
-        const { data: ownerId, error: ownerError } = await supabase.rpc("my_kitchen_owner");
-        if (ownerError) throw new Error(tr("Não foi possível verificar a conta."));
-        const uid = (ownerId as string | null) ?? userId;
-        const latest = (await fetchAccount(uid)) ?? await readData(`${userId}:${uid}`);
-        if (!auth.canWrite() || activeUser.current !== userId) return;
-        const next = update(latest);
-        await pushAccount(uid, next);
-        await persist(`${userId}:${uid}`, next, files);
-        if (activeUser.current !== userId) return;
-        current.current = next;
-        setData(next);
-        setLoadedFor(userId);
-        setError("");
-        setNotice(tr("Alterações guardadas na sua conta."));
-        ok = true;
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Não foi possível guardar.");
-      }
+    void run(async () => {
+      const cache = await readSync(`active:${uid}`);
+      if (!alive || activeUser.current !== uid) return;
+      if (cache) { state.current = cache; setData(hydrate(project(cache))); setLoadedFor(uid); setReady(true); }
+      await synchronize(uid);
     });
-    queue.current = task;
-    await task;
-    return ok;
+    const refresh = () => { if (alive && document.visibilityState === 'visible') void run(() => synchronize(uid)); };
+    const interval = window.setInterval(refresh,30000);
+    window.addEventListener('focus',refresh); window.addEventListener('online',refresh); document.addEventListener('visibilitychange',refresh);
+    return () => { alive=false; window.clearInterval(interval); window.removeEventListener('focus',refresh); window.removeEventListener('online',refresh); document.removeEventListener('visibilitychange',refresh); };
+  }, [userId]);
+  useEffect(() => { if (userId && revision) void run(() => synchronize(userId)); }, [revision]);
+  async function save(update: (d: Data) => Data, files: { id: string; file: File }[] = [], base?: Snapshot): Promise<boolean> {
+    if (!userId || !canWrite.current()) { setNotice(tr('Versão de experiência: crie conta para gravar alterações.')); return false; }
+    const uid = userId;
+    let awaiting: Promise<boolean> | undefined;
+    const ok = await run(async () => {
+      if (activeUser.current !== uid || !canWrite.current() || !state.current) return false;
+      const original = base ?? project(state.current);
+      if (Object.values(original).some(row => row.kitchen_owner !== state.current?.owner)) {
+        setError(tr('Entre novamente para guardar alterações.'));
+        return false;
+      }
+      const operations = diff(original,update(hydrate(original)));
+      if (!operations.length) return true;
+      const batch = { id: crypto.randomUUID(), operations };
+      await publish(uid,{ ...state.current, pending: [...state.current.pending,batch] },files);
+      try {
+        await drain(uid);
+        if (blocked.current) awaiting = new Promise<boolean>(resolve => waiters.current.set(batch.id,resolve));
+        else setNotice(tr('Alterações guardadas na sua conta.'));
+      } catch (e) { setError(e instanceof Error ? e.message : tr('Não foi possível guardar.')); }
+      return true;
+    }).catch(e => {
+      setError(e instanceof Error ? e.message : tr('Não foi possível guardar.'));
+      return false;
+    });
+    return awaiting ? awaiting : ok;
   }
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(""), 5000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
-  return (
-    <Context.Provider value={{ data: userId && loadedFor === userId ? data : emptyData, ready, error, notice, save, notify: setNotice, resync: () => setVersion((v) => v + 1) }}>
-      {children}
-    </Context.Provider>
-  );
+  async function resolveConflict(reapply: boolean) {
+    if (!userId) return;
+    const uid = userId;
+    await run(async () => {
+      if (!state.current || activeUser.current !== uid || !canWrite.current()) return;
+      const batch = state.current.pending[0];
+      if (!batch || batch.id !== blocked.current) return;
+      // Refresh every row before a deliberate reapplication; a second race is checked again by CAS.
+      const change = await getChanges(null);
+      if (change.owner !== state.current.owner || activeUser.current !== uid) return;
+      const rows = applyRows(state.current.rows,change.rows);
+      const remaining = reapply ? [rebase(batch,rows), ...state.current.pending.slice(1)] : state.current.pending.slice(1);
+      // Rebase dependent local operations in order onto the chosen result.
+      let next: SyncState = { ...state.current, rows, pending: [], cursor: change.cursor };
+      const resolvedKeys = new Set(batch.operations.map(op => rowKey(op.table,op.key)));
+      for (const item of remaining) {
+        const rebased = rebase(item,project(next));
+        const operations = item.operations.map((op,index) => resolvedKeys.has(rowKey(op.table,op.key)) ? rebased.operations[index] ?? op : op);
+        next = { ...next, pending: [...next.pending,{ ...item, operations }] };
+      }
+      blocked.current=null; setConflict(null);
+      await publish(uid,next);
+      if (!reapply) { waiters.current.get(batch.id)?.(true); waiters.current.delete(batch.id); }
+      await drain(uid);
+    }).catch(e => setError(e instanceof Error ? e.message : tr('Não foi possível guardar.')));
+  }
+  useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(''),5000); return () => window.clearTimeout(timer); }, [notice]);
+  const visible = userId && loadedFor === userId;
+  return <Context.Provider value={{ data: visible ? data : emptyData, scope: visible && state.current ? `${userId}:${state.current.owner}` : null, ready, error, notice, save, capture: () => state.current ? structuredClone(project(state.current)) : {}, notify: setNotice, resync: () => setRevision(v=>v+1) }}>
+    {children}
+    <Dialog open={Boolean(visible && conflict)} onOpenChange={() => undefined}>
+      <DialogContent className="mise-modal z-[100]" closeLabel={tr('Fechar')} onEscapeKeyDown={e=>e.preventDefault()} onInteractOutside={e=>e.preventDefault()}>
+        <DialogTitle>{tr('Esta alteração foi feita por outra pessoa')}</DialogTitle>
+        <DialogDescription>{tr('Esta alteração foi feita por outra pessoa')}</DialogDescription>
+        <div className="form-actions">
+          <Button variant="outline" onClick={()=>void resolveConflict(false)}>{tr('Manter a dela')}</Button>
+          <Button onClick={()=>void resolveConflict(true)}>{tr('Reaplicar a minha')}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </Context.Provider>;
 }
 export function useMise() {
-  const ctx = useContext(Context);
-  if (!ctx) throw new Error(translateText("Armazenamento indisponível"));
+  const ctx=useContext(Context);
+  if (!ctx) throw new Error(translateText('Armazenamento indisponível'));
   return ctx;
 }

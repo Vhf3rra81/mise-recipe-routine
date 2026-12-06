@@ -117,7 +117,8 @@ export function RecipeEditor({
   onSaved?: (r: Recipe) => void;
 }) {
   const tr = useTranslation();
-  const { save, data } = useMise();
+  const { save, data, capture } = useMise();
+  const [base] = useState(() => capture?.());
   const [draft, setDraft] = useState(initial);
   const [rules, setRules] = useState(() => data.products ?? {});
   const isNew = !data.recipes.some((recipe) => recipe.id === initial.id);
@@ -180,6 +181,7 @@ export function RecipeEditor({
               recipes: [...d.recipes.filter((r) => r.id !== draft.id), { ...draft, ingredients }],
             }),
             files.filter((f) => draft.attachments.some((a) => a.id === f.id)),
+            base,
           );
           setBusy(false);
           if (ok) {
@@ -311,7 +313,8 @@ export function RecipeEditor({
 }
 export function Recipes() {
   const tr = useTranslation();
-  const { data, save, notify } = useMise();
+  const { data, save, notify, capture } = useMise();
+  const removeBase = useRef<ReturnType<NonNullable<typeof capture>> | undefined>(undefined);
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState<Recipe | null>(null);
   const [expanded, setExpanded] = useState("");
@@ -381,7 +384,7 @@ export function Recipes() {
                   </div>
                   <ChevronDown />
                 </Button>
-                <Actions edit={() => setDraft(r)} remove={() => setRemove(r)} />
+                <Actions edit={() => setDraft(r)} remove={() => { removeBase.current = capture?.(); setRemove(r); }} />
               </div>
               {expanded === r.id && (
                 <div className="item-detail">
@@ -417,7 +420,7 @@ export function Recipes() {
               productions: d.productions.map((p) =>
                 p.recipeId === remove.id ? { ...p, recipeId: "" } : p,
               ),
-            })).then((ok) => {
+            }), [], removeBase.current).then((ok) => {
               if (ok) setRemove(null);
             });
         }}
