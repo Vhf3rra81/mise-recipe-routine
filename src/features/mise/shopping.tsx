@@ -10,6 +10,7 @@ import { purchaseDisplay } from "./purchase-display";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
 import { StockDialog } from "./inventory";
+import { usePrintSheet } from "./print-sheet";
 export function Shopping() {
   const tr = useTranslation();
   const { data } = useMise();
@@ -18,8 +19,39 @@ export function Shopping() {
   const end = addDays(week, 6);
   const result = shopping(data, start, end);
   const [stockOpen, setStockOpen] = useState(false);
+  const printSheet = usePrintSheet();
+  function printBySupplier() {
+    const groups = new Map<string, typeof result.rows>();
+    for (const r of result.rows) {
+      const supplier = data.products?.[productKey(r.product)]?.supplier?.trim() || tr("Sem fornecedor");
+      groups.set(supplier, [...(groups.get(supplier) ?? []), r]);
+    }
+    printSheet.print(
+      <>
+        <h1 className="font-display text-2xl">{tr("Compras")} · {`${formatDate(start)} — ${formatDate(end, true)}`}</h1>
+        {[...groups.entries()].sort(([a], [b]) => a.localeCompare(b, "pt-PT")).map(([supplier, rows]) => (
+          <section key={supplier} className="mt-4">
+            <h2 className="font-display text-lg">{supplier}</h2>
+            <table className="shopping-table">
+              <thead><tr><th>{tr("PRODUTO")}</th><th>{tr("NECESSIDADE")}</th><th>{tr("A COMPRAR")}</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={`${r.product}|${r.unit}`}>
+                    <td>{r.product}</td>
+                    <td>{shoppingQuantity(r.amount)} {recipeUnitLabel(r.unit)}</td>
+                    <td><PurchaseCell need={r.amount} unit={r.unit} rule={data.products?.[productKey(r.product)]} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ))}
+      </>,
+    );
+  }
   return (
     <Shell>
+      {printSheet.sheet}
       <PageHeading
         eyebrow={tr("DO PLANEAMENTO À DESPENSA")}
         title={tr("Compras")}
@@ -28,6 +60,8 @@ export function Shopping() {
       >
         <Button variant="outline" onClick={() => window.print()}>
           <Printer />{tr("Imprimir lista")}</Button>
+        <Button variant="outline" onClick={printBySupplier} disabled={!result.rows.length}>
+          <Printer />{tr("Imprimir / PDF por fornecedor")}</Button>
         <Button onClick={() => setStockOpen(true)}>
           <PackagePlus />{tr("Introduzir stock")}</Button>
       </PageHeading>

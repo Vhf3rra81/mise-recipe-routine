@@ -1,5 +1,5 @@
 import { useTranslation } from "./use-language";
-import { productKey, ruleUnits, purchaseUnits, recipeUnitLabel, purchaseContent, exactQuantity, type ProductRule } from "./domain";
+import { productKey, ruleUnits, purchaseUnits, recipeUnitLabel, purchaseContent, exactQuantity, EU_ALLERGENS, type ProductRule } from "./domain";
 
 export const emptyRule = (): ProductRule => ({ unit: "kg", minUse: "", pack: "", fraction: true });
 
@@ -50,6 +50,16 @@ export function ProductRules({
               {ruleUnits.filter((u) => u !== "un").map((u) => <option value={u} key={u}>{recipeUnitLabel(u)}</option>)}
             </select></label>
             {purchaseContent(r) ? <span className="hint product-conversion">1 {tr(recipeUnitLabel(r.packUnit || "embalagem"))} = {exactQuantity(purchaseContent(r) ?? 0)} {recipeUnitLabel(r.unit)}</span> : null}
+            <label>{tr("Rendimento aproveitável (%)")}<input inputMode="decimal" value={r.yieldPct ?? ""} placeholder="100" onChange={(e) => set(k, { yieldPct: e.target.value })} /></label>
+            <label>{tr("Fornecedor")}<input value={r.supplier ?? ""} onChange={(e) => set(k, { supplier: e.target.value })} /></label>
+            <fieldset className="product-allergens">
+              <legend>{tr("Alérgenos")}</legend>
+              {EU_ALLERGENS.map((a) => (
+                <label key={a} className="product-rule-check">
+                  <input type="checkbox" checked={r.allergens?.includes(a) ?? false} onChange={(e) => set(k, { allergens: e.target.checked ? [...(r.allergens ?? []), a] : (r.allergens ?? []).filter((x) => x !== a) })} />{tr(a)}
+                </label>
+              ))}
+            </fieldset>
             <label className="product-rule-check">
               <input type="checkbox" checked={r.fraction} onChange={(e) => set(k, { fraction: e.target.checked })} />{tr("Permite fração da embalagem")}</label>
           </div>

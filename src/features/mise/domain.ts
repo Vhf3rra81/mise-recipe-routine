@@ -55,7 +55,22 @@ export type ProductRule = {
   price?: string;
   perUnit?: string;
   perUnitUnit?: "g" | "kg" | "ml" | "L";
+  /** Optional usable yield in %; empty means 100%. */
+  yieldPct?: string;
+  allergens?: string[];
+  supplier?: string;
 };
+/** The 14 allergens of mandatory declaration in the EU (Regulation 1169/2011); stored by these keys. */
+export const EU_ALLERGENS = ["Glúten", "Crustáceos", "Ovos", "Peixe", "Amendoins", "Soja", "Leite", "Frutos de casca rija", "Aipo", "Mostarda", "Sementes de sésamo", "Dióxido de enxofre e sulfitos", "Tremoço", "Moluscos"] as const;
+/** Usable fraction of a product (0–1]; empty or invalid yield means 100%. */
+export function usableFactor(rule?: ProductRule): number {
+  const pct = decimal(rule?.yieldPct ?? "");
+  return pct && pct > 0 && pct <= 100 ? pct / 100 : 1;
+}
+export function recipeAllergens(recipe: Recipe, products: Record<string, ProductRule> = {}): string[] {
+  const set = new Set(recipe.ingredients.flatMap((i) => products[productKey(i.product)]?.allergens ?? []));
+  return EU_ALLERGENS.filter((a) => set.has(a));
+}
 export const ruleUnits = ["g", "kg", "ml", "L", "un"] as const;
 export const purchaseUnits = ["embalagem", "garrafa", "saco", "caixa", "lata", "kg", "L", "un"] as const;
 export const productKey = (product: string) => product.trim().toLocaleLowerCase("pt-PT");
@@ -113,7 +128,7 @@ export function ingredientCost(ingredient: Ingredient, rule?: ProductRule): numb
   if (!rule || !amount || !price || !/^\d+(\.\d+)?$/.test(price)) return null;
   const content = purchaseContent(rule);
   const used = convertMeasure(amount, i.unit, rule.unit, rule);
-  return content && used !== null ? used / content * Number(price) : null;
+  return content && used !== null ? used / usableFactor(rule) / content * Number(price) : null;
 }
 export function recipeCost(recipe: Recipe, products: Record<string, ProductRule> = {}) {
   const rows = recipe.ingredients.map((i) => ingredientCost(i, products[productKey(i.product)]));
@@ -130,8 +145,10 @@ export type Purchase = { amount: number; unit: string; packs?: number; pack?: nu
  */
 export function purchaseFor(need: number, needUnit: string, rule?: ProductRule): Purchase | null {
   if (!rule) return null;
-  const converted = convertMeasure(need, needUnit, rule.unit, rule);
-  if (converted === null || need <= 0) return null;
+  const net = convertMeasure(need, needUnit, rule.unit, rule);
+  if (net === null || need <= 0) return null;
+  // Purchase need = recipe quantity / usable yield.
+  const converted = net / usableFactor(rule);
   const pack = purchaseContent(rule) ?? 0;
   if (rule.packUnit && !pack) return null;
   const min = decimal(rule.minUse) ?? 0;

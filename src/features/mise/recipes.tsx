@@ -1,6 +1,6 @@
 import { useTranslation } from "./use-language";
 import { useRef, useState, type ReactNode } from "react";
-import { BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
+import { Printer, BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise, openFile } from "./store";
 import {
@@ -8,13 +8,14 @@ import {
   normalizeIngredient,
   recipeUnitLabel,
   standardIngredientUnit,
-  ingredientCost, recipeCost, productKey, money,
+  ingredientCost, recipeCost, productKey, money, recipeAllergens,
   type Recipe,
 } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
 import { IngredientRows, emptyIngredient } from "./ingredient-rows";
 import { RecipeIngredients } from "./recipe-ingredients";
 import { ProductRules } from "./product-rules";
+import { usePrintSheet } from "./print-sheet";
 export const RECIPE_CATEGORIES = [
   "Saladas simples",
   "Saladas compostas",
@@ -38,12 +39,14 @@ export function newRecipe(): Recipe {
     attachments: [],
   };
 }
-export function RecipeDetails({ recipe }: { recipe: Recipe }) {
+export function RecipeDetails({ recipe, printing = false }: { recipe: Recipe; printing?: boolean }) {
   const tr = useTranslation();
   const { notify, data } = useMise();
   const cost = recipeCost(recipe, data.products);
+  const allergens = recipeAllergens(recipe, data.products);
   return (
     <>
+      {printing && <h1 className="font-display text-2xl mb-2">{recipe.name}</h1>}
       <p>
         <strong>{recipe.name}</strong> · {tr(recipe.category || "Sem categoria")}{tr(" · Base:")}{" "}
         {recipe.yield || tr("por definir")}{tr(" pessoas")}</p>
@@ -75,8 +78,9 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
       <p><strong>{tr("Custo total da ficha")}: </strong>{cost.total === null ? tr("Preço ou conversão por definir") : money(cost.total)}
         {cost.perPerson !== null && <> · {tr("Custo por pessoa")}: {money(cost.perPerson)}</>}
       </p>
+      <p><strong>{tr("Alérgenos")}: </strong>{allergens.length ? allergens.map((a) => tr(a)).join(", ") : tr("Nenhum assinalado nos ingredientes")}</p>
       {recipe.notes && <p>{recipe.notes}</p>}
-      <div className="file-list">
+      {!printing && <div className="file-list">
         {recipe.attachments.map((f) => (
           <div className="file-entry" key={f.id}>
             <File size={14} />
@@ -103,7 +107,7 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
             </Button>
           </div>
         ))}
-      </div>
+      </div>}
     </>
   );
 }
@@ -320,6 +324,7 @@ export function Recipes() {
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Recipe | null>(null);
   const [tab, setTab] = useState("");
+  const printSheet = usePrintSheet();
   const input = useRef<HTMLInputElement>(null);
   const recipes = data.recipes.filter(
     (r) =>
@@ -330,6 +335,7 @@ export function Recipes() {
   );
   return (
     <Shell>
+      {printSheet.sheet}
       <PageHeading
         eyebrow={tr("O SABER DA COZINHA")}
         title={tr("Fichas técnicas")}
@@ -389,7 +395,10 @@ export function Recipes() {
               {expanded === r.id && (
                 <div className="item-detail">
                   <RecipeDetails recipe={r} />
-                  <Button variant="outline" size="sm" onClick={() => setDraft(r)}>{tr("Editar ficha")}</Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setDraft(r)}>{tr("Editar ficha")}</Button>
+                    <Button variant="outline" size="sm" onClick={() => printSheet.print(<RecipeDetails recipe={r} printing />)}><Printer />{tr("Imprimir / PDF")}</Button>
+                  </div>
                 </div>
               )}
             </div>

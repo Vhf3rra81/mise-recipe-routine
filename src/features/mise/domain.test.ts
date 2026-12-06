@@ -388,3 +388,15 @@ it("new tasks capture the daily headcount without changing previous tasks", () =
   expect(data.tasks[0]?.people).toBe("20");
   expect(taskIngredients(data, saved)?.rows[0]?.amount).toBe(6);
 });
+
+import { purchaseFor as pf, ingredientCost as ic, recipeAllergens as ra, usableFactor as uf } from "./domain";
+describe("Rendimento aproveitável e alérgenos", () => {
+  const rule = { unit: "kg" as const, minUse: "", pack: "", fraction: true, packUnit: "kg", price: "2" };
+  it("vazio = 100%", () => { expect(uf(rule)).toBe(1); expect(pf(1, "kg", rule)?.amount).toBe(1); });
+  it("necessidade de compra = receita / rendimento", () => { expect(pf(0.8, "kg", { ...rule, yieldPct: "80" })?.amount).toBeCloseTo(1); });
+  it("custo reflete o rendimento", () => { expect(ic({ id: "", product: "Batata", quantity: "0.8", unit: "kg" }, { ...rule, yieldPct: "80" })).toBeCloseTo(2); });
+  it("ficha mostra a união dos alérgenos", () => {
+    const r = { id: "r", name: "", category: "", yield: "1", instructions: "", notes: "", attachments: [], ingredients: [{ id: "a", product: "Leite", quantity: "1", unit: "L" }, { id: "b", product: "Farinha", quantity: "1", unit: "kg" }] };
+    expect(ra(r, { leite: { ...rule, allergens: ["Leite"] }, farinha: { ...rule, allergens: ["Glúten", "Leite"] } })).toEqual(["Glúten", "Leite"]);
+  });
+});

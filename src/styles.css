@@ -1375,7 +1375,13 @@ textarea {
     }
   }
 }
+.print-sheet { display: none; }
+.product-allergens { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; border: 0; padding: 0; margin: 0; }
+.product-allergens legend { font-weight: 600; margin-bottom: 4px; }
 @media print {
+  html.print-one body > *:not(.print-sheet) { display: none !important; }
+  html.print-one .print-sheet { display: block; padding: 12mm; color: #000; }
+
   .no-print,
   .toast,
   .kitchen-band,

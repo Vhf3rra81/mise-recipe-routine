@@ -1,4 +1,4 @@
-import { convertMeasure, inventory, isWater, productKey, purchaseContent, taskIngredients, type Data, type ProductRule, type Task } from "./domain";
+import { usableFactor, convertMeasure, inventory, isWater, productKey, purchaseContent, taskIngredients, type Data, type ProductRule, type Task } from "./domain";
 
 export type MovementKind = "entry" | "consumption" | "waste" | "adjustment";
 /** Append-only stock movement; qty is signed and expressed in the product's stock (purchase) unit. */
@@ -59,7 +59,8 @@ export function completionMovements(data: Data, task: Task, completed: boolean):
   const sum = new Map<string, StockMovement>();
   for (const r of rows) {
     if (!r.product || r.amount === null || r.amount <= 0 || isWater(r.product)) continue;
-    const s = toStockUnit(r.amount, r.unit, data.products?.[productKey(r.product)]);
+    const rule = data.products?.[productKey(r.product)];
+    const s = toStockUnit(r.amount / usableFactor(rule), r.unit, rule);
     if (!s) continue;
     const k = `${productKey(r.product)}|${s.unit}`;
     const row = sum.get(k) ?? movement(r.product, "consumption", 0, s.unit, { taskId: task.id });
