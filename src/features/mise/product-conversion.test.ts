@@ -51,6 +51,14 @@ describe("Utilização e compra independentes", () => {
   it("mede sacos em kg mesmo quando a unidade de cálculo é g", () => {
     expect(purchaseFor(200, "g", { ...flour, unit: "g", packUnit: "kg" })).toMatchObject({ amount: 1000, packs: 1 });
   });
+  it("usa o conteúdo editado de 5 Kg mesmo quando a unidade de compra é Kg", () => {
+    const rule: ProductRule = { ...flour, packUnit: "kg", pack: "5", packContent: "5", price: "10" };
+    expect(purchaseFor(6, "kg", rule)).toMatchObject({ amount: 10, packs: 2, pack: 5 });
+    expect(ingredientCost(item("Farinha", "200", "g"), rule)).toBeCloseTo(0.4);
+  });
+  it("não substitui um conteúdo explicitamente apagado por um valor automático", () => {
+    expect(purchaseFor(6, "kg", { ...flour, packUnit: "kg", packContent: "" })).toBeNull();
+  });
   it("não converte contagens em peso sem equivalência explícita", () => {
     expect(convertMeasure(2, "un", "kg")).toBeNull();
     expect(ingredientCost(item("Cebola", "2", "un"), flour)).toBeNull();

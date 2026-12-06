@@ -50,6 +50,7 @@ export type ProductRule = {
   pack: string;
   fraction: boolean;
   packUnit?: string;
+  packContent?: string;
   price?: string;
   perUnit?: string;
   perUnitUnit?: "g" | "kg" | "ml" | "L";
@@ -85,6 +86,7 @@ export function money(n: number) {
   return new Intl.NumberFormat(getLanguage(), { style: "currency", currency: "EUR" }).format(n);
 }
 export function purchaseContent(rule: ProductRule): number | null {
+  if (rule.packContent !== undefined) return decimal(rule.packContent);
   const measured = baseFactor[rule.packUnit ?? ""];
   if (measured) return convertMeasure(1, rule.packUnit ?? "", rule.unit, rule);
   return decimal(rule.pack);

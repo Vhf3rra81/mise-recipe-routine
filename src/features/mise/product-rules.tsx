@@ -42,7 +42,7 @@ export function ProductRules({
             <label>{tr("Preço por unidade de compra (€)")}<input inputMode="decimal" value={r.price ?? ""} onChange={(e) => set(k, { price: e.target.value })} /></label>
             <label>{tr("Mínimo retirável")} ({recipeUnitLabel(r.unit)})<input inputMode="decimal" value={r.minUse} placeholder={tr("ex.: 300")} onChange={(e) => set(k, { minUse: e.target.value })} />
             </label>
-            <label>{tr("Embalagem de compra")} ({recipeUnitLabel(r.unit)})<input inputMode="decimal" disabled={ruleUnits.some((u) => u === r.packUnit)} value={ruleUnits.some((u) => u === r.packUnit) ? (purchaseContent(r) ?? "") : r.pack} placeholder={tr("ex.: 1")} onChange={(e) => set(k, { pack: e.target.value })} />
+            <label>{tr("Embalagem de compra")} ({recipeUnitLabel(r.unit)})<input inputMode="decimal" value={r.packContent ?? (ruleUnits.some((u) => u === r.packUnit) ? (purchaseContent(r) ?? "") : r.pack)} placeholder={tr("ex.: 1")} onChange={(e) => set(k, { pack: e.target.value, packContent: e.target.value })} />
             </label>
             <label>{tr("Equivalência de 1 Unid (opcional)")}<input inputMode="decimal" value={r.perUnit ?? ""} onChange={(e) => set(k, { perUnit: e.target.value })} /></label>
             <label>{tr("Unidade da equivalência")}<select aria-label={tr("Unidade da equivalência")} value={r.perUnitUnit ?? ""} onChange={(e) => set(k, { perUnitUnit: e.target.value as NonNullable<ProductRule["perUnitUnit"]> })}>
