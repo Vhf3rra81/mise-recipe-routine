@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "./auth";
 import { VoiceInput } from "./voice-input";
 import { teamProfiles as sections } from "./domain";
-import { sectionEmail } from "./section-accounts";
+import type { Section } from "./section-accounts";
 
 const schema = z.object({
   firstName: z.string().trim().max(40),
@@ -21,7 +21,7 @@ export function SignInPanel() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"entrar" | "criar" | "seccao">("entrar");
-  const [team, setTeam] = useState({ code: "", section: sections[0] as string });
+  const [section, setSection] = useState<Section>(sections[0]);
   const [form, setForm] = useState({ firstName: "", lastName: "", email: auth.reauthEmail, password: "" });
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -40,11 +40,11 @@ export function SignInPanel() {
     setError("");
     setInfo("");
     if (mode === "seccao") {
-      if (!team.code.trim() || form.password.length < 6) return setError(tr("Indique o código do grupo e a palavra-passe."));
+      if (form.password.length < 6) return setError(tr("Indique a palavra-passe da secção."));
       setBusy(true);
-      const err = await auth.signIn(sectionEmail(team.section, team.code.trim()), form.password);
+      const err = await auth.signInSection(section, form.password);
       setBusy(false);
-      if (err) return setError(tr("Código, secção ou palavra-passe incorretos."));
+      if (err) return setError(err);
       return void navigate({ to: "/plano" });
     }
     const parsed = schema.safeParse(form);
@@ -93,9 +93,7 @@ export function SignInPanel() {
       )}
       {mode === "seccao" ? (
         <>
-          <label>{tr("Código do grupo")}<Input autoComplete="organization" value={team.code} onChange={(e) => setTeam({ ...team, code: e.target.value.toUpperCase() })} placeholder="MISE-000000" />
-          </label>
-          <label>{tr("Secção")}<select className="h-9 rounded-md border border-input bg-background px-3" value={team.section} onChange={(e) => setTeam({ ...team, section: e.target.value })}>
+          <label>{tr("Secção")}<select className="h-9 rounded-md border border-input bg-background px-3" value={section} onChange={(e) => { const value = sections.find((s) => s === e.target.value); if (value) setSection(value); }}>
             {sections.map((s) => <option key={s}>{s}</option>)}
           </select></label>
         </>
@@ -106,7 +104,7 @@ export function SignInPanel() {
       {
         <label>{tr("Palavra-passe")}<Input
             type="password"
-            autoComplete={mode === "entrar" ? "current-password" : "new-password"}
+            autoComplete={mode === "criar" ? "new-password" : "current-password"}
             value={form.password}
             onChange={set("password")}
           />
