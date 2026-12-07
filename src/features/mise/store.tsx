@@ -1,8 +1,8 @@
 import { useTranslation } from './use-language';
 import { t as translateText } from './language';
 import { useAuth } from './auth';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { emptyData, type Data } from './domain';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { emptyData, sectionView, type Data } from './domain';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -145,7 +145,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   }, [userId]);
   useEffect(() => { if (userId && revision) void run(() => synchronize(userId)); }, [revision]);
   async function save(update: (d: Data) => Data, files: { id: string; file: File }[] = [], base?: Snapshot): Promise<boolean> {
-    if (!userId || !canWrite.current()) { setNotice(tr('Versão de experiência: crie conta para gravar alterações.')); return false; }
+    if (!userId || !canWrite.current()) { setNotice(tr(auth.section ? 'Este perfil só pode consultar.' : 'Versão de experiência: crie conta para gravar alterações.')); return false; }
     const uid = userId;
     let awaiting: Promise<boolean> | undefined;
     const ok = await run(async () => {
@@ -206,7 +206,8 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   }
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(''),5000); return () => window.clearTimeout(timer); }, [notice]);
   const visible = userId && loadedFor === userId;
-  return <Context.Provider value={{ data: visible ? data : emptyData, scope: visible && state.current ? `${userId}:${state.current.owner}` : null, ready, error, notice, save, capture: () => state.current ? structuredClone(project(state.current)) : {}, notify: setNotice, resync: () => setRevision(v=>v+1) }}>
+  const view = useMemo(() => sectionView(data, auth.section), [data, auth.section]);
+  return <Context.Provider value={{ data: visible ? view : emptyData, scope: visible && state.current ? `${userId}:${state.current.owner}` : null, ready, error, notice, save, capture: () => state.current ? structuredClone(project(state.current)) : {}, notify: setNotice, resync: () => setRevision(v=>v+1) }}>
     {children}
     <Dialog open={Boolean(visible && conflict)} onOpenChange={() => undefined}>
       <DialogContent className="mise-modal z-[100]" closeLabel={tr('Fechar')} onEscapeKeyDown={e=>e.preventDefault()} onInteractOutside={e=>e.preventDefault()}>

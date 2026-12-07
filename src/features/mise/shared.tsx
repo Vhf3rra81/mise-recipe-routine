@@ -43,7 +43,7 @@ import kitchen from "@/assets/kitchen.jpg";
 import tasksArt from "@/assets/tasks.jpg";
 import recipesArt from "@/assets/recipes.jpg";
 import shoppingArt from "@/assets/shopping.jpg";
-import { formatDate, today, sections as sectionNames } from "./domain";
+import { formatDate, today, teamProfiles as sectionNames } from "./domain";
 import { useMise } from "./store";
 import { VoiceInput, type VoiceControlProps } from "./voice-input";
 import { VoiceCommandButton } from "./voice-command-button";
@@ -340,7 +340,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
             <>
               <h3>{tr("Acessos das secções")}</h3>
               <p>{tr("Entram com o código do grupo, a secção e a palavra-passe gerada. A palavra-passe só é mostrada agora; pode gerar uma nova a qualquer momento.")}</p>
-              <Button disabled={issuing} onClick={() => void createAccess()}>{tr(issuing ? "Aguarde…" : "Criar ou renovar os quatro acessos")}</Button>
+              <Button disabled={issuing} onClick={() => void createAccess()}>{tr(issuing ? "Aguarde…" : "Criar ou renovar os acessos da equipa")}</Button>
               {issued.length > 0 && (
                 <ul className="team-members" aria-label={tr("Acessos gerados")}>
                   {issued.map((a) => (
@@ -526,7 +526,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </Link>
         <div className="sidebar-caption">{tr("A SUA COZINHA, EM ORDEM")}</div>
         <nav aria-label={tr("Navegação principal")}>
-          {navigation.map((n, i) => (
+          {navigation.filter((n) => !auth.section || (n.to !== "/compras" && n.to !== "/inventario")).map((n, i) => (
             <Fragment key={n.to}>
             {installed && i === 3 && <VoiceCommandButton />}
             <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild>
@@ -588,6 +588,8 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
           {!store.ready || !auth.ready ? (
             <p role="status">{tr("A abrir o seu caderno de cozinha…")}</p>
+          ) : auth.section && (pathname === "/compras" || pathname === "/inventario") ? (
+            <p role="status">{tr("Este perfil não tem acesso a esta área.")}</p>
           ) : (
             children
           )}

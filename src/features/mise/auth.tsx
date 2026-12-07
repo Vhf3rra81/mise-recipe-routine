@@ -25,6 +25,8 @@ type Auth = {
   sessionMessage: string;
   reauthEmail: string;
   canWrite: () => boolean;
+  /** Restricted kitchen section of this login (read-only, filtered), or null for full access. */
+  section: string | null;
   startTrial: () => void;
   signIn: (email: string, password: string) => Promise<string>;
   firstName: string;
@@ -55,6 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [trial, setTrial] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [section, setSection] = useState<string | null>(null);
+  const sectionRef = useRef<string | null>(null);
   const [deadline, setDeadline] = useState<number | null>(null);
   const [sessionMessage, setSessionMessage] = useState("");
   const [reauthEmail, setReauthEmail] = useState("");
@@ -107,7 +111,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           nextAdmin = true;
         }
       }
+      let nextSection: string | null = null;
+      if (nextUser) {
+        const { data: s, error: sectionError } = await supabase.rpc("my_section");
+        if (sectionError) throw sectionError;
+        nextSection = (s as string | null) || null;
+      }
       if (version !== generation.current) return;
+      sectionRef.current = nextSection;
+      setSection(nextSection);
       access.current = { user: nextUser, admin: nextAdmin, deadline: nextDeadline };
       setUser(nextUser);
       setAdmin(nextAdmin);
@@ -180,9 +192,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     admin,
     sessionMessage,
     reauthEmail,
+    section: user ? section : null,
     canWrite() {
       const current = access.current;
-      return !!current.user && (!current.admin || adminSessionActive(current.deadline));
+      return !!current.user && !sectionRef.current && (!current.admin || adminSessionActive(current.deadline));
     },
     startTrial() {
       window.sessionStorage.setItem(TRIAL_KEY, "1");

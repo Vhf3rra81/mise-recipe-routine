@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { sections } from "./domain";
+import { teamProfiles } from "./domain";
 import { generatePassword, sectionEmail } from "./section-accounts";
 
 export const issueSectionAccounts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ section: z.enum(sections).optional() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ section: z.enum(teamProfiles).optional() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: group } = await supabaseAdmin
@@ -15,7 +15,7 @@ export const issueSectionAccounts = createServerFn({ method: "POST" })
     const { data: members } = await supabaseAdmin
       .from("kitchen_members").select("user_id, email").eq("group_id", group.id);
     const accounts: { section: string; username: string; password: string }[] = [];
-    for (const section of data.section ? [data.section] : sections) {
+    for (const section of data.section ? [data.section] : teamProfiles) {
       const password = generatePassword();
       const email = sectionEmail(section, group.code);
       const existing = members?.find((m) => m.email === section);

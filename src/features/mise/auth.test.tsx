@@ -30,7 +30,7 @@ vi.mock("@/integrations/supabase/client", () => ({
         }),
       }),
     }),
-    rpc: async () => ({ data: cloud.deadline || null, error: null }),
+    rpc: async (name: string) => ({ data: name === "my_section" ? null : cloud.deadline || null, error: null }),
   },
 }));
 

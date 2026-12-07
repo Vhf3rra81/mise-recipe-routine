@@ -24,7 +24,17 @@ export type Task = {
   people?: string;
   completed?: boolean;
 };
-export const sections = ["Garde-manger", "Entremetier", "Saucier", "Staff"] as const;
+export const sections = ["Garde-manger", "Entremetier", "Saucier", "Patisserie", "Staff"] as const;
+/** Team logins: restricted kitchen sections plus the two management profiles with full access. */
+export const managerProfiles = ["Chefe Executivo", "Sous-Chef"] as const;
+export const teamProfiles = [...managerProfiles, ...sections] as const;
+/** A section sees only tasks assigned to it and the recipes those tasks use. */
+export function sectionView<D extends { tasks: Task[]; recipes: Recipe[] }>(data: D, section: string | null): D {
+  if (!section) return data;
+  const tasks = data.tasks.filter((t) => (t.section ?? "Garde-manger") === section);
+  const ids = new Set(tasks.map((t) => t.recipeId).filter(Boolean));
+  return { ...data, tasks, recipes: data.recipes.filter((r) => ids.has(r.id)) };
+}
 export type Production = {
   id: string;
   name: string;

@@ -1,4 +1,5 @@
 # Mise
+- [x] Perfis de equipa: Chefe Executivo e Sous-Chef com acesso total; Patisserie acrescentada; secções só leitura, filtradas, sem Compras/Stock; 160 testes.
 - [x] Fase A: entidades por linha e JSONB original imutável; versões, conflitos, fila IndexedDB, lotes idempotentes e sincronização incremental; 145 testes e duas sessões nas três versões (conflitos, reaplicar/manter, recuperação de ligação e pessoas); publicar para substituir a versão antiga.
 - [ ] Introduzir stock: abrir com todas as caixas de quantidade vazias, mantendo unidades e gravação manual; verificar três versões.
 - [ ] Ícone de limpeza ao lado de «Em stock»: repor apenas valores a zero com confirmação; manter produtos, tarefas e fichas e verificar três versões.

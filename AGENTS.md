@@ -58,3 +58,5 @@ use the editor.
 - Username/section logins resolve emails server-side only.
 - Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
 - The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Inventário); the unused file import module was removed because recipes are created only through "Nova ficha".
+
+- Section logins (kitchen_members.email in the section list, not the owner) are read-only via restrictive RLS and `my_section()`; the store filters tasks/recipes with `sectionView` and the shell hides Compras/Inventário; management profiles keep full access. Server enforcement prevents edits from client tampering.

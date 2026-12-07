@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "./auth";
 import { VoiceInput } from "./voice-input";
-import { sections } from "./domain";
+import { teamProfiles as sections } from "./domain";
 import { sectionEmail } from "./section-accounts";
 
 const schema = z.object({

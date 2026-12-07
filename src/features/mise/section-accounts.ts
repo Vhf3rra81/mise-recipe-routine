@@ -1,6 +1,6 @@
-import { sections } from "./domain";
+import { teamProfiles } from "./domain";
 
-export type Section = (typeof sections)[number];
+export type Section = (typeof teamProfiles)[number];
 export const sectionSlug = (section: string) =>
   section.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /** Section logins are scoped per team: the team code plus the section name form the credential. */

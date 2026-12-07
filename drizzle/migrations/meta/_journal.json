@@ -99,6 +99,13 @@
       "when": 1796559750398,
       "tag": "0013_stock_movements",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796639447660,
+      "tag": "0014_section_profiles_read_only",
+      "breakpoints": true
     }
   ]
 }
