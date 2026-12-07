@@ -50,4 +50,25 @@ describe("Inventário por movimentos", () => {
     edited.movements = [];
     expect(diff(base, edited).filter((o) => o.table === "stock_movements")).toEqual([]);
   });
+  it("dois dispositivos a concluir a mesma tarefa geram os mesmos ids de consumo", () => {
+    const a = setTaskCompleted(fixture(), "t", true);
+    const b = setTaskCompleted(fixture(), "t", true);
+    const ids = (d: Data) => d.movements?.filter((m) => m.kind === "consumption").map((m) => m.id);
+    expect(ids(a)).toEqual(ids(b));
+    expect(ids(a)).toHaveLength(1);
+  });
+  it("concluir, reabrir e voltar a concluir usa ids distintos e consome uma só vez", () => {
+    const d = setTaskCompleted(setTaskCompleted(setTaskCompleted(fixture(), "t", true), "t", false), "t", true);
+    const ids = d.movements?.filter((m) => m.kind === "consumption").map((m) => m.id) ?? [];
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
+    expect(qty(d)).toBe(1.4);
+  });
+  it("o consumo duplicado de um segundo dispositivo é descartado pelo id (ON CONFLICT DO NOTHING)", () => {
+    const base = fixture();
+    const first = setTaskCompleted(base, "t", true);
+    const second = setTaskCompleted(base, "t", true);
+    const merged = new Map([...(first.movements ?? []), ...(second.movements ?? [])].map((m) => [m.id, m]));
+    expect(balances({ ...base, movements: [...merged.values()] }).find((x) => x.productKey === "farinha")?.qty).toBe(1.4);
+  });
 });

@@ -1,6 +1,6 @@
 import { useTranslation } from "@/features/mise/use-language";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, ClipboardList, BookOpen, CookingPot } from "lucide-react";
+import { CalendarDays, ClipboardList, BookOpen, CookingPot, ShoppingCart, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand, Wordmark, CopyrightNotice, meta } from "@/features/mise/shared";
 import { SignInPanel } from "@/features/mise/sign-in";
@@ -38,8 +38,9 @@ function Index() {
             <SignInPanel />
           </div>
         </section>
+        <style>{`.landing .landing-areas{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:760px){.landing .landing-areas{grid-template-columns:repeat(2,minmax(0,1fr))}}`}</style>
         <section className="landing-areas" aria-label={tr("Áreas da Mise")}>
-          {[
+          {([
             {
               icon: CalendarDays,
               name: "Plano de hoje",
@@ -49,7 +50,7 @@ function Index() {
             {
               icon: ClipboardList,
               name: "Tarefas por turno",
-              text: "Produção e descongelação, com os horários certos.",
+              text: "Produção e descongelação, por turno e por secção.",
               to: "/tarefas",
             },
             {
@@ -61,10 +62,22 @@ function Index() {
             {
               icon: CookingPot,
               name: "Mise-en-place",
-              text: "A semana preparada, antes de começar o serviço.",
+              text: "O dia na banca: só o que cada secção tem de preparar.",
               to: "/mise",
             },
-          ].map((a) => (
+            {
+              icon: ShoppingCart,
+              name: "Compras semanais",
+              text: "A semana somada, com a embalagem certa de cada fornecedor.",
+              to: "/compras",
+            },
+            {
+              icon: Package,
+              name: "Inventário",
+              text: "O stock real, movimento a movimento, na unidade de compra.",
+              to: "/inventario",
+            },
+          ] as const).map((a) => (
             <Link key={a.name} to={a.to} className="landing-area">
               <a.icon />
               <h3>{tr(a.name)}</h3>

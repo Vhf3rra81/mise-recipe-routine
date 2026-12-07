@@ -1,4 +1,7 @@
 import { translations } from "./translations";
+import { landingTranslations } from "./translations-landing";
+
+const dictionary: Record<string, readonly [string, string]> = { ...translations, ...landingTranslations };
 
 export type Language = "pt-PT" | "en" | "es";
 export function detectLanguage(languages: readonly string[]): Language {
@@ -26,7 +29,7 @@ export function updateDeviceLanguage() {
 export function translate(text: string | undefined, locale: Language = language, values: readonly (string | number | undefined)[] = []): string {
   if (!text) return "";
   const key = text.trim();
-  const entry = translations[key];
+  const entry = dictionary[key];
   const translated = locale === "pt-PT" ? key : entry?.[locale === "en" ? 0 : 1] ?? key;
   const result = translated.replace(/\{(\d+)\}/g, (placeholder, index: string) => String(values[Number(index)] ?? placeholder));
   return `${text.match(/^\s*/)?.[0] ?? ""}${result}${text.match(/\s*$/)?.[0] ?? ""}`;

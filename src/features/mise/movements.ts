@@ -43,14 +43,27 @@ export function balances(data: Data): StockBalance[] {
   })).sort((a, b) => a.product.localeCompare(b.product, "pt-PT"));
 }
 
+/** Cycle number of a task's completion movement ids (`c:<taskId>:<n>:<product>|<unit>`); legacy random ids count as 0. */
+const cycleOf = (id: string, taskId: string) => {
+  const prefix = `c:${taskId}:`;
+  if (!id.startsWith(prefix)) return 0;
+  const n = /^(\d+):/.exec(id.slice(prefix.length));
+  return n ? Number(n[1]) : 0;
+};
+/** Next completion/reopen cycle for a task: two devices acting on the same data produce the same ids, so the server's ON CONFLICT DO NOTHING drops the duplicate. */
+const nextCycle = (data: Data, taskId: string) =>
+  1 + Math.max(0, ...(data.movements ?? []).filter((m) => m.taskId === taskId && m.kind === "consumption").map((m) => cycleOf(m.id, taskId)));
+const cycleId = (taskId: string, cycle: number, productKey: string, unit: string) => `c:${taskId}:${cycle}:${productKey}|${unit}`;
+
 /** Consumption when a task is completed; the exact inverse of its net consumption when reopened. */
 export function completionMovements(data: Data, task: Task, completed: boolean): StockMovement[] {
+  const cycle = nextCycle(data, task.id);
   if (!completed) {
     const net = new Map<string, StockMovement>();
     for (const m of data.movements ?? []) {
       if (m.taskId !== task.id || m.kind !== "consumption") continue;
       const k = `${m.productKey}|${m.unit}`;
-      const row = net.get(k) ?? movement(m.product, "consumption", 0, m.unit, { taskId: task.id });
+      const row = net.get(k) ?? movement(m.product, "consumption", 0, m.unit, { taskId: task.id, id: cycleId(task.id, cycle, m.productKey, m.unit) });
       row.qty = clean(row.qty - m.qty); net.set(k, row);
     }
     return [...net.values()].filter((m) => m.qty !== 0);
@@ -63,7 +76,7 @@ export function completionMovements(data: Data, task: Task, completed: boolean):
     const s = toStockUnit(r.amount / usableFactor(rule), r.unit, rule);
     if (!s) continue;
     const k = `${productKey(r.product)}|${s.unit}`;
-    const row = sum.get(k) ?? movement(r.product, "consumption", 0, s.unit, { taskId: task.id });
+    const row = sum.get(k) ?? movement(r.product, "consumption", 0, s.unit, { taskId: task.id, id: cycleId(task.id, cycle, productKey(r.product), s.unit) });
     row.qty = clean(row.qty - s.qty); sum.set(k, row);
   }
   return [...sum.values()].filter((m) => m.qty !== 0);
