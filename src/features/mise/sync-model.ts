@@ -62,6 +62,8 @@ export function hydrate(rows: Snapshot): Data {
   data.recipes.forEach(r => { r.ingredients = (ingredients.get(r.id) ?? []).sort((a,b) => a.position-b.position).map(i => i.ingredient); });
   return data;
 }
+/** Full resynchronisation: keep only rows the server still returns, purging those that lost visibility. */
+export function resyncRows(rows: EntityRow[]): Snapshot { return applyRows({}, rows); }
 export function applyRows(snapshot: Snapshot, rows: EntityRow[]): Snapshot {
   const next = { ...snapshot };
   for (const row of rows) {

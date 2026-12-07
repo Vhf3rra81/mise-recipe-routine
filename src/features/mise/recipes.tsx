@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Printer, BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise, openFile } from "./store";
+import { useAuth } from "./auth";
 import {
   decimal,
   normalizeIngredient,
@@ -42,6 +43,8 @@ export function newRecipe(): Recipe {
 export function RecipeDetails({ recipe, printing = false }: { recipe: Recipe; printing?: boolean }) {
   const tr = useTranslation();
   const { notify, data } = useMise();
+  // Section logins never receive prices; hide every cost line for them.
+  const showCost = !useAuth().section;
   const cost = recipeCost(recipe, data.products);
   const allergens = recipeAllergens(recipe, data.products);
   return (
@@ -61,7 +64,7 @@ export function RecipeDetails({ recipe, printing = false }: { recipe: Recipe; pr
               {(!decimal(i.quantity) || !standardIngredientUnit(i)) && (
                 <span className="text-terracotta">{tr(" · não calculável")}</span>
               )}
-              {ingredientCost(i, data.products?.[productKey(i.product)]) !== null && <span className="hint"> · {money(ingredientCost(i, data.products?.[productKey(i.product)]) ?? 0)}</span>}
+              {showCost && ingredientCost(i, data.products?.[productKey(i.product)]) !== null && <span className="hint"> · {money(ingredientCost(i, data.products?.[productKey(i.product)]) ?? 0)}</span>}
             </li>
           ))}
         </ul>
@@ -75,9 +78,9 @@ export function RecipeDetails({ recipe, printing = false }: { recipe: Recipe; pr
           {recipe.instructions}
         </p>
       )}
-      <p><strong>{tr("Custo total da ficha")}: </strong>{cost.total === null ? tr("Preço ou conversão por definir") : money(cost.total)}
+      {showCost && <p><strong>{tr("Custo total da ficha")}: </strong>{cost.total === null ? tr("Preço ou conversão por definir") : money(cost.total)}
         {cost.perPerson !== null && <> · {tr("Custo por pessoa")}: {money(cost.perPerson)}</>}
-      </p>
+      </p>}
       <p><strong>{tr("Alérgenos")}: </strong>{allergens.length ? allergens.map((a) => tr(a)).join(", ") : tr("Nenhum assinalado nos ingredientes")}</p>
       {recipe.notes && <p>{recipe.notes}</p>}
       {!printing && <div className="file-list">

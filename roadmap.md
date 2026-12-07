@@ -65,3 +65,5 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [x] Valores apresentados arredondados a uma casa decimal.
 - [ ] Consumo idempotente: ids determinísticos por tarefa e ciclo; verificação lógica feita fora do navegador, falta correr os testes e verificar as três versões.
 - [ ] Landing com as seis áreas e textos alinhados; remover o módulo de importação sem uso; falta verificar as três versões.
+
+- [x] Segurança: leitura por secção no servidor (tarefas, fichas, só alérgenos dos produtos, sem plano/produções/cópia, sem apagar), custos escondidos e ressincronização completa; 163 testes. Falta ensaio com um login de secção real nas três versões.
