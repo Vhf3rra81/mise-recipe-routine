@@ -9,6 +9,7 @@ import { decimal, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, p
 import { balances, clearMovements, movement, toStockUnit, type StockBalance, type StockMovement } from "./movements";
 import { Shell, PageHeading, Empty, Modal, Field } from "./shared";
 import { purchaseDisplay } from "./purchase-display";
+import { withResponsible, splitResponsible, loadLastResponsible, rememberResponsible } from "./responsible";
 
 /** Introduzir stock a partir da lista de compras da semana: cada produto recebe a quantidade recebida. */
 export function StockDialog({
@@ -129,9 +130,10 @@ function MovementDialog({ target, mode, onClose }: { target: StockBalance | null
   const { save } = useMise();
   const [qty, setQty] = useState("");
   const [note, setNote] = useState("");
+  const [byName, setByName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setQty(""); setNote(""); setError(""); }, [target, mode]);
+  useEffect(() => { setQty(""); setNote(""); setByName(loadLastResponsible()); setError(""); }, [target, mode]);
   async function submit() {
     if (!target || busy) return;
     const zero = qty.trim() !== "" && Number(qty.replace(",", ".")) === 0;
@@ -141,7 +143,8 @@ function MovementDialog({ target, mode, onClose }: { target: StockBalance | null
     const diff = mode === "waste" ? -amount : amount - target.qty;
     if (diff === 0) return onClose();
     setBusy(true);
-    const m = movement(target.product, mode === "waste" ? "waste" : "adjustment", diff, target.unit, { note: mode === "waste" ? note.trim() : tr("Contagem física") });
+    const m = movement(target.product, mode === "waste" ? "waste" : "adjustment", diff, target.unit, { note: withResponsible(mode === "waste" ? note.trim() : tr("Contagem física"), byName) });
+    rememberResponsible(byName);
     const ok = await save((d) => ({ ...d, movements: [...(d.movements ?? []), m] }));
     setBusy(false);
     if (ok) onClose();
@@ -155,6 +158,7 @@ function MovementDialog({ target, mode, onClose }: { target: StockBalance | null
           <input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
         </Field>
         {mode === "waste" && <Field label={tr("Motivo")}><input value={note} onChange={(e) => setNote(e.target.value)} /></Field>}
+        <Field label={tr("Responsável (opcional)")}><input value={byName} maxLength={40} autoComplete="name" onChange={(e) => setByName(e.target.value)} /></Field>
         {error && <p className="warning" role="alert">{error}</p>}
         <div className="form-actions">
           <Button variant="outline" disabled={busy} onClick={onClose}>{tr("Cancelar")}</Button>
@@ -224,7 +228,7 @@ export function Inventory() {
                         {r.movements.map((m) => (
                           <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                             <span className="min-w-0">
-                              {m.createdAt ? new Date(m.createdAt).toLocaleString(getLanguage(), { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : tr("A guardar…")} · {tr(kindLabel[m.kind])}{m.note ? ` · ${tr(m.note)}` : ""}
+                              {m.createdAt ? new Date(m.createdAt).toLocaleString(getLanguage(), { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : tr("A guardar…")} · {tr(kindLabel[m.kind])}{(() => { const x = splitResponsible(m.note); return `${x.note ? ` · ${tr(x.note)}` : ""}${x.byName ? ` · ${tr("por {0}", [x.byName])}` : ""}`; })()}
                             </span>
                             <span className="shrink-0 tabular-nums">{m.qty > 0 ? "+" : ""}{exactQuantity(m.qty)} {unitText(m.unit, tr)}</span>
                           </li>
