@@ -14,7 +14,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { adminSessionActive } from "./admin-session";
 import { signInWithUsername } from "./username.functions";
 import { signInWithSection } from "./section-sign-in.functions";
-import { useServerFn } from "@tanstack/react-start";
 import type { Section } from "./section-accounts";
 import { isEmailLogin } from "./username";
 
@@ -57,7 +56,6 @@ function message(e: { message: string } | null) {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const tr = useTranslation();
-  const sectionSignIn = useServerFn(signInWithSection);
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [trial, setTrial] = useState(false);
@@ -225,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async signInSection(section, password) {
       try {
-        const result = await sectionSignIn({ data: { section, password } });
+        const result = await signInWithSection({ data: { section, password } });
         if (!result.ok) return tr("Secção ou palavra-passe incorretas.");
         const { error } = await supabase.auth.setSession({ access_token: result.access_token, refresh_token: result.refresh_token });
         if (error) return tr("Secção ou palavra-passe incorretas.");

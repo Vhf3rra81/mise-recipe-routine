@@ -54,7 +54,7 @@ use the editor.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
 - Device locale is read after hydration; translate only interface text, keeping persisted option values and user content unchanged to preserve shared data.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.
-- Username/section logins resolve emails server-side only.
+- Username/section logins resolve emails server-side; section login has no group code, one matching member only.
 - Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
 - The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Inventário); the unused file import module was removed because recipes are created only through "Nova ficha".
 

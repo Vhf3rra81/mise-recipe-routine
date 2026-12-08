@@ -339,7 +339,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
           {isOwner && (
             <>
               <h3>{tr("Acessos das secções")}</h3>
-              <p>{tr("Entram com o código do grupo, a secção e a palavra-passe gerada. A palavra-passe só é mostrada agora; pode gerar uma nova a qualquer momento.")}</p>
+              <p>{tr("Entram apenas com a secção e a palavra-passe gerada, sem código do grupo. A palavra-passe só é mostrada agora; pode gerar uma nova a qualquer momento.")}</p>
               <Button disabled={issuing} onClick={() => void createAccess()}>{tr(issuing ? "Aguarde…" : "Criar ou renovar os acessos da equipa")}</Button>
               {issued.length > 0 && (
                 <ul className="team-members" aria-label={tr("Acessos gerados")}>
