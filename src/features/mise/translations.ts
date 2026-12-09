@@ -25,6 +25,8 @@ export const translations: Record<string, readonly [string, string]> = {
   "Moluscos": ["Molluscs", "Moluscos"],
   "Registar desperdício": ["Record waste", "Registrar desperdicio"],
   "Contagem física": ["Physical count", "Recuento físico"],
+  "Responsável (opcional)": ["Responsible (optional)", "Responsable (opcional)"],
+  "por {0}": ["by {0}", "por {0}"],
   "Registar desperdício de {0}": ["Record waste of {0}", "Registrar desperdicio de {0}"],
   "Contagem física de {0}": ["Physical count of {0}", "Recuento físico de {0}"],
   "{0}: quantidade desperdiçada e motivo.": ["{0}: wasted quantity and reason.", "{0}: cantidad desperdiciada y motivo."],
