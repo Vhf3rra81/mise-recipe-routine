@@ -8,10 +8,10 @@ const STORAGE_KEY = "mise:last-responsible";
 export function cleanName(name: string): string {
   return name.replace(/\s+/g, " ").trim().slice(0, 40);
 }
-export function withResponsible(note: string | undefined, name: string): string | undefined {
+export function withResponsible(note: string, name: string): string {
   const by = cleanName(name);
   if (!by) return note;
-  return `${note ?? ""}${BY_MARKER}${by}`;
+  return `${note}${BY_MARKER}${by}`;
 }
 export function splitResponsible(note: string | undefined): { note?: string; byName?: string } {
   if (!note) return {};
