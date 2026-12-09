@@ -81,6 +81,10 @@ export function recipeAllergens(recipe: Recipe, products: Record<string, Product
   const set = new Set(recipe.ingredients.flatMap((i) => products[productKey(i.product)]?.allergens ?? []));
   return EU_ALLERGENS.filter((a) => set.has(a));
 }
+/** Section view: allergens are confirmed only after a full sync and when every ingredient has a received rule. */
+export function allergensConfirmed(recipe: Recipe, products: Record<string, ProductRule> = {}, fullSynced: boolean): boolean {
+  return fullSynced && recipe.ingredients.every((i) => !i.product.trim() || Boolean(products[productKey(i.product)]));
+}
 export const ruleUnits = ["g", "kg", "ml", "L", "un"] as const;
 export const purchaseUnits = ["embalagem", "garrafa", "saco", "caixa", "lata", "kg", "L", "un"] as const;
 export const productKey = (product: string) => product.trim().toLocaleLowerCase("pt-PT");

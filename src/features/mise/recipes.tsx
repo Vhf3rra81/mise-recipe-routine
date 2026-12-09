@@ -9,7 +9,7 @@ import {
   normalizeIngredient,
   recipeUnitLabel,
   standardIngredientUnit,
-  ingredientCost, recipeCost, productKey, money, recipeAllergens,
+  ingredientCost, recipeCost, productKey, money, recipeAllergens, allergensConfirmed,
   type Recipe,
 } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
@@ -42,9 +42,10 @@ export function newRecipe(): Recipe {
 }
 export function RecipeDetails({ recipe, printing = false }: { recipe: Recipe; printing?: boolean }) {
   const tr = useTranslation();
-  const { notify, data } = useMise();
+  const { notify, data, fullSynced } = useMise();
   // Section logins never receive prices; hide every cost line for them.
-  const showCost = !useAuth().section;
+  const section = useAuth().section;
+  const showCost = !section;
   const cost = recipeCost(recipe, data.products);
   const allergens = recipeAllergens(recipe, data.products);
   return (
@@ -81,7 +82,7 @@ export function RecipeDetails({ recipe, printing = false }: { recipe: Recipe; pr
       {showCost && <p><strong>{tr("Custo total da ficha")}: </strong>{cost.total === null ? tr("Preço ou conversão por definir") : money(cost.total)}
         {cost.perPerson !== null && <> · {tr("Custo por pessoa")}: {money(cost.perPerson)}</>}
       </p>}
-      <p><strong>{tr("Alérgenos")}: </strong>{allergens.length ? allergens.map((a) => tr(a)).join(", ") : tr("Nenhum assinalado nos ingredientes")}</p>
+      <p><strong>{tr("Alérgenos")}: </strong>{allergens.length ? allergens.map((a) => tr(a)).join(", ") : !section || allergensConfirmed(recipe, data.products, fullSynced) ? tr("Nenhum assinalado nos ingredientes") : tr("Alérgenos por confirmar")}</p>
       {recipe.notes && <p>{recipe.notes}</p>}
       {!printing && <div className="file-list">
         {recipe.attachments.map((f) => (

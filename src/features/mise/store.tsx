@@ -53,6 +53,8 @@ type Store = {
   scope: string | null;
   capture: () => Snapshot;
   resync: () => void;
+  /** False for a section until its first full sync of this session. */
+  fullSynced: boolean;
   save: (update: (d: Data) => Data, files?: { id: string; file: File }[], base?: Snapshot) => Promise<boolean>;
   notify: (s: string) => void;
 };
@@ -62,6 +64,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const sectionRef = useRef(auth.section); sectionRef.current = auth.section;
   const fullAt = useRef(0);
+  const [fullSynced, setFullSynced] = useState(false);
   const userId = auth.user?.id ?? null;
   const activeUser = useRef(userId); activeUser.current = userId;
   const canWrite = useRef(auth.canWrite); canWrite.current = auth.canWrite;
@@ -119,12 +122,14 @@ export function MiseProvider({ children }: { children: ReactNode }) {
         const cache = await readSync(`${uid}:${change.owner}`);
         const full = await getChanges(null);
         await publish(uid, { owner: full.owner, rows: applyRows(cache?.rows ?? {},full.rows), pending: cache?.pending ?? [], cursor: full.cursor });
+        fullAt.current = Date.now(); setFullSynced(true);
       } else if (sectionRef.current && Date.now() - fullAt.current > SECTION_RESYNC_MS) {
         // Sections lose rows silently when a task moves away; a full fetch purges what the server no longer returns.
         const full = await getChanges(null);
         if (activeUser.current !== uid) return;
         fullAt.current = Date.now();
         await publish(uid, { ...state.current, rows: resyncRows(full.rows), cursor: full.cursor });
+        setFullSynced(true);
       } else {
         await publish(uid, { ...state.current, rows: applyRows(state.current.rows, change.rows), cursor: change.cursor });
       }
@@ -134,7 +139,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
     }
   }
   useEffect(() => {
-    state.current = null; blocked.current = null; fullAt.current = 0;
+    state.current = null; blocked.current = null; fullAt.current = 0; setFullSynced(false);
     setConflict(null); setData(structuredClone(emptyData)); setLoadedFor(null); setError(''); setNotice(''); setReady(!userId);
     for (const resolve of waiters.current.values()) resolve(false);
     waiters.current.clear();
@@ -216,7 +221,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(''),5000); return () => window.clearTimeout(timer); }, [notice]);
   const visible = userId && loadedFor === userId;
   const view = useMemo(() => sectionView(data, auth.section), [data, auth.section]);
-  return <Context.Provider value={{ data: visible ? view : emptyData, scope: visible && state.current ? `${userId}:${state.current.owner}` : null, ready, error, notice, save, capture: () => state.current ? structuredClone(project(state.current)) : {}, notify: setNotice, resync: () => setRevision(v=>v+1) }}>
+  return <Context.Provider value={{ data: visible ? view : emptyData, scope: visible && state.current ? `${userId}:${state.current.owner}` : null, ready, error, notice, save, capture: () => state.current ? structuredClone(project(state.current)) : {}, notify: setNotice, resync: () => setRevision(v=>v+1), fullSynced: !auth.section || fullSynced }}>
     {children}
     <Dialog open={Boolean(visible && conflict)} onOpenChange={() => undefined}>
       <DialogContent className="mise-modal z-[100]" closeLabel={tr('Fechar')} onEscapeKeyDown={e=>e.preventDefault()} onInteractOutside={e=>e.preventDefault()}>

@@ -7,6 +7,7 @@ export const translations: Record<string, readonly [string, string]> = {
   "Fornecedor": ["Supplier", "Proveedor"],
   "Sem fornecedor": ["No supplier", "Sin proveedor"],
   "Alérgenos": ["Allergens", "Alérgenos"],
+  "Alérgenos por confirmar": ["Allergens to be confirmed", "Alérgenos por confirmar"],
   "Nenhum assinalado nos ingredientes": ["None marked in the ingredients", "Ninguno marcado en los ingredientes"],
   "Imprimir / PDF": ["Print / PDF", "Imprimir / PDF"],
   "Imprimir / PDF por fornecedor": ["Print / PDF by supplier", "Imprimir / PDF por proveedor"],
