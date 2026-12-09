@@ -13,7 +13,7 @@ export function withResponsible(note: string, name: string): string {
   if (!by) return note;
   return `${note}${BY_MARKER}${by}`;
 }
-export function splitResponsible(note: string | undefined): { note?: string; byName?: string } {
+export function splitResponsible(note: string | undefined): { note?: string | undefined; byName?: string | undefined } {
   if (!note) return {};
   const i = note.lastIndexOf(BY_MARKER);
   if (i < 0) return { note };
