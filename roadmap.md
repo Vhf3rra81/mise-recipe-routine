@@ -1,4 +1,5 @@
 # Mise
+- [x] Página inicial móvel compactada sem retirar conteúdo: menos 334–360 px de altura; seis áreas e formulários verificados em computador, navegador móvel e app instalada simulada; computador inalterado.
 - [ ] Limite de tentativas no login de secção e de utilizador; gestores entram por nome de utilizador (Chefe-Executivo, Sous-Chef). Bloqueio e recusa ensaiados no browser; falta entrada real com palavra-passe correta dos dois perfis e de uma secção nas três versões.
 - [ ] Alérgenos nas secções: chegada incremental, chaves iguais e aviso «por confirmar» feitos com 172 testes; falta ensaio com login de secção real e verificação nas três versões.
 - [x] Login de secção sem código de grupo (secção + palavra-passe); formulário e recusa verificados nas três versões; falta entrada com palavra-passe real.
