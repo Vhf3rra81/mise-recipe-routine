@@ -58,7 +58,6 @@ use the editor.
 - Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
 - The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Inventário); the unused file import module was removed because recipes are created only through "Nova ficha".
 
-- Section reads are server-enforced (restrictive SELECT on tasks/recipes/ingredients via `section_recipe_keys()`, no products/plans/backups, no DELETE); `kitchen_changes` adds allergen-only products, UI hides costs, sections fully resync every 3 min; keeps prices and other sections' data off their devices.
-- Section logins (kitchen_members.email in the section list, not the owner) are read-only via restrictive RLS and `my_section()`; the store filters tasks/recipes with `sectionView` and the shell hides Compras/Inventário; management profiles keep full access. Server enforcement prevents edits from client tampering.
+- Section logins are read-only and server-filtered (restrictive RLS, `my_section()`, `section_recipe_keys()`: own tasks/recipes, allergen-only products, no costs/plans/backups/DELETE, Compras/Inventário hidden); full resync every 3 min; managers keep full access.
 - Waste/count «Responsável» sits in `note` (`responsible.ts`), remembered locally; login is per profile, so it is informative only.
 - Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
