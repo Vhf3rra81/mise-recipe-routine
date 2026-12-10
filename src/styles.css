@@ -1378,8 +1378,9 @@ textarea {
 .print-sheet { display: none; }
 .product-allergens { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 0.75rem; border: 0; padding: 0; margin: 0; min-width: 0; }
 .product-allergens legend { font-weight: 600; margin-bottom: 0.35rem; padding: 0; }
-.product-rule .product-allergens .product-rule-check { align-items: flex-start; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
-.product-allergens input[type="checkbox"] { flex-shrink: 0; margin-top: 0.1rem; }
+.product-rule .product-allergens .product-rule-check { align-items: center; gap: 0.35rem; min-width: 0; }
+.product-allergens input[type="checkbox"] { flex-shrink: 0; margin: 0; }
+.product-allergens .allergen-symbol { flex-shrink: 0; margin-right: 0; }
 @media (min-width: 720px) { .product-allergens { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media print {
   html.print-one body > *:not(.print-sheet) { display: none !important; }
@@ -1674,5 +1675,3 @@ textarea {
 .allergen-symbol { display: inline-block; width: 28px; height: 28px; vertical-align: middle; margin-right: 0.25rem; }
 .allergen-legend { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.5rem; }
 .allergen-legend li { display: flex; align-items: center; gap: 0.4rem; }
-.product-allergens { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (min-width: 720px) { .product-allergens { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
