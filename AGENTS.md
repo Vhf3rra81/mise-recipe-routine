@@ -55,12 +55,11 @@ use the editor.
 - Device locale is read after hydration; translate only UI text, never stored values or user content.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.
 - Username/section logins resolve emails server-side; section login has no group code, one matching member only; ≤3 checks; managers use usernames.
-- Logins limited via server-only `login_attempts` (hashed keys, rules in `login-limit.ts`, failures via row-locked `record_login_failure` so parallel attempts all count; strikes reset after 24h; IP only from `cf-connecting-ip`, never X-Forwarded-For); generic failure, retry hint only for IP blocks.
+- Logins limited via server-only `login_attempts` (hashed; rules `login-limit.ts`; atomic `record_login_failure`; strikes reset 24h; IP = `cf-connecting-ip` only); generic failure.
 - Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
 - The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Inventário); the unused file import module was removed because recipes are created only through "Nova ficha".
 
 - Section logins are read-only and server-filtered (restrictive RLS, `my_section()`, `section_recipe_keys()`: own tasks/recipes, allergen-only products, no costs/plans/backups/DELETE, Compras/Inventário hidden); full resync every 3 min; managers keep full access.
-- Waste/count «Responsável» lives in `note` (`responsible.ts`); informative only.
+- Waste/count «Responsável» in `note` (`responsible.ts`), informative.
 - Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
-- Owner removing a member rotates the group code (trigger).
-- Only an admin group owner may issue section accounts.
+- Owner removing a member rotates the group code; only admin owners issue section accounts.
