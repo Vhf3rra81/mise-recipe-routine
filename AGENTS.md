@@ -62,5 +62,5 @@ use the editor.
 - Section logins are read-only and server-filtered (restrictive RLS, `my_section()`, `section_recipe_keys()`: own tasks/recipes, allergen-only products, no costs/plans/backups/DELETE, Compras/Inventário hidden); full resync every 3 min; managers keep full access.
 - Waste/count «Responsável» lives in `note` (`responsible.ts`); informative only.
 - Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
-- Owner removing a member rotates the group code (DB trigger), so removed people cannot rejoin.
+- Owner removing a member rotates the group code (trigger).
 - Only an admin group owner may issue section accounts.
