@@ -52,7 +52,7 @@ use the editor.
 - Stock is the sum of append-only `stock_movements` (synced as an insert-only entity through the same CAS batches, deterministic ids for the one-off legacy migration); task completion appends consumption and reopening its inverse, so history is never rewritten.
 - Product rules in `Data.products` retain legacy fields; optional `packContent` overrides automatic content after editing, including explicit blanks. Shared conversion drives costs, purchases and stock; receipts store physical snapshots so later packaging edits cannot change received stock.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
-- Device locale is read after hydration; translate only interface text, keeping persisted option values and user content unchanged to preserve shared data.
+- Device locale is read after hydration; translate only UI text, never stored values or user content.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.
 - Username/section logins resolve emails server-side; section login has no group code, one matching member only.
 - Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
@@ -61,4 +61,4 @@ use the editor.
 - Section logins are read-only and server-filtered (restrictive RLS, `my_section()`, `section_recipe_keys()`: own tasks/recipes, allergen-only products, no costs/plans/backups/DELETE, Compras/Inventário hidden); full resync every 3 min; managers keep full access.
 - Waste/count «Responsável» sits in `note` (`responsible.ts`), remembered locally; login is per profile, so it is informative only.
 - Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
-- Removing a member as group owner rotates the share code via a DB trigger; old codes must not let removed people rejoin.
+- Owner removing a member rotates the group code (DB trigger), so removed people cannot rejoin.
