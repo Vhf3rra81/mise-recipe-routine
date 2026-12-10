@@ -13,12 +13,13 @@ export const signInWithUsername = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { createClient } = await import("@supabase/supabase-js");
     const failed = { ok: false as const, access_token: "", refresh_token: "", retryLater: false };
-    const { clientIp, limitKey, blockedKeys, recordFailure, recordSuccess } = await import("./login-limit.server");
+    const { clientIp, limitKey, loginBlock, recordFailure, recordSuccess } = await import("./login-limit.server");
     const ip = clientIp();
       const ipKey = await limitKey("ip", ip, IP_RULE);
-    const keys = [...(ip === "unknown" ? [] : [ipKey]), await limitKey("user", data.username, ACCOUNT_RULE)];
-    const blocked = await blockedKeys(supabaseAdmin, keys);
-    if (blocked.length) return { ...failed, retryLater: blocked.includes(ipKey.key) };
+    const accountKey = await limitKey("user", data.username, ACCOUNT_RULE);
+    const keys = [...(ip === "unknown" ? [] : [ipKey]), accountKey];
+    const block = await loginBlock(supabaseAdmin, ip === "unknown" ? null : ipKey, accountKey);
+    if (block.blocked) return { ...failed, retryLater: block.ipBlocked };
     const fail = async () => { await recordFailure(supabaseAdmin, keys); return failed; };
     const { data: row } = await supabaseAdmin
       .from("usernames").select("user_id").ilike("username", data.username.replace(/[%_\\]/g, "\\$&")).maybeSingle();

@@ -55,3 +55,38 @@ export const issueSectionAccounts = createServerFn({ method: "POST" })
     }
     return { error: accounts.length ? "" : "Não foi possível criar os acessos.", accounts };
   });
+/** Owner's view of recent failed logins on the team accesses, and unlocking them. */
+async function teamKeys(userId: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { ACCOUNT_RULE } = await import("./login-limit");
+  const { limitKey } = await import("./login-limit.server");
+  const { data: role } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+  const { data: group } = await supabaseAdmin.from("kitchen_groups").select("id").eq("owner_id", userId).maybeSingle();
+  if (!role || !group) return null;
+  const { data: members } = await supabaseAdmin.from("kitchen_members").select("user_id, email").eq("group_id", group.id);
+  const team = (members ?? []).filter((m) => (teamProfiles as readonly string[]).includes(m.email));
+  const keys: { label: string; key: Awaited<ReturnType<typeof limitKey>> }[] = [];
+  for (const m of team) {
+    keys.push({ label: m.email, key: await limitKey("section", m.email, ACCOUNT_RULE) });
+    const { data: own } = await supabaseAdmin.from("usernames").select("username").eq("user_id", m.user_id).maybeSingle();
+    if (own) keys.push({ label: own.username, key: await limitKey("user", own.username, ACCOUNT_RULE) });
+  }
+  return { supabaseAdmin, keys };
+}
+export const teamLoginStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const t = await teamKeys(context.userId);
+    if (!t) return { items: [] as { label: string; blocked: boolean }[] };
+    const { attemptStatus } = await import("./login-limit.server");
+    const status = await attemptStatus(t.supabaseAdmin, t.keys.map((k) => k.key));
+    return { items: t.keys.flatMap((k, i) => (status[i]?.recent ? [{ label: k.label, blocked: !!status[i]?.blocked }] : [])) };
+  });
+export const unlockTeamAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const t = await teamKeys(context.userId);
+    if (!t) return { ok: false };
+    await t.supabaseAdmin.from("login_attempts").delete().in("key", t.keys.map((k) => k.key.key));
+    return { ok: true };
+  });

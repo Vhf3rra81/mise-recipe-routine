@@ -49,7 +49,7 @@ import { VoiceInput, type VoiceControlProps } from "./voice-input";
 import { VoiceCommandButton } from "./voice-command-button";
 import { KitchenAssistant } from "./assistant";
 import { useServerFn } from "@tanstack/react-start";
-import { issueSectionAccounts } from "./section-accounts.functions";
+import { issueSectionAccounts, teamLoginStatus, unlockTeamAccess } from "./section-accounts.functions";
 import { usernamePattern } from "./username";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
@@ -245,6 +245,11 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const issue = useServerFn(issueSectionAccounts);
   const [issued, setIssued] = useState<{ section: string; username: string; password: string }[]>([]);
   const [issuing, setIssuing] = useState(false);
+  const loginStatus = useServerFn(teamLoginStatus);
+  const unlock = useServerFn(unlockTeamAccess);
+  const [failedLogins, setFailedLogins] = useState<{ label: string; blocked: boolean }[]>([]);
+  async function loadLogins() { try { setFailedLogins((await loginStatus()).items); } catch { /* sem permissão */ } }
+  async function unlockAccess() { try { await unlock(); setFailedLogins([]); setMsg("Acesso desbloqueado."); } catch { setMsg("Não foi possível desbloquear."); } }
   async function createAccess(section?: (typeof sectionNames)[number]) {
     setIssuing(true);
     try {
@@ -268,6 +273,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   useEffect(() => {
     if (!open || !uid) return;
     void load();
+    void loadLogins();
     // Mantém a lista de membros atualizada enquanto a janela está aberta.
     const t = window.setInterval(() => void load(), 10000);
     const refresh = () => void load();
@@ -347,6 +353,12 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
               <h3>{tr("Acessos das secções")}</h3>
               <p>{tr("Entram apenas com a secção e a palavra-passe gerada, sem código do grupo. A palavra-passe só é mostrada agora; pode gerar uma nova a qualquer momento.")}</p>
               <Button disabled={issuing} onClick={() => void createAccess()}>{tr(issuing ? "Aguarde…" : "Criar ou renovar os acessos da equipa")}</Button>
+              {failedLogins.length > 0 && (
+                <div role="status">
+                  <p>{tr("Tentativas de entrada falhadas recentes:")} {failedLogins.map((f) => f.label + (f.blocked ? ` (${tr("bloqueado")})` : "")).join(", ")}</p>
+                  <Button variant="outline" onClick={() => void unlockAccess()}>{tr("Desbloquear acesso")}</Button>
+                </div>
+              )}
               {issued.length > 0 && (
                 <ul className="team-members" aria-label={tr("Acessos gerados")}>
                   {issued.map((a) => (

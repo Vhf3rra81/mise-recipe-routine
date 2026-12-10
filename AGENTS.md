@@ -55,7 +55,7 @@ use the editor.
 - Device locale is read after hydration; translate only UI text, never stored values or user content.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.
 - Username/section logins resolve emails server-side; section login has no group code, one matching member only; ≤3 checks; managers use usernames.
-- Logins limited via server-only `login_attempts` (hashed; rules `login-limit.ts`; atomic `record_login_failure`; strikes reset 24h; IP = `cf-connecting-ip` only); generic failure.
+- Logins limited via server-only `login_attempts` (hashed; rules `login-limit.ts`; atomic `record_login_failure`; strikes reset 24h; account block only for IPs with recent failures; IP = `cf-connecting-ip` only); generic failure.
 - Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
 - The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Inventário); the unused file import module was removed because recipes are created only through "Nova ficha".
 

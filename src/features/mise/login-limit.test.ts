@@ -45,3 +45,12 @@ describe("strike decay", () => {
     expect(soon.strikes).toBe(1);
   });
 });
+
+describe("account block only stops addresses that failed", () => {
+  it("lets a clean address through and stops one with recent failures", async () => {
+    const { accountBlockApplies } = await import("./login-limit");
+    expect(accountBlockApplies(null, true, 0)).toBe(false);
+    expect(accountBlockApplies(fail(1), true, 0)).toBe(true);
+    expect(accountBlockApplies(null, false, 0)).toBe(true);
+  });
+});

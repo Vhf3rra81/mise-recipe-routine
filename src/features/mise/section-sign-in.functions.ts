@@ -20,13 +20,14 @@ export const signInWithSection = createServerFn({ method: "POST" })
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { createClient } = await import("@supabase/supabase-js");
-      const { clientIp, limitKey, blockedKeys, recordFailure, recordSuccess } = await import("./login-limit.server");
+      const { clientIp, limitKey, loginBlock, recordFailure, recordSuccess } = await import("./login-limit.server");
       const ip = clientIp();
       const ipKey = await limitKey("ip", ip, IP_RULE);
-      const keys = [...(ip === "unknown" ? [] : [ipKey]), await limitKey("section", data.section, ACCOUNT_RULE)];
-      const blocked = await blockedKeys(supabaseAdmin, keys);
-      if (blocked.length) return { ...failed, retryLater: blocked.includes(ipKey.key) };
-      const fail = async () => { await recordFailure(supabaseAdmin, keys); return failed; };
+      const accountKey = await limitKey("section", data.section, ACCOUNT_RULE);
+    const keys = [...(ip === "unknown" ? [] : [ipKey]), accountKey];
+    const block = await loginBlock(supabaseAdmin, ip === "unknown" ? null : ipKey, accountKey);
+    if (block.blocked) return { ...failed, retryLater: block.ipBlocked };
+    const fail = async () => { await recordFailure(supabaseAdmin, keys); return failed; };
       const { data: members, error } = await supabaseAdmin
         .from("kitchen_members").select("user_id").eq("email", data.section);
       if (error || !members?.length) return await fail();

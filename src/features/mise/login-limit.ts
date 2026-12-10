@@ -26,3 +26,10 @@ export function registerFailure(row: AttemptRow | null | undefined, now: number,
   }
   return next;
 }
+
+/** A section/username block only stops addresses that failed recently; an address with no record still gets in. Unknown address: the block applies. */
+export function accountBlockApplies(ipRow: AttemptRow | null | undefined, ipKnown: boolean, now: number) {
+  if (!ipKnown) return true;
+  if (!ipRow) return false;
+  return ipRow.failures > 0 || isBlocked(ipRow, now) || (ipRow.strikes > 0 && (ipRow.lastFailure === undefined || now - ipRow.lastFailure < STRIKE_DECAY_MS));
+}

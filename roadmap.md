@@ -71,5 +71,5 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 
 - [x] Segurança: leitura por secção no servidor (tarefas, fichas, só alérgenos dos produtos, sem plano/produções/cópia, sem apagar), custos escondidos e ressincronização completa; 163 testes. Falta ensaio com um login de secção real nas três versões.
 - [ ] Verificar no ecrã a grelha de alérgenos e a confirmação de remoção (desktop, telemóvel, instalada)
-- [ ] Limite de tentativas: escolher como evitar que um atacante bloqueie a secção/utilizador (aguarda confirmação do dono) e botão «Desbloquear acesso» nos acessos da equipa.
+- [ ] Desbloqueio de acessos: ensaiar o aviso e o botão «Desbloquear acesso» com uma conta de administrador real.
 - [ ] Ensaiar login real (secção, Chefe-Executivo, Sous-Chef) e uma recusa nas três versões, após publicar.
