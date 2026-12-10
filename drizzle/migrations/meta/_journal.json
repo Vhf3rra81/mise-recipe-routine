@@ -113,6 +113,13 @@
       "when": 1796641129029,
       "tag": "0015_section_read_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796892570222,
+      "tag": "0016_section_allergens_incremental",
+      "breakpoints": true
     }
   ]
 }

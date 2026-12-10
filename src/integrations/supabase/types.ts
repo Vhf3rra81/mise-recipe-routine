@@ -495,6 +495,7 @@ export type Database = {
         Args: { _key: string; _owner: string; _table: string }
         Returns: string
       }
+      mise_product_key: { Args: { _name: string }; Returns: string }
       my_group_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_kitchen_owner: { Args: Record<PropertyKey, never>; Returns: string }
       my_section: { Args: Record<PropertyKey, never>; Returns: string }

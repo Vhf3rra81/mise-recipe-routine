@@ -1,4 +1,5 @@
 # Mise
+- [ ] Alérgenos nas secções: chegada incremental, chaves iguais e aviso «por confirmar» feitos com 172 testes; falta ensaio com login de secção real e verificação nas três versões.
 - [x] Login de secção sem código de grupo (secção + palavra-passe); formulário e recusa verificados nas três versões; falta entrada com palavra-passe real.
 - [x] Perfis de equipa: Chefe Executivo e Sous-Chef com acesso total; Patisserie acrescentada; secções só leitura, filtradas, sem Compras/Stock; 160 testes.
 - [x] Fase A: entidades por linha e JSONB original imutável; versões, conflitos, fila IndexedDB, lotes idempotentes e sincronização incremental; 145 testes e duas sessões nas três versões (conflitos, reaplicar/manter, recuperação de ligação e pessoas); publicar para substituir a versão antiga.
