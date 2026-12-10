@@ -1664,3 +1664,5 @@ textarea {
   padding: 0;
   outline-offset: 2px;
 }
+
+.stat-date { font: inherit; font-size: 0.75rem; border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 2px 6px; background: transparent; color: inherit; max-width: 100%; }

@@ -27,16 +27,17 @@ export function Dashboard() {
   const latestHeadcount = useRef<string | null>(null);
   const [saveCycle, setSaveCycle] = useState(0);
   const date = today();
+  const [peopleDate, setPeopleDate] = useState(date);
   const [headcount, setHeadcount] = useState<string | null>(null);
   // Grava automaticamente o número de pessoas do dia, sem botão.
   useEffect(() => {
     if (headcount === null || saving.current) return;
     const number = decimal(headcount);
     if (!number || !Number.isInteger(number) || number < 1) return;
-    if (data.people[date] === headcount) return;
+    if (data.people[peopleDate] === headcount) return;
     const timer = setTimeout(() => {
       saving.current = true;
-      void save((current) => ({ ...current, people: { ...current.people, [date]: headcount } }), [], headcountBase.current).then(ok => {
+      void save((current) => ({ ...current, people: { ...current.people, [peopleDate]: headcount } }), [], headcountBase.current).then(ok => {
         saving.current = false;
         if (ok) headcountBase.current = capture?.();
         if (ok && latestHeadcount.current === headcount) setHeadcount(null);
@@ -44,7 +45,7 @@ export function Dashboard() {
       });
     }, 600);
     return () => clearTimeout(timer);
-  }, [headcount, date, data.people, save, saveCycle]);
+  }, [headcount, peopleDate, data.people, save, saveCycle]);
   const tasks = pendingTasks(data, date);
   const productions = data.productions.filter((p) => p.date === date);
   const peopleToday = Number(data.people[date]) || 0;
@@ -103,14 +104,22 @@ export function Dashboard() {
               inputMode="numeric"
               placeholder="—"
               aria-label={tr("Número de pessoas")}
-              value={headcount ?? data.people[date] ?? ""}
+              value={headcount ?? data.people[peopleDate] ?? ""}
               onChange={(event) => {
                 if (headcount === null) headcountBase.current = capture?.();
                 latestHeadcount.current = event.target.value;
                 setHeadcount(event.target.value);
               }}
             />
-            <div className="stat-bottom">{tr(s.detail)}</div>
+            <input
+              type="date"
+              className="stat-date"
+              aria-label={tr("Dia do número de pessoas")}
+              value={peopleDate}
+              disabled={headcount !== null}
+              onChange={(event) => { if (event.target.value) setPeopleDate(event.target.value); }}
+            />
+            <div className="stat-bottom">{tr(peopleDate === date ? s.detail : "Definido para o dia escolhido")}</div>
           </label>
         ) : (
           <Link to={s.to} className="stat" key={s.name}>

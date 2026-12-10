@@ -94,7 +94,8 @@ export function needsMovementMigration(data: Data) {
   return !(data.movements?.length) && (data.stock ?? []).some((s) => s.amount > 0);
 }
 export function migrationMovements(data: Data, until: string): StockMovement[] {
-  return inventory(data, until).flatMap((r) => {
+  // Only completed tasks are folded into the opening stock; open ones consume when completed.
+  return inventory({ ...data, tasks: data.tasks.filter((t) => t.completed) }, until).flatMap((r) => {
     if (!(r.amount > 0)) return [];
     const s = toStockUnit(r.amount, r.unit, data.products?.[productKey(r.product)]);
     if (!s) return [];

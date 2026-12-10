@@ -41,7 +41,12 @@ describe("Inventário por movimentos", () => {
     const m = migrationMovements(d, "2026-12-06");
     expect(m).toHaveLength(1);
     expect(m[0]).toMatchObject({ kind: "entry", unit: "saco", note: MIGRATION_NOTE, id: "migrated:farinha:saco" });
-    expect(m[0]?.qty).toBeCloseTo(0.9);
+    expect(m[0]?.qty).toBeCloseTo(1.5);
+  });
+  it("concluir uma tarefa aberta depois da migração consome uma só vez", () => {
+    const d: Data = { ...fixture(), movements: [], stock: [{ id: "s", product: "Farinha", amount: 1500, unit: "g", date: "2026-12-01" }] };
+    const migrated = { ...d, stock: [], movements: migrationMovements(d, "2026-12-06") };
+    expect(qty(setTaskCompleted(migrated, "t", true))).toBeCloseTo(0.9);
   });
   it("os movimentos nunca são editados nem apagados pela sincronização", () => {
     const d = fixture();
