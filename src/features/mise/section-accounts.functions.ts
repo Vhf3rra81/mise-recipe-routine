@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { teamProfiles } from "./domain";
+import { teamProfiles, managerProfiles } from "./domain";
 import { generatePassword, sectionEmail } from "./section-accounts";
 
 export const issueSectionAccounts = createServerFn({ method: "POST" })
@@ -35,7 +35,23 @@ export const issueSectionAccounts = createServerFn({ method: "POST" })
           .from("kitchen_members").insert({ group_id: group.id, user_id: created.user.id, email: section });
         if (memberError) { await supabaseAdmin.auth.admin.deleteUser(created.user.id); continue; }
       }
-      accounts.push({ section, username: section, password });
+      let username: string = section;
+      // Managers sign in through the username login, so make sure they have one.
+      if ((managerProfiles as readonly string[]).includes(section)) {
+        const userId = existing?.user_id ?? (await supabaseAdmin.from("kitchen_members").select("user_id").eq("group_id", group.id).eq("email", section).maybeSingle()).data?.user_id;
+        if (userId) {
+          const { data: own } = await supabaseAdmin.from("usernames").select("username").eq("user_id", userId).maybeSingle();
+          if (own) username = own.username;
+          else {
+            const base = section.replace(/\s+/g, "-");
+            for (const candidate of [base, `${base}-${group.code.slice(-4)}`, `${base}-${generatePassword(4)}`]) {
+              const { error: nameError } = await supabaseAdmin.from("usernames").insert({ user_id: userId, username: candidate });
+              if (!nameError) { username = candidate; break; }
+            }
+          }
+        }
+      }
+      accounts.push({ section, username, password });
     }
     return { error: accounts.length ? "" : "Não foi possível criar os acessos.", accounts };
   });

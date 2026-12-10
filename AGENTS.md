@@ -54,7 +54,8 @@ use the editor.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
 - Device locale is read after hydration; translate only UI text, never stored values or user content.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.
-- Username/section logins resolve emails server-side; section login has no group code, one matching member only.
+- Username/section logins resolve emails server-side; section login has no group code, one matching member only, at most 3 checks, kitchen sections only (managers use usernames, assigned when issuing accesses).
+- Anonymous logins are limited in `login_attempts` (hashed keys, server-only): 5 failures/IP/10 min (edge IP header; skipped when unknown), 20/section or username/hour, blocks 1/5/15 min, reset on success; same generic failure, «Tente novamente…» only for an IP block.
 - Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
 - The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Inventário); the unused file import module was removed because recipes are created only through "Nova ficha".
 

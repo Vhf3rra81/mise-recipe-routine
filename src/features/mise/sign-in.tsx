@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "./auth";
 import { VoiceInput } from "./voice-input";
-import { teamProfiles as sections } from "./domain";
-import type { Section } from "./section-accounts";
+import { sections } from "./domain";
 
 const schema = z.object({
   firstName: z.string().trim().max(40),
@@ -21,7 +20,7 @@ export function SignInPanel() {
   const auth = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"entrar" | "criar" | "seccao">("entrar");
-  const [section, setSection] = useState<Section>(sections[0]);
+  const [section, setSection] = useState<(typeof sections)[number]>(sections[0]);
   const [form, setForm] = useState({ firstName: "", lastName: "", email: auth.reauthEmail, password: "" });
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");

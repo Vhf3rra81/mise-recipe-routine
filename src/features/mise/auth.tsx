@@ -12,9 +12,9 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { adminSessionActive } from "./admin-session";
+import { sections } from "./domain";
 import { signInWithUsername } from "./username.functions";
 import { signInWithSection } from "./section-sign-in.functions";
-import type { Section } from "./section-accounts";
 import { isEmailLogin } from "./username";
 
 const TRIAL_KEY = "mise-trial";
@@ -31,7 +31,7 @@ type Auth = {
   section: string | null;
   startTrial: () => void;
   signIn: (email: string, password: string) => Promise<string>;
-  signInSection: (section: Section, password: string) => Promise<string>;
+  signInSection: (section: (typeof sections)[number], password: string) => Promise<string>;
   firstName: string;
   lastName: string;
   signUp: (first: string, last: string, email: string, password: string) => Promise<string>;
@@ -45,6 +45,7 @@ const Ctx = (g.__miseAuthCtx ??= createContext<Auth | null>(null));
 function message(e: { message: string } | null) {
   if (!e) return "";
   const m = e.message.toLowerCase();
+  if (m.includes("retry later")) return translateText("Tente novamente dentro de alguns minutos.");
   if (m.includes("invalid login")) return translateText("E-mail ou palavra-passe incorretos.");
   if (m.includes("not confirmed"))
     return translateText("Confirme primeiro o seu e-mail através da mensagem que enviámos.");
@@ -211,7 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         try {
           const r = await signInWithUsername({ data: { username: email.trim(), password } });
-          if (!r.ok) error = { message: "invalid login" };
+          if (!r.ok) error = { message: r.retryLater ? "retry later" : "invalid login" };
           else ({ error } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token }));
         } catch { error = { message: "invalid login" }; }
       }
@@ -224,7 +225,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signInSection(section, password) {
       try {
         const result = await signInWithSection({ data: { section, password } });
-        if (!result.ok) return tr("Secção ou palavra-passe incorretas.");
+        if (!result.ok) return tr(result.retryLater ? "Tente novamente dentro de alguns minutos." : "Secção ou palavra-passe incorretas.");
         const { error } = await supabase.auth.setSession({ access_token: result.access_token, refresh_token: result.refresh_token });
         if (error) return tr("Secção ou palavra-passe incorretas.");
         window.sessionStorage.removeItem(TRIAL_KEY);

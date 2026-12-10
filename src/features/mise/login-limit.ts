@@ -1,0 +1,25 @@
+/** Failed-login limiter rules (pure): a window of failures then progressive blocks of 1, 5 and 15 minutes. */
+export type AttemptRow = { failures: number; windowStart: number; strikes: number; blockedUntil: number | null };
+export type LimitRule = { max: number; windowMs: number };
+export const IP_RULE: LimitRule = { max: 5, windowMs: 10 * 60_000 };
+export const ACCOUNT_RULE: LimitRule = { max: 20, windowMs: 60 * 60_000 };
+export const BLOCK_STEPS_MS = [60_000, 5 * 60_000, 15 * 60_000] as const;
+/** Most password checks one section sign-in may make. */
+export const MAX_SECTION_CHECKS = 3;
+
+export const isBlocked = (row: AttemptRow | null | undefined, now: number) => !!row?.blockedUntil && row.blockedUntil > now;
+
+export function registerFailure(row: AttemptRow | null | undefined, now: number, rule: LimitRule): AttemptRow {
+  const fresh = !row || now - row.windowStart >= rule.windowMs;
+  const next: AttemptRow = {
+    failures: (fresh ? 0 : row.failures) + 1,
+    windowStart: fresh ? now : row.windowStart,
+    strikes: row?.strikes ?? 0,
+    blockedUntil: row?.blockedUntil && row.blockedUntil > now ? row.blockedUntil : null,
+  };
+  if (next.failures >= rule.max) {
+    const step = BLOCK_STEPS_MS[Math.min(next.strikes, BLOCK_STEPS_MS.length - 1)];
+    return { failures: 0, windowStart: now, strikes: next.strikes + 1, blockedUntil: now + (step ?? BLOCK_STEPS_MS[0]) };
+  }
+  return next;
+}

@@ -1,28 +1,36 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { teamProfiles } from "./domain";
+import { sections } from "./domain";
+import { IP_RULE, ACCOUNT_RULE, MAX_SECTION_CHECKS } from "./login-limit";
 import { authenticateSection } from "./section-accounts";
 
 // Public credential exchange: membership identities never leave the server.
 export const signInWithSection = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({
-    section: z.enum(teamProfiles),
+    section: z.enum(sections),
     password: z.string().min(6).max(72),
   }).parse(input))
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
-    const failed = { ok: false as const, access_token: "", refresh_token: "" };
+    const failed = { ok: false as const, access_token: "", refresh_token: "", retryLater: false };
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
     if (!url || !key) return failed;
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { createClient } = await import("@supabase/supabase-js");
+      const { clientIp, limitKey, blockedKeys, recordFailure, recordSuccess } = await import("./login-limit.server");
+      const ip = clientIp();
+      const ipKey = await limitKey("ip", ip, IP_RULE);
+      const keys = [...(ip === "unknown" ? [] : [ipKey]), await limitKey("section", data.section, ACCOUNT_RULE)];
+      const blocked = await blockedKeys(supabaseAdmin, keys);
+      if (blocked.length) return { ...failed, retryLater: blocked.includes(ipKey.key) };
+      const fail = async () => { await recordFailure(supabaseAdmin, keys); return failed; };
       const { data: members, error } = await supabaseAdmin
         .from("kitchen_members").select("user_id").eq("email", data.section);
-      if (error || !members?.length) return failed;
-      const session = await authenticateSection(members.map((m) => m.user_id), data.password, async (userId, password) => {
+      if (error || !members?.length) return await fail();
+      const session = await authenticateSection(members.map((m) => m.user_id).slice(0, MAX_SECTION_CHECKS), data.password, async (userId, password) => {
         const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(userId);
         const email = account.user?.email;
         if (accountError || !email) return null;
@@ -33,11 +41,12 @@ export const signInWithSection = createServerFn({ method: "POST" })
         if (signInError || !signedIn.session || signedIn.user?.id !== userId) return null;
         return { userId, access_token: signedIn.session.access_token, refresh_token: signedIn.session.refresh_token };
       });
-      if (!session) return failed;
+      if (!session) return await fail();
       // Recheck membership after password verification, including concurrent removals.
       const { data: member, error: memberError } = await supabaseAdmin
         .from("kitchen_members").select("user_id").eq("user_id", session.userId).eq("email", data.section).maybeSingle();
-      if (memberError || !member) return failed;
+      if (memberError || !member) return await fail();
+      await recordSuccess(supabaseAdmin, keys);
       return { ok: true as const, access_token: session.access_token, refresh_token: session.refresh_token };
     } catch { return failed; }
   });

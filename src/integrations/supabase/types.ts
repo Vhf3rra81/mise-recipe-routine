@@ -147,6 +147,34 @@ export type Database = {
         }
         Relationships: []
       }
+      login_attempts: {
+        Row: {
+          blocked_until: string | null
+          failures: number
+          key: string
+          strikes: number
+          updated_at: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_until?: string | null
+          failures?: number
+          key: string
+          strikes?: number
+          updated_at?: string
+          window_start?: string
+        }
+        Update: {
+          blocked_until?: string | null
+          failures?: number
+          key?: string
+          strikes?: number
+          updated_at?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       productions: {
         Row: {
           deleted_at: string | null

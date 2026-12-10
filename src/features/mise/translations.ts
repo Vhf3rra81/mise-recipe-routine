@@ -1,6 +1,7 @@
 /** Interface translations; never apply to user-entered content. */
 export const translations: Record<string, readonly [string, string]> = {
   "Indique a palavra-passe da secção.": ["Enter the section password.", "Indique la contraseña de la sección."],
+  "Tente novamente dentro de alguns minutos.": ["Please try again in a few minutes.", "Inténtelo de nuevo dentro de unos minutos."],
   "Secção ou palavra-passe incorretas.": ["Incorrect section or password.", "Sección o contraseña incorrectas."],
   "Entram apenas com a secção e a palavra-passe gerada, sem código do grupo. A palavra-passe só é mostrada agora; pode gerar uma nova a qualquer momento.": ["They sign in with just the section and generated password, without a group code. The password is shown only now; you can generate a new one at any time.", "Entran solo con la sección y la contraseña generada, sin código del grupo. La contraseña solo se muestra ahora; puede generar una nueva en cualquier momento."],
   "Rendimento aproveitável (%)": ["Usable yield (%)", "Rendimiento aprovechable (%)"],

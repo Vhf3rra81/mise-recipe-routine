@@ -127,6 +127,13 @@
       "when": 1796897471155,
       "tag": "0017_rotate_group_code_on_removal",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796906654622,
+      "tag": "0018_login_attempts",
+      "breakpoints": true
     }
   ]
 }
