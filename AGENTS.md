@@ -42,7 +42,7 @@ use the editor.
 - Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.
 - The landing install icon uses the browser's install prompt when available and otherwise opens platform-specific home-screen instructions; this keeps installation accessible without pretending previews can install.
 - Content fields share browser speech recognition through Field and VoiceInput with an explicit opt-out for new recipes; this keeps dictation consistent elsewhere without bypassing validation or local write permissions.
-- Admin rights live in `public.user_roles`; Cloud RPCs and `has_role` validate the signed JWT's password authentication timestamp, while AuthProvider uses the verified deadline to gate the UI and queued local writes; this prevents token refresh or local storage from extending administrative access.
+- Admin rights live in `public.user_roles`; RPCs/`has_role` check the JWT password-auth time and AuthProvider gates UI and queued writes by that deadline, so refresh or storage cannot extend admin access.
 - Bottom tabs use mobile CSS in browsers and a hydrated display-mode/iOS class when installed; desktop browsers retain a sidebar.
 
 - In installed mode, per-field mics are hidden (html.mise-installed) and one central VoiceCommandButton in the bottom tabs parses commands via the pure voice-command.ts and fills fields by their visible label immediately, navigating without a confirmation dialog and reporting unclear pages or fields in a status note; this keeps one voice entry point without per-page wiring.
