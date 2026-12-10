@@ -9,6 +9,9 @@ export const issueSectionAccounts = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ section: z.enum(teamProfiles).optional() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: role } = await supabaseAdmin
+      .from("user_roles").select("role").eq("user_id", context.userId).eq("role", "admin").maybeSingle();
+    if (!role) return { error: "Só o administrador pode criar acessos da equipa.", accounts: [] };
     const { data: group } = await supabaseAdmin
       .from("kitchen_groups").select("id, code").eq("owner_id", context.userId).maybeSingle();
     if (!group) return { error: "Só a conta principal da equipa pode criar acessos.", accounts: [] };

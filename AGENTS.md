@@ -62,3 +62,4 @@ use the editor.
 - Waste/count «Responsável» sits in `note` (`responsible.ts`), remembered locally; login is per profile, so it is informative only.
 - Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
 - Owner removing a member rotates the group code (DB trigger), so removed people cannot rejoin.
+- Section accounts can be issued only by an admin who owns the group (server check).
