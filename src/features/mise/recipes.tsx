@@ -82,7 +82,7 @@ export function RecipeDetails({ recipe, printing = false }: { recipe: Recipe; pr
       {showCost && <p><strong>{tr("Custo total da ficha")}: </strong>{cost.total === null ? tr("Preço ou conversão por definir") : money(cost.total)}
         {cost.perPerson !== null && <> · {tr("Custo por pessoa")}: {money(cost.perPerson)}</>}
       </p>}
-      <p><strong>{tr("Alérgenos")}</strong>{!printing && <AllergenInfo />}<strong>: </strong>{allergens.length ? allergens.map((a) => <span key={a} className="allergen-symbol" role="img" aria-label={tr(a)} title={tr(a)}>{allergenSymbol(a)}</span>) : !section || allergensConfirmed(recipe, data.products, fullSynced) ? tr("Nenhum assinalado nos ingredientes") : tr("Alérgenos por confirmar")}</p>
+      <p><strong>{tr("Alérgenos")}</strong>{!printing && <AllergenInfo />}<strong>: </strong>{allergens.length ? allergens.map((a) => <img key={a} className="allergen-symbol" src={allergenSymbol(a)} alt={tr(a)} title={tr(a)} width={28} height={28} />) : !section || allergensConfirmed(recipe, data.products, fullSynced) ? tr("Nenhum assinalado nos ingredientes") : tr("Alérgenos por confirmar")}</p>
       {recipe.notes && <p>{recipe.notes}</p>}
       {!printing && <div className="file-list">
         {recipe.attachments.map((f) => (

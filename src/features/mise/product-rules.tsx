@@ -15,7 +15,7 @@ export function AllergenInfo() {
       <button type="button" className="allergen-info" aria-label={tr("O que significam os símbolos dos alérgenos")} title={tr("O que significam os símbolos dos alérgenos")} onClick={() => setOpen(true)}><Info size={16} /></button>
       <Modal open={open} onClose={() => setOpen(false)} title={tr("Símbolos dos alérgenos")} description={tr("Os 14 alérgenos de declaração obrigatória na UE.")}>
         <ul className="allergen-legend">
-          {EU_ALLERGENS.map((a) => <li key={a}><span className="allergen-symbol" aria-hidden="true">{allergenSymbol(a)}</span>{tr(a)}</li>)}
+          {EU_ALLERGENS.map((a) => <li key={a}><img className="allergen-symbol" src={allergenSymbol(a)} alt="" width={28} height={28} />{tr(a)}</li>)}
         </ul>
       </Modal>
     </>
@@ -75,7 +75,7 @@ export function ProductRules({
               <legend>{tr("Alérgenos")} <AllergenInfo /></legend>
               {EU_ALLERGENS.map((a) => (
                 <label key={a} className="product-rule-check" title={tr(a)}>
-                  <input type="checkbox" checked={r.allergens?.includes(a) ?? false} onChange={(e) => set(k, { allergens: e.target.checked ? [...(r.allergens ?? []), a] : (r.allergens ?? []).filter((x) => x !== a) })} aria-label={tr(a)} /><span className="allergen-symbol" aria-hidden="true">{allergenSymbol(a)}</span>
+                  <input type="checkbox" checked={r.allergens?.includes(a) ?? false} onChange={(e) => set(k, { allergens: e.target.checked ? [...(r.allergens ?? []), a] : (r.allergens ?? []).filter((x) => x !== a) })} aria-label={tr(a)} /><img className="allergen-symbol" src={allergenSymbol(a)} alt="" width={28} height={28} />
                 </label>
               ))}
             </fieldset>
