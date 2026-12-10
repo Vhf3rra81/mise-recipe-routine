@@ -60,5 +60,5 @@ use the editor.
 
 - Section reads are server-enforced (restrictive SELECT on tasks/recipes/ingredients via `section_recipe_keys()`, no products/plans/backups, no DELETE); `kitchen_changes` adds allergen-only products, UI hides costs, sections fully resync every 3 min; keeps prices and other sections' data off their devices.
 - Section logins (kitchen_members.email in the section list, not the owner) are read-only via restrictive RLS and `my_section()`; the store filters tasks/recipes with `sectionView` and the shell hides Compras/Inventário; management profiles keep full access. Server enforcement prevents edits from client tampering.
-- Waste/count «Responsável» lives in `note` via `responsible.ts` (no schema change), remembered in localStorage; login is per profile, so the name is informative only.
-- Section allergen keys use `public.mise_product_key` (edge whitespace incl. nbsp, lower) mirroring `productKey`; incremental sync also returns products whose visible ingredient or task changed; sections show «Alérgenos por confirmar» until full sync and every rule arrives, so allergens never silently read as none.
+- Waste/count «Responsável» sits in `note` (`responsible.ts`), remembered locally; login is per profile, so it is informative only.
+- Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
