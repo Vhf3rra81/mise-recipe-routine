@@ -256,6 +256,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     finally { setIssuing(false); }
   }
   const uid = auth.user?.id;
+  const [pending, setPending] = useState<{ user_id: string; email: string } | null>(null);
   async function load() {
     const { data } = await supabase.from("kitchen_groups").select("id, owner_id, name, code").maybeSingle();
     setGroup(data);
@@ -312,6 +313,10 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     store.resync();
   }
   return (
+    <>
+    <ConfirmDelete open={!!pending} onClose={() => setPending(null)}
+      onConfirm={() => { const m = pending; setPending(null); if (m) void remove(m.user_id); }}
+      text={tr("Tem a certeza de que pretende remover «{0}» da equipa?", [pending?.email || tr("Membro")])} />
     <Modal open={open} onClose={onClose} title={tr("Equipa")} description={tr("Partilhe tarefas, fichas, mise-en-place e compras com a sua equipa.")}>
       {group ? (
         <div className="team-panel">
@@ -330,7 +335,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
                 <li key={m.user_id}>
                   <span>{m.email || tr("Membro")}</span>
                   {isOwner && (
-                    <Button variant="ghost" size="icon" aria-label={tr("Remover {0}", [m.email])} onClick={() => void remove(m.user_id)}><X /></Button>
+                    <Button variant="ghost" size="icon" aria-label={tr("Remover {0}", [m.email])} onClick={() => setPending(m)}><X /></Button>
                   )}
                 </li>
               ))}
@@ -365,6 +370,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
       )}
       {msg && <p role="status">{tr(msg)}</p>}
     </Modal>
+    </>
   );
 }
 type AdminUser = { user_id: string; email: string; created_at: string; is_admin: boolean; group_name: string | null };

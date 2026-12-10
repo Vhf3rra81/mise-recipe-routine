@@ -1376,8 +1376,11 @@ textarea {
   }
 }
 .print-sheet { display: none; }
-.product-allergens { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; border: 0; padding: 0; margin: 0; }
-.product-allergens legend { font-weight: 600; margin-bottom: 4px; }
+.product-allergens { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 0.75rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.product-allergens legend { font-weight: 600; margin-bottom: 0.35rem; padding: 0; }
+.product-rule .product-allergens .product-rule-check { align-items: flex-start; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
+.product-allergens input[type="checkbox"] { flex-shrink: 0; margin-top: 0.1rem; }
+@media (min-width: 720px) { .product-allergens { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media print {
   html.print-one body > *:not(.print-sheet) { display: none !important; }
   html.print-one .print-sheet { display: block; padding: 12mm; color: #000; }

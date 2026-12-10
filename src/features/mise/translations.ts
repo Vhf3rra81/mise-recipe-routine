@@ -6,6 +6,7 @@ export const translations: Record<string, readonly [string, string]> = {
   "Rendimento aproveitável (%)": ["Usable yield (%)", "Rendimiento aprovechable (%)"],
   "Fornecedor": ["Supplier", "Proveedor"],
   "Sem fornecedor": ["No supplier", "Sin proveedor"],
+  "Tem a certeza de que pretende remover «{0}» da equipa?": ["Are you sure you want to remove «{0}» from the team?", "¿Seguro que desea quitar «{0}» del equipo?"],
   "Alérgenos": ["Allergens", "Alérgenos"],
   "Alérgenos por confirmar": ["Allergens to be confirmed", "Alérgenos por confirmar"],
   "Nenhum assinalado nos ingredientes": ["None marked in the ingredients", "Ninguno marcado en los ingredientes"],
