@@ -527,6 +527,15 @@ export type Database = {
       my_group_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_kitchen_owner: { Args: Record<PropertyKey, never>; Returns: string }
       my_section: { Args: Record<PropertyKey, never>; Returns: string }
+      record_login_failure: {
+        Args: {
+          _key: string
+          _max: number
+          _steps_ms: number[]
+          _window_ms: number
+        }
+        Returns: string
+      }
       section_product_allergens: {
         Args: { _owner: string; _since: string }
         Returns: Json

@@ -34,3 +34,14 @@ describe("login attempt limit", () => {
     expect(isBlocked(null, 0)).toBe(false);
   });
 });
+
+describe("strike decay", () => {
+  it("resets strikes after 24 hours without failures", () => {
+    const blocked = fail(5);
+    expect(blocked?.strikes).toBe(1);
+    const later = registerFailure(blocked, 24 * 60 * 60_000, IP_RULE);
+    expect(later.strikes).toBe(0);
+    const soon = registerFailure(blocked, 60 * 60_000, IP_RULE);
+    expect(soon.strikes).toBe(1);
+  });
+});

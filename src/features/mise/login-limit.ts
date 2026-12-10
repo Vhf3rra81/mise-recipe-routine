@@ -1,5 +1,7 @@
 /** Failed-login limiter rules (pure): a window of failures then progressive blocks of 1, 5 and 15 minutes. */
-export type AttemptRow = { failures: number; windowStart: number; strikes: number; blockedUntil: number | null };
+export type AttemptRow = { failures: number; windowStart: number; strikes: number; blockedUntil: number | null; lastFailure?: number };
+/** Strikes reset after this long without failures. */
+export const STRIKE_DECAY_MS = 24 * 60 * 60_000;
 export type LimitRule = { max: number; windowMs: number };
 export const IP_RULE: LimitRule = { max: 5, windowMs: 10 * 60_000 };
 export const ACCOUNT_RULE: LimitRule = { max: 20, windowMs: 60 * 60_000 };
@@ -14,12 +16,13 @@ export function registerFailure(row: AttemptRow | null | undefined, now: number,
   const next: AttemptRow = {
     failures: (fresh ? 0 : row.failures) + 1,
     windowStart: fresh ? now : row.windowStart,
-    strikes: row?.strikes ?? 0,
+    strikes: row && row.lastFailure !== undefined && now - row.lastFailure >= STRIKE_DECAY_MS ? 0 : (row?.strikes ?? 0),
+    lastFailure: now,
     blockedUntil: row?.blockedUntil && row.blockedUntil > now ? row.blockedUntil : null,
   };
   if (next.failures >= rule.max) {
     const step = BLOCK_STEPS_MS[Math.min(next.strikes, BLOCK_STEPS_MS.length - 1)];
-    return { failures: 0, windowStart: now, strikes: next.strikes + 1, blockedUntil: now + (step ?? BLOCK_STEPS_MS[0]) };
+    return { failures: 0, windowStart: now, lastFailure: now, strikes: next.strikes + 1, blockedUntil: now + (step ?? BLOCK_STEPS_MS[0]) };
   }
   return next;
 }

@@ -1,12 +1,12 @@
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { isBlocked, registerFailure, type AttemptRow, type LimitRule } from "./login-limit";
+import { BLOCK_STEPS_MS, isBlocked, type AttemptRow, type LimitRule } from "./login-limit";
 
 type Admin = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
 export type LimitKey = { key: string; rule: LimitRule };
 
-/** Client address set by the hosting edge; a browser-sent X-Forwarded-For is only a fallback. */
+/** Client address set by the hosting edge (Cloudflare overwrites cf-connecting-ip); X-Forwarded-For is never trusted because the browser can send it. */
 export function clientIp() {
-  return getRequestHeader("cf-connecting-ip")?.trim() || getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  return getRequestHeader("cf-connecting-ip")?.trim() || "unknown";
 }
 /** Keys are stored hashed so no address, section or username is kept in clear text. */
 export async function limitKey(kind: string, value: string, rule: LimitRule): Promise<LimitKey> {
@@ -26,15 +26,11 @@ export async function blockedKeys(admin: Admin, keys: LimitKey[]) {
   const now = Date.now();
   return keys.filter((k) => isBlocked(rows.get(k.key), now)).map((k) => k.key);
 }
+/** One atomic database call per key (row lock), so parallel failures are all counted. */
 export async function recordFailure(admin: Admin, keys: LimitKey[]) {
-  const rows = await read(admin, keys);
   const now = Date.now();
-  const upserts = keys.map((k) => {
-    const r = registerFailure(rows.get(k.key), now, k.rule);
-    return { key: k.key, failures: r.failures, window_start: new Date(r.windowStart).toISOString(), strikes: r.strikes, blocked_until: r.blockedUntil ? new Date(r.blockedUntil).toISOString() : null, updated_at: new Date(now).toISOString() };
-  });
-  await admin.from("login_attempts").upsert(upserts);
-  const blocked = upserts.filter((u) => u.blocked_until && Date.parse(u.blocked_until) > now).length;
+  const results = await Promise.all(keys.map((k) => admin.rpc("record_login_failure", { _key: k.key, _max: k.rule.max, _window_ms: k.rule.windowMs, _steps_ms: [...BLOCK_STEPS_MS] })));
+  const blocked = results.filter((r) => r.data && Date.parse(r.data) > now).length;
   if (blocked) console.warn("login limit: blocked keys", blocked);
   await admin.from("login_attempts").delete().lt("updated_at", new Date(now - 7 * 86_400_000).toISOString());
 }
