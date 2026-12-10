@@ -307,6 +307,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   async function remove(userId: string) {
     await supabase.from("kitchen_members").delete().eq("user_id", userId);
     if (userId === uid) setMsg(tr("Saiu do grupo."));
+    else setMsg(tr("Membro retirado. O código de partilha foi renovado e o antigo deixou de funcionar."));
     await load();
     store.resync();
   }
