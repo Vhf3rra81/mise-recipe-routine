@@ -9,13 +9,13 @@ import {
   normalizeIngredient,
   recipeUnitLabel,
   standardIngredientUnit,
-  ingredientCost, recipeCost, productKey, money, recipeAllergens, allergensConfirmed,
+  ingredientCost, recipeCost, productKey, money, recipeAllergens, allergensConfirmed, allergenSymbol,
   type Recipe,
 } from "./domain";
 import { Shell, PageHeading, Field, Modal, Empty, Actions, ConfirmDelete } from "./shared";
 import { IngredientRows, emptyIngredient } from "./ingredient-rows";
 import { RecipeIngredients } from "./recipe-ingredients";
-import { ProductRules } from "./product-rules";
+import { ProductRules, AllergenInfo } from "./product-rules";
 import { usePrintSheet } from "./print-sheet";
 export const RECIPE_CATEGORIES = [
   "Saladas simples",
@@ -82,7 +82,7 @@ export function RecipeDetails({ recipe, printing = false }: { recipe: Recipe; pr
       {showCost && <p><strong>{tr("Custo total da ficha")}: </strong>{cost.total === null ? tr("Preço ou conversão por definir") : money(cost.total)}
         {cost.perPerson !== null && <> · {tr("Custo por pessoa")}: {money(cost.perPerson)}</>}
       </p>}
-      <p><strong>{tr("Alérgenos")}: </strong>{allergens.length ? allergens.map((a) => tr(a)).join(", ") : !section || allergensConfirmed(recipe, data.products, fullSynced) ? tr("Nenhum assinalado nos ingredientes") : tr("Alérgenos por confirmar")}</p>
+      <p><strong>{tr("Alérgenos")}</strong>{!printing && <AllergenInfo />}<strong>: </strong>{allergens.length ? allergens.map((a) => <span key={a} className="allergen-symbol" role="img" aria-label={tr(a)} title={tr(a)}>{allergenSymbol(a)}</span>) : !section || allergensConfirmed(recipe, data.products, fullSynced) ? tr("Nenhum assinalado nos ingredientes") : tr("Alérgenos por confirmar")}</p>
       {recipe.notes && <p>{recipe.notes}</p>}
       {!printing && <div className="file-list">
         {recipe.attachments.map((f) => (

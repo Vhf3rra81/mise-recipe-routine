@@ -72,6 +72,9 @@ export type ProductRule = {
 };
 /** The 14 allergens of mandatory declaration in the EU (Regulation 1169/2011); stored by these keys. */
 export const EU_ALLERGENS = ["Glúten", "Crustáceos", "Ovos", "Peixe", "Amendoins", "Soja", "Leite", "Frutos de casca rija", "Aipo", "Mostarda", "Sementes de sésamo", "Dióxido de enxofre e sulfitos", "Tremoço", "Moluscos"] as const;
+/** Symbol shown for each EU allergen; names stay the stored values. */
+export const ALLERGEN_SYMBOLS: Record<(typeof EU_ALLERGENS)[number], string> = { "Glúten": "🌾", "Crustáceos": "🦐", "Ovos": "🥚", "Peixe": "🐟", "Amendoins": "🥜", "Soja": "🫘", "Leite": "🥛", "Frutos de casca rija": "🌰", "Aipo": "🥬", "Mostarda": "🟡", "Sementes de sésamo": "🌱", "Dióxido de enxofre e sulfitos": "🍷", "Tremoço": "🫛", "Moluscos": "🐚" };
+export const allergenSymbol = (a: string) => ALLERGEN_SYMBOLS[a as (typeof EU_ALLERGENS)[number]] ?? a;
 /** Usable fraction of a product (0–1]; empty or invalid yield means 100%. */
 export function usableFactor(rule?: ProductRule): number {
   const pct = decimal(rule?.yieldPct ?? "");

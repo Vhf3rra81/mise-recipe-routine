@@ -1,7 +1,26 @@
+import { useState } from "react";
+import { Info } from "lucide-react";
 import { useTranslation } from "./use-language";
-import { productKey, ruleUnits, purchaseUnits, recipeUnitLabel, purchaseContent, exactQuantity, EU_ALLERGENS, type ProductRule } from "./domain";
+import { Modal } from "./shared";
+import { productKey, ruleUnits, purchaseUnits, recipeUnitLabel, purchaseContent, exactQuantity, EU_ALLERGENS, allergenSymbol, type ProductRule } from "./domain";
 
 export const emptyRule = (): ProductRule => ({ unit: "kg", minUse: "", pack: "", fraction: true });
+
+/** Info button opening a pop-up that explains each allergen symbol. */
+export function AllergenInfo() {
+  const tr = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="allergen-info" aria-label={tr("O que significam os símbolos dos alérgenos")} title={tr("O que significam os símbolos dos alérgenos")} onClick={() => setOpen(true)}><Info size={16} /></button>
+      <Modal open={open} onClose={() => setOpen(false)} title={tr("Símbolos dos alérgenos")} description={tr("Os 14 alérgenos de declaração obrigatória na UE.")}>
+        <ul className="allergen-legend">
+          {EU_ALLERGENS.map((a) => <li key={a}><span className="allergen-symbol" aria-hidden="true">{allergenSymbol(a)}</span>{tr(a)}</li>)}
+        </ul>
+      </Modal>
+    </>
+  );
+}
 
 /** Regras de compra por produto, editadas na ficha técnica e guardadas em cada produto. */
 export function ProductRules({
@@ -53,10 +72,10 @@ export function ProductRules({
             <label>{tr("Rendimento aproveitável (%)")}<input inputMode="decimal" value={r.yieldPct ?? ""} placeholder="100" onChange={(e) => set(k, { yieldPct: e.target.value })} /></label>
             <label>{tr("Fornecedor")}<input value={r.supplier ?? ""} onChange={(e) => set(k, { supplier: e.target.value })} /></label>
             <fieldset className="product-allergens">
-              <legend>{tr("Alérgenos")}</legend>
+              <legend>{tr("Alérgenos")} <AllergenInfo /></legend>
               {EU_ALLERGENS.map((a) => (
-                <label key={a} className="product-rule-check">
-                  <input type="checkbox" checked={r.allergens?.includes(a) ?? false} onChange={(e) => set(k, { allergens: e.target.checked ? [...(r.allergens ?? []), a] : (r.allergens ?? []).filter((x) => x !== a) })} />{tr(a)}
+                <label key={a} className="product-rule-check" title={tr(a)}>
+                  <input type="checkbox" checked={r.allergens?.includes(a) ?? false} onChange={(e) => set(k, { allergens: e.target.checked ? [...(r.allergens ?? []), a] : (r.allergens ?? []).filter((x) => x !== a) })} aria-label={tr(a)} /><span className="allergen-symbol" aria-hidden="true">{allergenSymbol(a)}</span>
                 </label>
               ))}
             </fieldset>
