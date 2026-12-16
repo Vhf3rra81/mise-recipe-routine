@@ -38,8 +38,8 @@ it("sem tarefas na semana, deixa acrescentar um produto das fichas e guarda a en
   const onClose = vi.fn();
   render(<StockDialog open onClose={onClose} rows={[]} />);
   const picker = screen.getByLabelText("Outro produto das fichas");
-  expect(screen.queryByRole("option", { name: /Água/ })).toBeNull();
-  fireEvent.change(picker, { target: { value: "farinha|kg" } });
+  expect(screen.queryByRole("button", { name: /Água/ })).toBeNull();
+  fireEvent.change(picker, { target: { value: "farinha" } });
   fireEvent.click(screen.getByRole("button", { name: "Adicionar produto" }));
   fireEvent.change(screen.getByLabelText("Stock de Farinha"), { target: { value: "3" } });
   fireEvent.click(screen.getByRole("button", { name: "Guardar stock" }));
@@ -51,6 +51,21 @@ it("sem tarefas na semana, deixa acrescentar um produto das fichas e guarda a en
 
 it("não repete na escolha um produto que já está na lista da semana", () => {
   render(<StockDialog open onClose={vi.fn()} rows={[{ product: "Azeite", amount: 1.5, unit: "L" }]} />);
-  expect(screen.queryByRole("option", { name: /Azeite/ })).toBeNull();
-  expect(screen.getByRole("option", { name: /Farinha/ })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Azeite/ })).toBeNull();
+  expect(screen.getByRole("button", { name: /Farinha/ })).toBeInTheDocument();
+});
+
+it("filtra ao escrever e só permite adicionar um produto identificado", () => {
+  render(<StockDialog open onClose={vi.fn()} rows={[]} />);
+  const picker = screen.getByLabelText("Outro produto das fichas");
+  const add = screen.getByRole("button", { name: "Adicionar produto" });
+  fireEvent.change(picker, { target: { value: "FAR" } });
+  expect(screen.getByRole("button", { name: "Farinha (Kg)" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Azeite/ })).toBeNull();
+  expect(add).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Farinha (Kg)" }));
+  expect(add).toBeEnabled();
+  fireEvent.change(picker, { target: { value: "Produto inexistente" } });
+  expect(add).toBeDisabled();
+  expect(screen.getByRole("status")).toHaveTextContent("Não há produtos correspondentes");
 });

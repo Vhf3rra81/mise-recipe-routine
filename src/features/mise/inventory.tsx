@@ -29,10 +29,13 @@ export function StockDialog({
   const [busy, setBusy] = useState(false);
   const [extra, setExtra] = useState<ShoppingRow[]>([]);
   const [pick, setPick] = useState("");
+  const [search, setSearch] = useState("");
   const rowKey = (r: ShoppingRow) => `${productKey(r.product)}|${r.unit}`;
   const rows = [...weekRows, ...extra];
   const listed = new Set(rows.map(rowKey));
   const others = recipeProducts(data).filter((r) => !listed.has(rowKey(r)));
+  const searchKey = (text: string) => productKey(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const matches = others.filter((r) => searchKey(r.product).includes(searchKey(search)));
   function addProduct() {
     const row = others.find((r) => rowKey(r) === pick);
     if (!row) return;
@@ -41,6 +44,7 @@ export function StockDialog({
     setValues((v) => ({ ...v, [k]: "" }));
     setExtra((list) => [...list, row]);
     setPick("");
+    setSearch("");
     setError("");
   }
   useEffect(() => {
@@ -48,6 +52,7 @@ export function StockDialog({
       setError("");
       setExtra([]);
       setPick("");
+      setSearch("");
       const nextUnits: Record<string, string> = {};
       setValues(Object.fromEntries(weekRows.map((r) => {
         const rule = data.products?.[productKey(r.product)];
@@ -123,11 +128,17 @@ export function StockDialog({
           })}
           {others.length > 0 && (
             <div className="stock-add">
-              <select aria-label={tr("Outro produto das fichas")} value={pick} onChange={(e) => setPick(e.target.value)}>
-                <option value="">{tr("Outro produto das fichas…")}</option>
-                {others.map((r) => <option key={rowKey(r)} value={rowKey(r)}>{r.product} ({tr(recipeUnitLabel(r.unit))})</option>)}
-              </select>
+              <input aria-label={tr("Outro produto das fichas")} placeholder={tr("Outro produto das fichas…")} value={search} onChange={(e) => {
+                const text = e.target.value;
+                setSearch(text);
+                const exact = others.filter((r) => searchKey(r.product) === searchKey(text));
+                setPick(exact.length === 1 && exact[0] ? rowKey(exact[0]) : "");
+              }} />
               <Button variant="outline" disabled={!pick} onClick={addProduct}><PackagePlus />{tr("Adicionar produto")}</Button>
+              <div className="stock-suggestions" role="group" aria-label={tr("Produtos encontrados")}>
+                {matches.map((r) => <Button key={rowKey(r)} variant={pick === rowKey(r) ? "secondary" : "outline"} aria-pressed={pick === rowKey(r)} onClick={() => { setPick(rowKey(r)); setSearch(r.product); }}>{r.product} ({tr(recipeUnitLabel(r.unit))})</Button>)}
+                {!matches.length && <p className="hint" role="status">{tr("Não há produtos correspondentes nas fichas técnicas.")}</p>}
+              </div>
             </div>
           )}
           {error && <p className="warning" role="alert">{error}</p>}

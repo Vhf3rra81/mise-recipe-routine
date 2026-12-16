@@ -520,6 +520,8 @@ export const translations: Record<string, readonly [string, string]> = {
     "Add product",
     "Añadir producto"
   ],
+  "Produtos encontrados": ["Matching products", "Productos encontrados"],
+  "Não há produtos correspondentes nas fichas técnicas.": ["No matching products in the recipes.", "No hay productos coincidentes en las fichas técnicas."],
   "Ainda não há produtos nas fichas técnicas.": [
     "There are no products in the recipes yet.",
     "Aún no hay productos en las fichas técnicas."

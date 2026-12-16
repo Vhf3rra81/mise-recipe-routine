@@ -1718,7 +1718,9 @@ textarea {
   padding-top: 8px;
   border-top: 1px solid var(--border);
 }
-.stock-add select { min-width: 0; width: 100%; }
+.stock-add input { min-width: 0; width: 100%; }
+.stock-suggestions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow-y: auto; }
+.stock-suggestions button { max-width: 100%; white-space: normal; height: auto; overflow-wrap: anywhere; }
 @media (max-width: 420px) { .stock-add { grid-template-columns: minmax(0, 1fr); } }
 .product-conversion { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .product-rules { border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75rem; display: grid; gap: 0.6rem; min-width: 0; }
