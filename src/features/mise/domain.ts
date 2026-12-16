@@ -53,6 +53,8 @@ export type Data = {
   stock?: StockEntry[];
   products?: Record<string, ProductRule>;
   movements?: import("./movements").StockMovement[];
+  invoices?: import("./purchases-ledger").Invoice[];
+  purchaseCycles?: import("./purchases-ledger").PurchaseCycle[];
 };
 /** Regras de compra/uso definidas individualmente para cada produto. */
 export type ProductRule = {

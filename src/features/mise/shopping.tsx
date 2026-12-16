@@ -9,7 +9,10 @@ import type { ProductRule } from "./domain";
 import { purchaseDisplay } from "./purchase-display";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
-import { StockDialog } from "./inventory";
+import { InvoiceDialog } from "./invoices";
+import { InventoryPdfButton } from "./inventory-pdf";
+import { currentUsage } from "./purchases-ledger";
+import { UsageHistory, UsageTable } from "./usage";
 import { usePrintSheet } from "./print-sheet";
 export function Shopping() {
   const tr = useTranslation();
@@ -58,14 +61,15 @@ export function Shopping() {
         description={tr("Os ingredientes certos, nas quantidades que o serviço precisa.")}
         art="shopping"
       >
-        <Button variant="outline" onClick={() => window.print()}>
+        <Button variant="outline" onClick={() => printSheet.print(<><h1>{tr("Consumo de mise-en-place")}</h1><UsageTable rows={currentUsage(data)} /></>)}>
           <Printer />{tr("Imprimir lista")}</Button>
         <Button variant="outline" onClick={printBySupplier} disabled={!result.rows.length}>
           <Printer />{tr("Imprimir / PDF por fornecedor")}</Button>
         <Button onClick={() => setStockOpen(true)}>
-          <PackagePlus />{tr("Introduzir stock")}</Button>
+          <PackagePlus />{tr("Inserir fatura")}</Button>
+        <InventoryPdfButton />
       </PageHeading>
-      <StockDialog open={stockOpen} onClose={() => setStockOpen(false)} rows={result.rows.map((r) => ({ ...r, amount: purchaseInNeedUnit(data, r) }))} />
+      <InvoiceDialog open={stockOpen} onClose={() => setStockOpen(false)} />
       <div className="toolbar no-print">
         <WeekNav week={week} setWeek={setWeek} />
       </div>
@@ -126,6 +130,7 @@ export function Shopping() {
           </Button>
         </Empty>
       )}
+      <UsageHistory />
     </Shell>
   );
 }

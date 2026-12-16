@@ -1,4 +1,5 @@
 # Mise
+- [x] Stock: catálogo das fichas, saldos e PDF direto; Compras: faturas com custos e entradas, impressão de consumo e reset com histórico; 194 testes e ensaios com conta temporária em computador, navegador móvel e instalada simulada.
 - [x] Pesquisa por texto em «Introduzir stock»: seleção e gravação verificadas em computador, navegador móvel e app instalada simulada; Compras e Inventário usam a mesma janela.
 - [x] Página inicial móvel compactada sem retirar conteúdo: menos 334–360 px de altura; seis áreas e formulários verificados em computador, navegador móvel e app instalada simulada; computador inalterado.
 - [ ] Limite de tentativas no login de secção e de utilizador; gestores entram por nome de utilizador (Chefe-Executivo, Sous-Chef). Bloqueio e recusa ensaiados no browser; falta entrada real com palavra-passe correta dos dois perfis e de uma secção nas três versões.
@@ -6,8 +7,8 @@
 - [x] Login de secção sem código de grupo (secção + palavra-passe); formulário e recusa verificados nas três versões; falta entrada com palavra-passe real.
 - [x] Perfis de equipa: Chefe Executivo e Sous-Chef com acesso total; Patisserie acrescentada; secções só leitura, filtradas, sem Compras/Stock; 160 testes.
 - [x] Fase A: entidades por linha e JSONB original imutável; versões, conflitos, fila IndexedDB, lotes idempotentes e sincronização incremental; 145 testes e duas sessões nas três versões (conflitos, reaplicar/manter, recuperação de ligação e pessoas); publicar para substituir a versão antiga.
-- [ ] Introduzir stock: abrir com todas as caixas de quantidade vazias, mantendo unidades e gravação manual; verificar três versões.
-- [ ] Ícone de limpeza ao lado de «Em stock»: repor apenas valores a zero com confirmação; manter produtos, tarefas e fichas e verificar três versões.
+- [x] Introduzir stock substituído por «Criar inventário» em PDF, a pedido; receção agora por faturas em Compras.
+- [x] Ícone de limpeza ao lado de «Em stock» preservado; a alteração para Stock mantém os movimentos e os produtos.
 - [x] Stock: unidades inteiras quando a compra é Unid; 35 testes e verificação nas três versões, preservando saldo real e outras unidades.
 - [x] Compras: apresentar a compra em Unid como unidades inteiras; 34 testes aprovados e verificação nas três versões, mantendo necessidade, outras unidades e precisão do stock.
 - [x] Editar ficha: identificação, ingredientes com resumo/adição e regras de compra separados; restantes campos preservados e gravação verificada nas três versões.

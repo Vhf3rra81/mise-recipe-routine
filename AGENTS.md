@@ -57,9 +57,14 @@ use the editor.
 - Username/section logins resolve emails server-side; section login has no group code, one matching member only; ≤3 checks; managers use usernames.
 - Logins limited via server-only `login_attempts` (hashed; rules `login-limit.ts`; atomic `record_login_failure`; strikes reset 24h; account block only for IPs with recent failures; IP = `cf-connecting-ip` only); generic failure.
 - Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
-- The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Inventário); the unused file import module was removed because recipes are created only through "Nova ficha".
+- The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Stock); the unused file import module was removed because recipes are created only through "Nova ficha".
 
-- Section logins are read-only and server-filtered (restrictive RLS, `my_section()`, `section_recipe_keys()`: own tasks/recipes, allergen-only products, no costs/plans/backups/DELETE, Compras/Inventário hidden); full resync every 3 min; managers keep full access.
+- Section logins are read-only and server-filtered (restrictive RLS, `my_section()`, `section_recipe_keys()`: own tasks/recipes, allergen-only products, no costs/plans/backups/DELETE, Compras/Stock hidden); full resync every 3 min; managers keep full access.
 - Waste/count «Responsável» in `note` (`responsible.ts`), informative.
 - Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
 - Owner removing a member rotates the group code; only admin owners issue section accounts.
+
+- Stock catalog and inventory PDFs derive from recipe products, while retaining historical ledger-only products; this avoids hiding past balances.
+- Invoices and consumption cycles use versioned kitchen entities in the same atomic batches as stock entries and product costs; this preserves kitchen scoping and conflict checks.
+- Consumption reports sum net consumption movements and reset by archiving totals plus a versioned baseline, never deleting tasks or movements; this retains corrections after reopening.
+- Inventory PDFs import the PDF library only on download; this avoids browser-only dependencies during server rendering.

@@ -57,7 +57,7 @@ export const navigation = [
   { to: "/fichas", label: "Fichas técnicas", shortLabel: "Fichas", icon: BookOpen },
   { to: "/mise", label: "Mise-en-place", shortLabel: "Mise", icon: CookingPot },
   { to: "/compras", label: "Compras", shortLabel: "Compras", icon: ShoppingBasket },
-  { to: "/inventario", label: "Inventário", shortLabel: "Stock", icon: Boxes },
+  { to: "/inventario", label: "Stock", shortLabel: "Stock", icon: Boxes },
 ] as const;
 export function Wordmark() {
   const tr = useTranslation();

@@ -35,7 +35,7 @@ export const voicePages: VoicePage[] = [
   },
   { to: "/mise", label: "Mise-en-place", words: ["mise", "mise-en-place", "misenplace"], fields: [] },
   { to: "/compras", label: "Compras", words: ["compra", "compras", "shopping"], fields: [] },
-  { to: "/inventario", label: "Inventário", words: ["inventario", "inventário", "stock", "inventory"], fields: [] },
+  { to: "/inventario", label: "Stock", words: ["inventario", "inventário", "stock", "inventory"], fields: [] },
 ];
 
 export type ParsedCommand = {

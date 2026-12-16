@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX purchase_invoices_supplier_number_unique ON public.purchase_invoices (kitchen_owner, lower(btrim(payload->>'supplier')), lower(btrim(payload->>'number'))) WHERE deleted_at IS NULL;

@@ -8,6 +8,8 @@ import { useMise } from "./store";
 import { decimal, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, purchaseContent, productKey, recipeUnitLabel, convertMeasure, shopping, monday, addDays, purchaseInNeedUnit, recipeProducts, type ShoppingRow } from "./domain";
 import { balances, clearMovements, movement, toStockUnit, type StockBalance, type StockMovement } from "./movements";
 import { Shell, PageHeading, Empty, Modal, Field } from "./shared";
+import { stockCatalog } from "./purchases-ledger";
+import { InventoryPdfButton } from "./inventory-pdf";
 import { purchaseDisplay } from "./purchase-display";
 import { withResponsible, splitResponsible, loadLastResponsible, rememberResponsible } from "./responsible";
 
@@ -233,7 +235,7 @@ export function Inventory() {
   const [clearing, setClearing] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
   const [action, setAction] = useState<{ target: StockBalance; mode: "waste" | "count" } | null>(null);
-  const rows = balances(data);
+  const rows = stockCatalog(data);
   const week = monday(today());
   const weekRows = shopping(data, week, addDays(week, 6)).rows.map((r) => ({ ...r, amount: purchaseInNeedUnit(data, r) }));
   async function clearValues() {
@@ -249,13 +251,13 @@ export function Inventory() {
     <Shell>
       <PageHeading
         eyebrow={tr("O QUE HÁ NA DESPENSA")}
-        title={tr("Inventário")}
+        title={tr("Stock")}
         description={tr("Stock introduzido, menos o que já saiu no mise-en-place até hoje.")}
         art="shopping"
       >
-        <Button onClick={() => setStockOpen(true)}><PackagePlus />{tr("Introduzir stock")}</Button>
+        <InventoryPdfButton />
       </PageHeading>
-      <StockDialog open={stockOpen} onClose={() => setStockOpen(false)} rows={weekRows} />
+
       {rows.length ? (
         <div className="table-wrap">
           <table className="shopping-table">
@@ -311,7 +313,7 @@ export function Inventory() {
         <Empty
           icon={Boxes}
           title={tr("Ainda sem stock")}
-          text={tr("Introduza o stock recebido a partir da lista de compras.")}
+          text={tr("Registe faturas em Compras para receber produtos das fichas técnicas.")}
         >
           <Button variant="outline" size="sm" asChild>
             <Link to="/compras">{tr("Ir para compras ")}<ArrowRight />

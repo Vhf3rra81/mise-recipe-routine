@@ -141,6 +141,20 @@
       "when": 1796907670655,
       "tag": "0019_login_attempts_atomic",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797448276202,
+      "tag": "0020_purchase_invoices_and_cycles",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797448492315,
+      "tag": "0021_invoice_identity_uniqueness",
+      "breakpoints": true
     }
   ]
 }

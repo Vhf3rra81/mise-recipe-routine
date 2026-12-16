@@ -237,6 +237,68 @@ export type Database = {
         }
         Relationships: []
       }
+      purchase_cycles: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key: string
+          id?: string
+          kitchen_owner: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      purchase_invoices: {
+        Row: {
+          deleted_at: string | null
+          entity_key: string
+          id: string
+          kitchen_owner: string
+          payload: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string | null
+          entity_key: string
+          id?: string
+          kitchen_owner: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          deleted_at?: string | null
+          entity_key?: string
+          id?: string
+          kitchen_owner?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       recipe_ingredients: {
         Row: {
           deleted_at: string | null

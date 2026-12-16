@@ -73,7 +73,7 @@ function Index() {
             },
             {
               icon: Package,
-              name: "Inventário",
+              name: "Stock",
               text: "O stock real, movimento a movimento, na unidade de compra.",
               to: "/inventario",
             },
