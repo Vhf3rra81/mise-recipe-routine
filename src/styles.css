@@ -1710,6 +1710,16 @@ textarea {
   overflow-wrap: anywhere;
 }
 .stock-row select, .stock-row input { min-width: 0; width: 100%; }
+.stock-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.stock-add select { min-width: 0; width: 100%; }
+@media (max-width: 420px) { .stock-add { grid-template-columns: minmax(0, 1fr); } }
 .product-conversion { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .product-rules { border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75rem; display: grid; gap: 0.6rem; min-width: 0; }
 .product-rules legend { font-weight: 600; padding: 0 0.25rem; }

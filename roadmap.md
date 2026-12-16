@@ -74,3 +74,4 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [ ] Verificar no ecrã a grelha de alérgenos e a confirmação de remoção (desktop, telemóvel, instalada)
 - [ ] Desbloqueio de acessos: ensaiar o aviso e o botão «Desbloquear acesso» com uma conta de administrador real.
 - [ ] Ensaiar login real (secção, Chefe-Executivo, Sous-Chef) e uma recusa nas três versões, após publicar.
+- [x] «Introduzir stock» aceita qualquer produto das fichas (linha «Outro produto das fichas»), mesmo sem tarefas na semana; verificado nas três versões.

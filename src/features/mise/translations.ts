@@ -508,6 +508,22 @@ export const translations: Record<string, readonly [string, string]> = {
     "Save recipe sheet",
     "Guardar ficha"
   ],
+  "Outro produto das fichas": [
+    "Another product from the recipes",
+    "Otro producto de las fichas"
+  ],
+  "Outro produto das fichas…": [
+    "Another product from the recipes…",
+    "Otro producto de las fichas…"
+  ],
+  "Adicionar produto": [
+    "Add product",
+    "Añadir producto"
+  ],
+  "Ainda não há produtos nas fichas técnicas.": [
+    "There are no products in the recipes yet.",
+    "Aún no hay productos en las fichas técnicas."
+  ],
   "Guardar stock": [
     "Save stock",
     "Guardar existencias"

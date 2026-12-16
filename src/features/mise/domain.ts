@@ -404,6 +404,21 @@ export function shopping(data: Data, start: string, end: string) {
     warnings,
   };
 }
+/** Every product used in the recipes, in the same product/unit pairs the shopping list uses (water skipped). */
+export function recipeProducts(data: Pick<Data, "recipes">): ShoppingRow[] {
+  const map = new Map<string, ShoppingRow>();
+  for (const recipe of data.recipes ?? []) {
+    for (const stored of recipe.ingredients) {
+      const ingredient = normalizeIngredient(stored);
+      const product = ingredient.product.trim();
+      if (!product || isWater(product) || !standardIngredientUnit(ingredient)) continue;
+      const unit = ingredient.unit === "g" ? "kg" : ingredient.unit === "ml" ? "L" : ingredient.unit;
+      const key = `${productKey(product)}|${unit}`;
+      if (!map.has(key)) map.set(key, { product, unit, amount: 0 });
+    }
+  }
+  return [...map.values()].sort((x, y) => x.product.localeCompare(y.product, "pt-PT"));
+}
 function unionById<T extends { id: string }>(base: T[] = [], extra: T[] = []) {
   const ids = new Set(base.map((x) => x.id));
   return [...base, ...extra.filter((x) => !ids.has(x.id))];

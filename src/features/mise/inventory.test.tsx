@@ -5,7 +5,7 @@ import { StockDialog } from "./inventory";
 import type { Data } from "./domain";
 
 const mocks = vi.hoisted(() => ({ save: vi.fn(async (_update: (d: Data) => Data) => true) }));
-vi.mock("./store", () => ({ useMise: () => ({ data: { products: { azeite: { unit: "ml", packUnit: "garrafa", pack: "750", minUse: "", fraction: false } } }, save: mocks.save }) }));
+vi.mock("./store", () => ({ useMise: () => ({ data: { recipes: [{ id: "r", name: "Bolo", category: "", yield: "10", instructions: "", notes: "", attachments: [], ingredients: [{ id: "1", product: "Farinha", quantity: "500", unit: "g" }, { id: "2", product: "Água", quantity: "1", unit: "L" }, { id: "3", product: "Azeite", quantity: "1", unit: "L" }] }], products: { azeite: { unit: "ml", packUnit: "garrafa", pack: "750", minUse: "", fraction: false } } }, save: mocks.save }) }));
 vi.mock("./shared", () => ({ Modal: ({ open, children }: { open: boolean; children: ReactNode }) => open ? children : null, Shell: () => null, PageHeading: () => null, Empty: () => null }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
@@ -32,4 +32,25 @@ it("guarda apenas a quantidade introduzida e limpa os campos ao reabrir", async 
   view.rerender(<StockDialog open={false} onClose={onClose} rows={rows} />);
   view.rerender(<StockDialog open onClose={onClose} rows={rows} />);
   expect(screen.getByLabelText("Stock de Azeite")).toHaveValue("");
+});
+
+it("sem tarefas na semana, deixa acrescentar um produto das fichas e guarda a entrada", async () => {
+  const onClose = vi.fn();
+  render(<StockDialog open onClose={onClose} rows={[]} />);
+  const picker = screen.getByLabelText("Outro produto das fichas");
+  expect(screen.queryByRole("option", { name: /Água/ })).toBeNull();
+  fireEvent.change(picker, { target: { value: "farinha|kg" } });
+  fireEvent.click(screen.getByRole("button", { name: "Adicionar produto" }));
+  fireEvent.change(screen.getByLabelText("Stock de Farinha"), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("button", { name: "Guardar stock" }));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+  const update = mocks.save.mock.calls[0]?.[0];
+  if (!update) throw new Error("Stock não guardado");
+  expect(update({ recipes: [], tasks: [], productions: [], people: {} }).movements).toMatchObject([{ product: "Farinha", kind: "entry", qty: 3, unit: "kg" }]);
+});
+
+it("não repete na escolha um produto que já está na lista da semana", () => {
+  render(<StockDialog open onClose={vi.fn()} rows={[{ product: "Azeite", amount: 1.5, unit: "L" }]} />);
+  expect(screen.queryByRole("option", { name: /Azeite/ })).toBeNull();
+  expect(screen.getByRole("option", { name: /Farinha/ })).toBeInTheDocument();
 });

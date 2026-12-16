@@ -5,17 +5,17 @@ import { Link } from "@tanstack/react-router";
 import { Boxes, ArrowRight, Eraser, PackagePlus, CircleMinus, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
-import { decimal, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, purchaseContent, productKey, recipeUnitLabel, convertMeasure, shopping, monday, addDays, purchaseInNeedUnit, type ShoppingRow } from "./domain";
+import { decimal, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, purchaseContent, productKey, recipeUnitLabel, convertMeasure, shopping, monday, addDays, purchaseInNeedUnit, recipeProducts, type ShoppingRow } from "./domain";
 import { balances, clearMovements, movement, toStockUnit, type StockBalance, type StockMovement } from "./movements";
 import { Shell, PageHeading, Empty, Modal, Field } from "./shared";
 import { purchaseDisplay } from "./purchase-display";
 import { withResponsible, splitResponsible, loadLastResponsible, rememberResponsible } from "./responsible";
 
-/** Introduzir stock a partir da lista de compras da semana: cada produto recebe a quantidade recebida. */
+/** Introduzir stock: a lista de compras da semana, mais qualquer outro produto das fichas acrescentado à mão. */
 export function StockDialog({
   open,
   onClose,
-  rows,
+  rows: weekRows,
 }: {
   open: boolean;
   onClose: () => void;
@@ -27,11 +27,29 @@ export function StockDialog({
   const [units, setUnits] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [extra, setExtra] = useState<ShoppingRow[]>([]);
+  const [pick, setPick] = useState("");
+  const rowKey = (r: ShoppingRow) => `${productKey(r.product)}|${r.unit}`;
+  const rows = [...weekRows, ...extra];
+  const listed = new Set(rows.map(rowKey));
+  const others = recipeProducts(data).filter((r) => !listed.has(rowKey(r)));
+  function addProduct() {
+    const row = others.find((r) => rowKey(r) === pick);
+    if (!row) return;
+    const k = `${row.product}|${row.unit}`;
+    setUnits((u) => ({ ...u, [k]: stockInPurchaseUnit(1, row.unit, data.products?.[productKey(row.product)]) ? "purchase" : row.unit }));
+    setValues((v) => ({ ...v, [k]: "" }));
+    setExtra((list) => [...list, row]);
+    setPick("");
+    setError("");
+  }
   useEffect(() => {
     if (open) {
       setError("");
+      setExtra([]);
+      setPick("");
       const nextUnits: Record<string, string> = {};
-      setValues(Object.fromEntries(rows.map((r) => {
+      setValues(Object.fromEntries(weekRows.map((r) => {
         const rule = data.products?.[productKey(r.product)];
         const purchase = stockInPurchaseUnit(r.amount, r.unit, rule);
         const k = `${r.product}|${r.unit}`;
@@ -71,7 +89,8 @@ export function StockDialog({
       title={tr("Introduzir stock")}
       description={tr("Indique a quantidade recebida de cada produto. Deixe em branco o que não chegou.")}
     >
-      {rows.length ? (
+      {!weekRows.length && <p className="hint">{tr("A lista de compras desta semana está vazia.")}</p>}
+      {rows.length || others.length ? (
         <div className="stock-form">
           {rows.map((r) => {
             const k = `${r.product}|${r.unit}`;
@@ -102,6 +121,15 @@ export function StockDialog({
               </div>
             );
           })}
+          {others.length > 0 && (
+            <div className="stock-add">
+              <select aria-label={tr("Outro produto das fichas")} value={pick} onChange={(e) => setPick(e.target.value)}>
+                <option value="">{tr("Outro produto das fichas…")}</option>
+                {others.map((r) => <option key={rowKey(r)} value={rowKey(r)}>{r.product} ({tr(recipeUnitLabel(r.unit))})</option>)}
+              </select>
+              <Button variant="outline" disabled={!pick} onClick={addProduct}><PackagePlus />{tr("Adicionar produto")}</Button>
+            </div>
+          )}
           {error && <p className="warning" role="alert">{error}</p>}
           <div className="form-actions">
             <Button variant="outline" onClick={onClose}>{tr("Cancelar")}</Button>
@@ -109,7 +137,7 @@ export function StockDialog({
           </div>
         </div>
       ) : (
-        <p className="hint">{tr("A lista de compras desta semana está vazia.")}</p>
+        <p className="hint">{tr("Ainda não há produtos nas fichas técnicas.")}</p>
       )}
     </Modal>
   );
