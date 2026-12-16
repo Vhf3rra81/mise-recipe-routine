@@ -48,7 +48,7 @@ use the editor.
 - Installed mode hides per-field mics (html.mise-installed); one VoiceCommandButton in the tabs parses commands (`voice-command.ts`) and fills fields by visible label, no confirmation dialog.
 - The task editor uses Modal keepTabs (non-modal, above the installed tab bar) and keeps its draft in sessionStorage across tabs.
 - Kitchen groups have one owner and one membership per user; entity RLS targets `my_kitchen_owner()` and queued batches verify their destination; polling runs every 30s and on focus, sharing one kitchen without copies.
-- Verify every change in all app versions before reporting it done: desktop, phone browser and the installed app (simulate installation with `navigator.standalone` so the shell really renders installed mode); this catches layouts that only break in one version.
+- Verify every change in desktop, phone browser and installed app (simulate with `navigator.standalone`) before reporting it done.
 - Stock is the sum of append-only `stock_movements` (synced as an insert-only entity through the same CAS batches, deterministic ids for the one-off legacy migration); task completion appends consumption and reopening its inverse, so history is never rewritten.
 - Product rules in `Data.products` retain legacy fields; optional `packContent` overrides automatic content after editing, including explicit blanks. Shared conversion drives costs, purchases and stock; receipts store physical snapshots so later packaging edits cannot change received stock.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
