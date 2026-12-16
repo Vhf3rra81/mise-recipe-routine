@@ -1,6 +1,6 @@
 import { useTranslation } from "./use-language";
 import { getLanguage } from "./language";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Boxes, ArrowRight, Eraser, PackagePlus, CircleMinus, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,13 +36,22 @@ export function StockDialog({
   const others = recipeProducts(data).filter((r) => !listed.has(rowKey(r)));
   const searchKey = (text: string) => productKey(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const matches = others.filter((r) => searchKey(r.product).includes(searchKey(search)));
-  function addProduct() {
-    const row = others.find((r) => rowKey(r) === pick);
+  const form = useRef<HTMLDivElement>(null);
+  const [focusKey, setFocusKey] = useState("");
+  useEffect(() => {
+    if (!focusKey) return;
+    form.current?.querySelector<HTMLInputElement>(`input[data-stock-key="${CSS.escape(focusKey)}"]`)?.focus();
+    setFocusKey("");
+  }, [focusKey]);
+  /** Adds the chosen product as a row and moves to its quantity, so one tap on a suggestion is enough. */
+  function addProduct(chosen?: ShoppingRow) {
+    const row = chosen ?? others.find((r) => rowKey(r) === pick);
     if (!row) return;
     const k = `${row.product}|${row.unit}`;
     setUnits((u) => ({ ...u, [k]: stockInPurchaseUnit(1, row.unit, data.products?.[productKey(row.product)]) ? "purchase" : row.unit }));
     setValues((v) => ({ ...v, [k]: "" }));
     setExtra((list) => [...list, row]);
+    setFocusKey(k);
     setPick("");
     setSearch("");
     setError("");
@@ -81,6 +90,8 @@ export function StockDialog({
       return [movement(r.product, "entry", stock.qty, stock.unit)];
     });
     if (invalid) { setError(tr("Indique uma quantidade válida e a conversão da compra.")); return; }
+    // A product chosen or typed without a quantity is an unfinished entry, never a silent close.
+    if (!entries.length && (extra.length || search.trim())) { setError(tr("Escolha o produto e indique a quantidade antes de guardar.")); return; }
     if (!entries.length) return onClose();
     setBusy(true);
     const ok = await save((d) => ({ ...d, movements: [...(d.movements ?? []), ...entries] }));
@@ -96,7 +107,7 @@ export function StockDialog({
     >
       {!weekRows.length && <p className="hint">{tr("A lista de compras desta semana está vazia.")}</p>}
       {rows.length || others.length ? (
-        <div className="stock-form">
+        <div className="stock-form" ref={form}>
           {rows.map((r) => {
             const k = `${r.product}|${r.unit}`;
             return (
@@ -104,6 +115,7 @@ export function StockDialog({
                 <span>{r.product}</span>
                 <input
                   inputMode="decimal"
+                  data-stock-key={k}
                   aria-label={tr("Stock de {0}", [r.product])}
                   value={values[k] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
@@ -133,10 +145,16 @@ export function StockDialog({
                 setSearch(text);
                 const exact = others.filter((r) => searchKey(r.product) === searchKey(text));
                 setPick(exact.length === 1 && exact[0] ? rowKey(exact[0]) : "");
+                setError("");
+              }} onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                e.preventDefault();
+                const only = matches.length === 1 ? matches[0] : undefined;
+                addProduct(others.find((r) => rowKey(r) === pick) ?? (search.trim() ? only : undefined));
               }} />
-              <Button variant="outline" disabled={!pick} onClick={addProduct}><PackagePlus />{tr("Adicionar produto")}</Button>
+              <Button variant="outline" disabled={!pick} onClick={() => addProduct()}><PackagePlus />{tr("Adicionar produto")}</Button>
               <div className="stock-suggestions" role="group" aria-label={tr("Produtos encontrados")}>
-                {matches.map((r) => <Button key={rowKey(r)} variant={pick === rowKey(r) ? "secondary" : "outline"} aria-pressed={pick === rowKey(r)} onClick={() => { setPick(rowKey(r)); setSearch(r.product); }}>{r.product} ({tr(recipeUnitLabel(r.unit))})</Button>)}
+                {matches.map((r) => <Button key={rowKey(r)} variant={pick === rowKey(r) ? "secondary" : "outline"} aria-pressed={pick === rowKey(r)} onClick={() => addProduct(r)}>{r.product} ({tr(recipeUnitLabel(r.unit))})</Button>)}
                 {!matches.length && <p className="hint" role="status">{tr("Não há produtos correspondentes nas fichas técnicas.")}</p>}
               </div>
             </div>

@@ -63,9 +63,31 @@ it("filtra ao escrever e só permite adicionar um produto identificado", () => {
   expect(screen.getByRole("button", { name: "Farinha (Kg)" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Azeite/ })).toBeNull();
   expect(add).toBeDisabled();
-  fireEvent.click(screen.getByRole("button", { name: "Farinha (Kg)" }));
-  expect(add).toBeEnabled();
   fireEvent.change(picker, { target: { value: "Produto inexistente" } });
   expect(add).toBeDisabled();
   expect(screen.getByRole("status")).toHaveTextContent("Não há produtos correspondentes");
+});
+
+it("um toque na sugestão acrescenta o produto e deixa escrever a quantidade", async () => {
+  render(<StockDialog open onClose={vi.fn()} rows={[]} />);
+  fireEvent.change(screen.getByLabelText("Outro produto das fichas"), { target: { value: "far" } });
+  fireEvent.click(screen.getByRole("button", { name: "Farinha (Kg)" }));
+  const field = screen.getByLabelText("Stock de Farinha");
+  await waitFor(() => expect(field).toHaveFocus());
+  fireEvent.change(field, { target: { value: "2" } });
+  fireEvent.click(screen.getByRole("button", { name: "Guardar stock" }));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+});
+
+it("não fecha em silêncio quando o produto foi escolhido ou escrito sem quantidade", async () => {
+  const onClose = vi.fn();
+  render(<StockDialog open onClose={onClose} rows={[]} />);
+  fireEvent.change(screen.getByLabelText("Outro produto das fichas"), { target: { value: "far" } });
+  fireEvent.click(screen.getByRole("button", { name: "Guardar stock" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Escolha o produto e indique a quantidade antes de guardar.");
+  fireEvent.click(screen.getByRole("button", { name: "Farinha (Kg)" }));
+  fireEvent.click(screen.getByRole("button", { name: "Guardar stock" }));
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  expect(onClose).not.toHaveBeenCalled();
+  expect(mocks.save).not.toHaveBeenCalled();
 });
