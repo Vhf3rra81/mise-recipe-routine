@@ -1,4 +1,4 @@
-import { emptyData, type Data, type Ingredient, type Recipe } from './domain';
+import { emptyData, creatorProfiles, type Data, type Ingredient, type Recipe } from './domain';
 
 export const entityTables = ['recipes', 'recipe_ingredients', 'tasks', 'products', 'day_plans', 'stock_entries', 'productions', 'stock_movements', 'purchase_invoices', 'purchase_cycles'] as const;
 export type EntityTable = typeof entityTables[number];
@@ -43,6 +43,7 @@ export function hydrate(rows: Snapshot): Data {
           category: String(recipe['category'] ?? ''), yield: String(recipe['yield'] ?? ''),
           instructions: String(recipe['instructions'] ?? ''), notes: String(recipe['notes'] ?? ''),
           attachments: (recipe['attachments'] ?? []) as Recipe['attachments'], ingredients: [],
+          ...(recipe['section'] ? { section: String(recipe['section']) } : {}),
         });
         break;
       }
@@ -115,4 +116,12 @@ export function rebase(batch: PendingBatch, rows: Snapshot): PendingBatch {
     op.removed.forEach(field => delete value[field]);
     return { ...op, version: row?.version ?? 0, value };
   }) };
+}
+
+/** Mirrors the server rules: full accounts write anything; the Sous-Chef and the Chef de Pâtisserie add, edit and delete tasks and recipes, the latter only in its own section; other sections only read. */
+export function profileAllows(section: string | null, operations: Operation[]): boolean {
+  if (!section) return true;
+  if (!creatorProfiles.includes(section)) return false;
+  return operations.every(op => (op.table === 'tasks' || op.table === 'recipes' || op.table === 'recipe_ingredients')
+    && (section !== 'Patisserie' || op.table === 'recipe_ingredients' || op.value['section'] === 'Patisserie'));
 }

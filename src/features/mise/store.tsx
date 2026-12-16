@@ -2,12 +2,12 @@ import { useTranslation } from './use-language';
 import { t as translateText } from './language';
 import { useAuth } from './auth';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { emptyData, sectionView, type Data } from './domain';
+import { emptyData, sectionView, stampSection, creatorProfiles, type Data } from './domain';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { getChanges, sendOperations } from './sync-api';
-import { applyRows, resyncRows, diff, hydrate, project, rebase, rowKey, type Snapshot, type SyncState } from './sync-model';
+import { applyRows, resyncRows, diff, hydrate, project, profileAllows, rebase, rowKey, type Snapshot, type SyncState } from './sync-model';
 import { openSyncDB, readSync, writeSync } from './sync-db';
 import { migrationMovements, needsMovementMigration } from './movements';
 import { today } from './domain';
@@ -169,8 +169,9 @@ export function MiseProvider({ children }: { children: ReactNode }) {
         setError(tr('Entre novamente para guardar alterações.'));
         return false;
       }
-      const operations = diff(original,update(hydrate(original)));
+      const operations = diff(original,stampSection(hydrate(original),update(hydrate(original)),sectionRef.current));
       if (!operations.length) return true;
+      if (!profileAllows(sectionRef.current,operations)) { setNotice(tr(creatorProfiles.includes(sectionRef.current ?? '') ? 'Este perfil só pode gerir as tarefas e fichas técnicas ao seu alcance.' : 'Este perfil só pode consultar.')); return false; }
       const batch = { id: crypto.randomUUID(), operations };
       await publish(uid,{ ...state.current, pending: [...state.current.pending,batch] },files);
       try {
@@ -188,7 +189,7 @@ export function MiseProvider({ children }: { children: ReactNode }) {
   const migrated = useRef<string | null>(null);
   useEffect(() => {
     // One-off conversion of the legacy stock into entry movements (deterministic ids keep it idempotent).
-    if (!userId || !ready || loadedFor !== userId || migrated.current === userId || !auth.canWrite() || !needsMovementMigration(data)) return;
+    if (!userId || !ready || loadedFor !== userId || migrated.current === userId || auth.section || !auth.canWrite() || !needsMovementMigration(data)) return;
     migrated.current = userId;
     void save(d => needsMovementMigration(d) ? { ...d, movements: migrationMovements(d, today()) } : d);
   }, [data, ready, loadedFor, userId]); // eslint-disable-line react-hooks/exhaustive-deps

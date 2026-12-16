@@ -155,6 +155,20 @@
       "when": 1797448492315,
       "tag": "0021_invoice_identity_uniqueness",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797463431999,
+      "tag": "0022_kitchen_hierarchy_and_expiring_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797463663829,
+      "tag": "0023_creators_edit_own_tasks_and_recipes",
+      "breakpoints": true
     }
   ]
 }

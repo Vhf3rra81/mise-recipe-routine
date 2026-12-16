@@ -39,14 +39,14 @@ use the editor.
 - Preserve recipe utilization amounts and units; aggregate compatible measures only for calculations through shared pure conversion helpers, and require an explicit per-product equivalence across count and mass/volume to prevent invented quantities.
 
 - Accounts use Lovable Cloud email/password auth; the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
-- Home-screen installability is manifest-only (`public/manifest.webmanifest` plus PNG icons under `public/icons`, linked from the root route head), with no service worker or offline caching; this keeps the local mode intact and avoids stale-cache failures.
-- The landing install icon uses the browser's install prompt when available and otherwise opens platform-specific home-screen instructions; this keeps installation accessible without pretending previews can install.
-- Content fields share browser speech recognition through Field and VoiceInput with an explicit opt-out for new recipes; this keeps dictation consistent elsewhere without bypassing validation or local write permissions.
+- Installability is manifest-only (`public/manifest.webmanifest`, icons in `public/icons`), no service worker; avoids stale caches.
+- The landing install icon uses the browser install prompt, else platform home-screen instructions.
+- Content fields share speech recognition via Field/VoiceInput, with opt-out for new recipes; validation and write permissions still apply.
 - Admin rights live in `public.user_roles`; RPCs/`has_role` check the JWT password-auth time and AuthProvider gates UI and queued writes by that deadline, so refresh or storage cannot extend admin access.
 - Bottom tabs use mobile CSS in browsers and a hydrated display-mode/iOS class when installed; desktop browsers retain a sidebar.
 
-- In installed mode, per-field mics are hidden (html.mise-installed) and one central VoiceCommandButton in the bottom tabs parses commands via the pure voice-command.ts and fills fields by their visible label immediately, navigating without a confirmation dialog and reporting unclear pages or fields in a status note; this keeps one voice entry point without per-page wiring.
-- The task editor dialog uses Modal keepTabs (non-modal, ignores outside taps, sits above the installed tab bar) and keeps its draft in sessionStorage; this lets users switch tabs without losing the draft.
+- Installed mode hides per-field mics (html.mise-installed); one VoiceCommandButton in the tabs parses commands (`voice-command.ts`) and fills fields by visible label, no confirmation dialog.
+- The task editor uses Modal keepTabs (non-modal, above the installed tab bar) and keeps its draft in sessionStorage across tabs.
 - Kitchen groups have one owner and one membership per user; entity RLS targets `my_kitchen_owner()` and queued batches verify their destination; polling runs every 30s and on focus, sharing one kitchen without copies.
 - Verify every change in all app versions before reporting it done: desktop, phone browser and the installed app (simulate installation with `navigator.standalone` so the shell really renders installed mode); this catches layouts that only break in one version.
 - Stock is the sum of append-only `stock_movements` (synced as an insert-only entity through the same CAS batches, deterministic ids for the one-off legacy migration); task completion appends consumption and reopening its inverse, so history is never rewritten.
@@ -54,12 +54,13 @@ use the editor.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
 - Device locale is read after hydration; translate only UI text, never stored values or user content.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.
-- Username/section logins resolve emails server-side; section login has no group code, one matching member only; ≤3 checks; managers use usernames.
+- Username/section logins resolve emails server-side; section login has no group code, one matching member only; ≤3 checks; the Sous-Chef uses a username.
 - Logins limited via server-only `login_attempts` (hashed; rules `login-limit.ts`; atomic `record_login_failure`; strikes reset 24h; account block only for IPs with recent failures; IP = `cf-connecting-ip` only); generic failure.
-- Completion/reopen consumption movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`, cycle = next completion/reopen number of the task), so two devices acting on the same data produce the same rows and `ON CONFLICT DO NOTHING` drops the duplicate instead of consuming twice.
+- Completion/reopen movements use deterministic ids (`c:<taskId>:<cycle>:<productKey>|<unit>`), so two devices produce the same rows and `ON CONFLICT DO NOTHING` drops duplicates.
 - The landing lists all six areas (Plano, Tarefas, Fichas, Mise-en-place, Compras, Stock); the unused file import module was removed because recipes are created only through "Nova ficha".
 
-- Section logins are read-only and server-filtered (restrictive RLS, `my_section()`, `section_recipe_keys()`: own tasks/recipes, allergen-only products, no costs/plans/backups/DELETE, Compras/Stock hidden); full resync every 3 min; managers keep full access.
+- Profiles: restrictive RLS on `my_section()`; brigade reads own tasks/linked recipes; `creatorProfiles` write tasks/recipes in reach, never products/plans/stock; `profileAllows` mirrors RLS so refused batches never queue; only `profileLabel` renames.
+- Team passwords expire (`access_expires_at`): `my_kitchen_owner()` returns NULL and both logins refuse.
 - Waste/count «Responsável» in `note` (`responsible.ts`), informative.
 - Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
 - Owner removing a member rotates the group code; only admin owners issue section accounts.

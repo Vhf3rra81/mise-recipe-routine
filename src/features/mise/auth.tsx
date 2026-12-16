@@ -12,12 +12,13 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { adminSessionActive } from "./admin-session";
-import { sections } from "./domain";
+import { sections, creatorProfiles } from "./domain";
 import { signInWithUsername } from "./username.functions";
 import { signInWithSection } from "./section-sign-in.functions";
 import { isEmailLogin } from "./username";
 
 const TRIAL_KEY = "mise-trial";
+const EXPIRED = "A palavra-passe deste perfil expirou. Peça uma nova ao administrador.";
 type Auth = {
   ready: boolean;
   user: User | null;
@@ -117,6 +118,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       let nextSection: string | null = null;
       if (nextUser) {
+        // Team passwords last a limited time; the server denies an expired profile, so end its session here.
+        const { data: member } = await supabase.from("kitchen_members").select("access_expires_at").eq("user_id", nextUser.id).maybeSingle();
+        if (member?.access_expires_at && Date.parse(member.access_expires_at) <= Date.now()) {
+          if (version !== generation.current) return;
+          generation.current += 1;
+          access.current = { user: null, admin: false, deadline: null };
+          setUser(null); setAdmin(false); setDeadline(null);
+          setSessionMessage(tr(EXPIRED));
+          void supabase.auth.signOut({ scope: "local" });
+          setReady(true);
+          return;
+        }
+      }
+      if (nextUser) {
         const { data: s, error: sectionError } = await supabase.rpc("my_section");
         if (sectionError) throw sectionError;
         nextSection = (s as string | null) || null;
@@ -199,7 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     section: user ? section : null,
     canWrite() {
       const current = access.current;
-      return !!current.user && !sectionRef.current && (!current.admin || adminSessionActive(current.deadline));
+      return !!current.user && (!sectionRef.current || creatorProfiles.includes(sectionRef.current)) && (!current.admin || adminSessionActive(current.deadline));
     },
     startTrial() {
       window.sessionStorage.setItem(TRIAL_KEY, "1");
@@ -212,6 +227,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         try {
           const r = await signInWithUsername({ data: { username: email.trim(), password } });
+          if (!r.ok && r.expired) return tr(EXPIRED);
           if (!r.ok) error = { message: r.retryLater ? "retry later" : "invalid login" };
           else ({ error } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token }));
         } catch { error = { message: "invalid login" }; }
@@ -225,6 +241,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signInSection(section, password) {
       try {
         const result = await signInWithSection({ data: { section, password } });
+        if (!result.ok && result.expired) return tr(EXPIRED);
         if (!result.ok) return tr(result.retryLater ? "Tente novamente dentro de alguns minutos." : "Secção ou palavra-passe incorretas.");
         const { error } = await supabase.auth.setSession({ access_token: result.access_token, refresh_token: result.refresh_token });
         if (error) return tr("Secção ou palavra-passe incorretas.");
@@ -268,6 +285,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+/** Restricted profile of this login; null for full access or outside a session provider. */
+export function useAuthSection() {
+  const c = useContext(Ctx);
+  return c?.user ? c.section : null;
 }
 export function useAuth() {
   const c = useContext(Ctx);

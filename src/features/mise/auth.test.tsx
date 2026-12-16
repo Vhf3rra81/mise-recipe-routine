@@ -24,6 +24,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     from: () => ({
       select: () => ({
         eq: () => ({
+          maybeSingle: async () => ({ data: null, error: null }),
           eq: () => ({
             maybeSingle: async () => ({ data: cloud.role ? { role: "admin" } : null, error: null }),
           }),

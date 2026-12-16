@@ -97,6 +97,7 @@ export type Database = {
       }
       kitchen_members: {
         Row: {
+          access_expires_at: string | null
           email: string
           group_id: string
           joined_at: string
@@ -104,12 +105,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          access_expires_at?: string | null
           email?: string
           group_id: string
           joined_at?: string
           user_id: string
         }
         Update: {
+          access_expires_at?: string | null
           email?: string
           group_id?: string
           joined_at?: string
@@ -128,6 +131,7 @@ export type Database = {
       kitchen_sync_receipts: {
         Row: {
           created_at: string
+          created_by: string | null
           id: string
           kitchen_owner: string
           result: NonNullable<Json>
@@ -135,12 +139,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          created_by?: string | null
           id: string
           kitchen_owner?: string
           result?: NonNullable<Json>
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           id?: string
           kitchen_owner?: string
           result?: NonNullable<Json>
@@ -597,6 +603,10 @@ export type Database = {
           _window_ms: number
         }
         Returns: string
+      }
+      section_own_recipe_keys: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       section_product_allergens: {
         Args: { _owner: string; _since: string }

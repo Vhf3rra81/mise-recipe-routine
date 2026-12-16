@@ -1,4 +1,5 @@
 # Mise
+- [x] Organograma: Admin no topo (Chefe Executivo eliminado); Sous-Chef vê tudo e gere tarefas e fichas; Chef de Pâtisserie gere só a Pastelaria; Entremetier, Saucier, Garde-manger e Staff só consultam; palavras-passe de perfil válidas 7 dias. 203 testes e ensaio com equipa de teste (entrada, visibilidade, criação, alteração, recusa e palavra-passe caducada) em computador, navegador móvel e instalada simulada. Por ensaiar no ecrã: apagar pelos dois chefes e fecho da sessão já aberta ao caducar.
 - [x] Stock: catálogo das fichas, saldos e PDF direto; Compras: faturas com custos e entradas, impressão de consumo e reset com histórico; 194 testes e ensaios com conta temporária em computador, navegador móvel e instalada simulada.
 - [x] Pesquisa por texto em «Introduzir stock»: seleção e gravação verificadas em computador, navegador móvel e app instalada simulada; Compras e Inventário usam a mesma janela.
 - [x] Página inicial móvel compactada sem retirar conteúdo: menos 334–360 px de altura; seis áreas e formulários verificados em computador, navegador móvel e app instalada simulada; computador inalterado.

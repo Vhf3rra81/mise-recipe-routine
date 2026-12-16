@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { teamProfiles, managerProfiles } from "./domain";
-import { generatePassword, sectionEmail } from "./section-accounts";
+import { accessExpiry, generatePassword, sectionEmail } from "./section-accounts";
 
 export const issueSectionAccounts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -17,14 +17,17 @@ export const issueSectionAccounts = createServerFn({ method: "POST" })
     if (!group) return { error: "Só a conta principal da equipa pode criar acessos.", accounts: [] };
     const { data: members } = await supabaseAdmin
       .from("kitchen_members").select("user_id, email").eq("group_id", group.id);
-    const accounts: { section: string; username: string; password: string }[] = [];
+    const accounts: { section: string; username: string; password: string; expires: string }[] = [];
     for (const section of data.section ? [data.section] : teamProfiles) {
       const password = generatePassword();
+      const expires = accessExpiry(Date.now());
       const email = sectionEmail(section, group.code);
       const existing = members?.find((m) => m.email === section);
       if (existing) {
         const { error } = await supabaseAdmin.auth.admin.updateUserById(existing.user_id, { password });
         if (error) { console.error("section reset", error.message); continue; }
+        const { error: expiryError } = await supabaseAdmin.from("kitchen_members").update({ access_expires_at: expires }).eq("group_id", group.id).eq("user_id", existing.user_id);
+        if (expiryError) { console.error("section expiry", expiryError.message); continue; }
       } else {
         const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
           email, password, email_confirm: true,
@@ -32,7 +35,7 @@ export const issueSectionAccounts = createServerFn({ method: "POST" })
         });
         if (error || !created.user) { console.error("section create", error?.message); continue; }
         const { error: memberError } = await supabaseAdmin
-          .from("kitchen_members").insert({ group_id: group.id, user_id: created.user.id, email: section });
+          .from("kitchen_members").insert({ group_id: group.id, user_id: created.user.id, email: section, access_expires_at: expires });
         if (memberError) { await supabaseAdmin.auth.admin.deleteUser(created.user.id); continue; }
       }
       let username: string = section;
@@ -51,7 +54,7 @@ export const issueSectionAccounts = createServerFn({ method: "POST" })
           }
         }
       }
-      accounts.push({ section, username, password });
+      accounts.push({ section, username, password, expires });
     }
     return { error: accounts.length ? "" : "Não foi possível criar os acessos.", accounts };
   });

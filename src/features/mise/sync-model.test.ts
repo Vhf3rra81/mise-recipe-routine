@@ -49,3 +49,11 @@ it('projects pending operations in order with sequential expected versions', () 
   expect(second.operations[0]?.version).toBe(2);
   expect(hydrate(project({...state,pending:[first,second]})).tasks[0]?.name).toBe('Segunda');
 });
+
+import { flatten as flattenAll, hydrate as hydrateAll } from "./sync-model";
+it("keeps a recipe's section through a save and reload", () => {
+  const recipe = { id: "r", name: "Tarte", category: "", yield: "", instructions: "", notes: "", attachments: [], ingredients: [], section: "Patisserie" };
+  const rows = Object.fromEntries(Object.entries(flattenAll({ recipes: [recipe], tasks: [], productions: [], people: {} } as never)).map(([k, r]) =>
+    [k, { table: r.table, id: "", kitchen_owner: "o", entity_key: r.key, version: 1, updated_at: "", deleted_at: null, payload: r.value }]));
+  expect(hydrateAll(rows).recipes[0]?.section).toBe("Patisserie");
+});

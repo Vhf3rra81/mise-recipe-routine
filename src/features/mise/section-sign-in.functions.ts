@@ -3,7 +3,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { sections } from "./domain";
 import { IP_RULE, ACCOUNT_RULE, MAX_SECTION_CHECKS } from "./login-limit";
-import { authenticateSection } from "./section-accounts";
+import { accessExpired, authenticateSection } from "./section-accounts";
 
 // Public credential exchange: membership identities never leave the server.
 export const signInWithSection = createServerFn({ method: "POST" })
@@ -13,7 +13,7 @@ export const signInWithSection = createServerFn({ method: "POST" })
   }).parse(input))
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
-    const failed = { ok: false as const, access_token: "", refresh_token: "", retryLater: false };
+    const failed = { ok: false as const, access_token: "", refresh_token: "", retryLater: false, expired: false };
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
     if (!url || !key) return failed;
@@ -45,9 +45,10 @@ export const signInWithSection = createServerFn({ method: "POST" })
       if (!session) return await fail();
       // Recheck membership after password verification, including concurrent removals.
       const { data: member, error: memberError } = await supabaseAdmin
-        .from("kitchen_members").select("user_id").eq("user_id", session.userId).eq("email", data.section).maybeSingle();
+        .from("kitchen_members").select("user_id, access_expires_at").eq("user_id", session.userId).eq("email", data.section).maybeSingle();
       if (memberError || !member) return await fail();
       await recordSuccess(supabaseAdmin, keys);
+      if (accessExpired(member.access_expires_at)) return { ...failed, expired: true };
       return { ok: true as const, access_token: session.access_token, refresh_token: session.refresh_token };
     } catch { return failed; }
   });

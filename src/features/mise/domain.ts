@@ -10,6 +10,8 @@ export type Recipe = {
   instructions: string;
   notes: string;
   attachments: Attachment[];
+  /** Section that owns the recipe; set when the Chef de Pâtisserie creates it. */
+  section?: string;
 };
 export type Task = {
   id: string;
@@ -25,15 +27,34 @@ export type Task = {
   completed?: boolean;
 };
 export const sections = ["Garde-manger", "Entremetier", "Saucier", "Patisserie", "Staff"] as const;
-/** Team logins: restricted kitchen sections plus the two management profiles with full access. */
-export const managerProfiles = ["Chefe Executivo", "Sous-Chef"] as const;
+/** Team logins issued by the admin, who heads the kitchen. The Sous-Chef signs in by username; the rest by section. */
+export const managerProfiles = ["Sous-Chef"] as const;
 export const teamProfiles = [...managerProfiles, ...sections] as const;
-/** A section sees only tasks assigned to it and the recipes those tasks use. */
+/** Days a generated team password stays valid. */
+export const ACCESS_DAYS = 7;
+/** Profiles that may add, edit and delete tasks and recipes: the Sous-Chef for every section, the Chef de Pâtisserie for its own. */
+export const creatorProfiles: readonly string[] = ["Sous-Chef", "Patisserie"];
+/** Stored names stay as they are; only the displayed profile name follows the kitchen chart. */
+export const profileLabel = (profile: string) => (profile === "Patisserie" ? "Chef de Pâtisserie" : profile);
+/** The Sous-Chef sees every task and recipe; a section sees its own tasks, the recipes they use and the recipes it created. */
 export function sectionView<D extends { tasks: Task[]; recipes: Recipe[] }>(data: D, section: string | null): D {
-  if (!section) return data;
+  if (!section || section === "Sous-Chef") return data;
   const tasks = data.tasks.filter((t) => (t.section ?? "Garde-manger") === section);
   const ids = new Set(tasks.map((t) => t.recipeId).filter(Boolean));
-  return { ...data, tasks, recipes: data.recipes.filter((r) => ids.has(r.id)) };
+  return { ...data, tasks, recipes: data.recipes.filter((r) => ids.has(r.id) || r.section === section) };
+}
+/** A profile never changes purchase rules, and what the Chef de Pâtisserie adds always belongs to its own section. */
+export function stampSection<D extends { tasks: Task[]; recipes: Recipe[]; products?: unknown }>(before: D, after: D, section: string | null): D {
+  if (!section) return after;
+  if (section !== "Patisserie") return { ...after, products: before.products };
+  const tasks = new Set(before.tasks.map((t) => t.id));
+  const recipes = new Set(before.recipes.map((r) => r.id));
+  return {
+    ...after,
+    products: before.products,
+    tasks: after.tasks.map((t) => (tasks.has(t.id) ? t : { ...t, section })),
+    recipes: after.recipes.map((r) => (recipes.has(r.id) ? r : { ...r, section })),
+  };
 }
 export type Production = {
   id: string;

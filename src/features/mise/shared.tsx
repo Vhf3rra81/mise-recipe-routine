@@ -43,7 +43,7 @@ import kitchen from "@/assets/kitchen.jpg";
 import tasksArt from "@/assets/tasks.jpg";
 import recipesArt from "@/assets/recipes.jpg";
 import shoppingArt from "@/assets/shopping.jpg";
-import { formatDate, today, teamProfiles as sectionNames } from "./domain";
+import { formatDate, today, teamProfiles as sectionNames, profileLabel, ACCESS_DAYS } from "./domain";
 import { useMise } from "./store";
 import { VoiceInput, type VoiceControlProps } from "./voice-input";
 import { VoiceCommandButton } from "./voice-command-button";
@@ -232,7 +232,7 @@ export function TeamButton() {
   );
 }
 type Group = { id: string; owner_id: string; name: string; code: string };
-type Member = { user_id: string; email: string };
+type Member = { user_id: string; email: string; access_expires_at?: string | null };
 function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const tr = useTranslation();
   const auth = useAuth();
@@ -243,7 +243,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState("");
   const issue = useServerFn(issueSectionAccounts);
-  const [issued, setIssued] = useState<{ section: string; username: string; password: string }[]>([]);
+  const [issued, setIssued] = useState<{ section: string; username: string; password: string; expires: string }[]>([]);
   const [issuing, setIssuing] = useState(false);
   const loginStatus = useServerFn(teamLoginStatus);
   const unlock = useServerFn(unlockTeamAccess);
@@ -266,7 +266,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     const { data } = await supabase.from("kitchen_groups").select("id, owner_id, name, code").maybeSingle();
     setGroup(data);
     if (data) {
-      const { data: m } = await supabase.from("kitchen_members").select("user_id, email").eq("group_id", data.id);
+      const { data: m } = await supabase.from("kitchen_members").select("user_id, email, access_expires_at").eq("group_id", data.id);
       setMembers(m ?? []);
     } else setMembers([]);
   }
@@ -339,7 +339,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
             <ul className="team-members">
               {members.map((m) => (
                 <li key={m.user_id}>
-                  <span>{m.email || tr("Membro")}</span>
+                  <span>{profileLabel(m.email) || tr("Membro")}{m.access_expires_at ? ` · ${Date.parse(m.access_expires_at) <= Date.now() ? tr("palavra-passe expirada") : tr("válida até {0}", [formatDate(m.access_expires_at.slice(0, 10))])}` : ""}</span>
                   {isOwner && (
                     <Button variant="ghost" size="icon" aria-label={tr("Remover {0}", [m.email])} onClick={() => setPending(m)}><X /></Button>
                   )}
@@ -352,6 +352,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
             <>
               <h3>{tr("Acessos das secções")}</h3>
               <p>{tr("Entram apenas com a secção e a palavra-passe gerada, sem código do grupo. A palavra-passe só é mostrada agora; pode gerar uma nova a qualquer momento.")}</p>
+              <p>{tr("Só o administrador gera estas palavras-passe. Cada uma é válida durante {0} dias; depois o perfil deixa de entrar até gerar uma nova.", [String(ACCESS_DAYS)])}</p>
               <Button disabled={issuing} onClick={() => void createAccess()}>{tr(issuing ? "Aguarde…" : "Criar ou renovar os acessos da equipa")}</Button>
               {failedLogins.length > 0 && (
                 <div role="status">
@@ -362,7 +363,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
               {issued.length > 0 && (
                 <ul className="team-members" aria-label={tr("Acessos gerados")}>
                   {issued.map((a) => (
-                    <li key={a.section}><span>{a.username}</span><strong className="team-code">{a.password}</strong></li>
+                    <li key={a.section}><span>{a.username === a.section ? profileLabel(a.section) : a.username} · {tr("válida até {0}", [formatDate(a.expires.slice(0, 10))])}</span><strong className="team-code">{a.password}</strong></li>
                   ))}
                 </ul>
               )}

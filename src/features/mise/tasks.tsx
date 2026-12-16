@@ -8,6 +8,7 @@ import { useMise } from "./store";
 import { today, formatDate, decimal, sections, taskIngredients, exactQuantity, recipeUnitLabel, withDailyPeople, type Task } from "./domain";
 import { Shell, PageHeading, Empty, Modal, Field, Actions, ConfirmDelete } from "./shared";
 import type { Snapshot } from "./sync-model";
+import { useAuthSection } from "./auth";
 const DRAFT_KEY = "mise-task-draft";
 function blank(date: string): Task {
   return {
@@ -26,6 +27,8 @@ function blank(date: string): Task {
 export function Tasks() {
   const tr = useTranslation();
   const { data, save, notify, capture, scope } = useMise();
+  // The Chef de Pâtisserie adds tasks only to its own section.
+  const ownSection = useAuthSection() === "Patisserie" ? "Patisserie" : null;
   const draftKey = `${DRAFT_KEY}:${scope ?? 'trial'}`;
   const draftBase = useRef<Snapshot | undefined>(undefined);
   const draftScope = useRef(draftKey);
@@ -287,10 +290,10 @@ export function Tasks() {
               </Field>
               <Field label={tr("Secção")}>
                 <select
-                  value={draft.section ?? "Garde-manger"}
+                  value={ownSection ?? draft.section ?? "Garde-manger"}
                   onChange={(e) => setDraft({ ...draft, section: e.target.value })}
                 >
-                  {sections.map((x) => (
+                  {(ownSection ? [ownSection] : sections).map((x) => (
                     <option key={x}>{x}</option>
                   ))}
                 </select>

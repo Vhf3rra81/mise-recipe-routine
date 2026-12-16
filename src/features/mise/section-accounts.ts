@@ -1,4 +1,4 @@
-import { teamProfiles } from "./domain";
+import { teamProfiles, ACCESS_DAYS } from "./domain";
 
 export type Section = (typeof teamProfiles)[number];
 export const sectionSlug = (section: string) =>
@@ -29,3 +29,7 @@ export async function authenticateSection(
   }
   return match;
 }
+/** A generated team password is valid for ACCESS_DAYS from the moment the admin issues it. */
+export const accessExpiry = (issuedAt: number) => new Date(issuedAt + ACCESS_DAYS * 86_400_000).toISOString();
+/** Accounts without an expiry (the admin and ordinary e-mail accounts) never expire. */
+export const accessExpired = (expiresAt: string | null | undefined, now = Date.now()) => !!expiresAt && Date.parse(expiresAt) <= now;

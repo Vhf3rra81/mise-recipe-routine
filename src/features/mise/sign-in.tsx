@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "./auth";
 import { VoiceInput } from "./voice-input";
-import { sections } from "./domain";
+import { sections, profileLabel } from "./domain";
 
 const schema = z.object({
   firstName: z.string().trim().max(40),
@@ -93,7 +93,7 @@ export function SignInPanel() {
       {mode === "seccao" ? (
         <>
           <label>{tr("Secção")}<select className="h-9 rounded-md border border-input bg-background px-3" value={section} onChange={(e) => { const value = sections.find((s) => s === e.target.value); if (value) setSection(value); }}>
-            {sections.map((s) => <option key={s}>{s}</option>)}
+            {sections.map((s) => <option key={s} value={s}>{profileLabel(s)}</option>)}
           </select></label>
         </>
       ) : (

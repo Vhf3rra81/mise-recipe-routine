@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Printer, BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise, openFile } from "./store";
-import { useAuth } from "./auth";
+import { useAuth, useAuthSection } from "./auth";
 import {
   decimal,
   normalizeIngredient,
@@ -129,6 +129,8 @@ export function RecipeEditor({
   const [base] = useState(() => capture?.());
   const [draft, setDraft] = useState(initial);
   const [rules, setRules] = useState(() => data.products ?? {});
+  // Purchase rules carry costs and suppliers: profiles never read them, so they do not edit them.
+  const profile = useAuthSection();
   const isNew = !data.recipes.some((recipe) => recipe.id === initial.id);
   const [ingredientRows, setIngredientRows] = useState(() =>
     initial.ingredients.length ? initial.ingredients.map(normalizeIngredient) : isNew ? [emptyIngredient()] : [],
@@ -252,14 +254,14 @@ export function RecipeEditor({
           <p className="warning">{tr("As linhas com quantidades não interpretáveis serão preservadas, mas não calculadas em Compras.")}</p>
         )}
         </section>
-        <section className={!isNew ? "recipe-editor-part" : undefined} aria-label={tr("Regras de compra por produto")}>
+        {!profile && <section className={!isNew ? "recipe-editor-part" : undefined} aria-label={tr("Regras de compra por produto")}>
         {!isNew && <h2 className="recipe-editor-part-title"><span>3</span>{tr("Regras de compra por produto")}</h2>}
         <ProductRules
           products={currentIngredients.map((i) => i.product)}
           rules={rules}
           onChange={setRules}
         />
-        </section>
+        </section>}
         <Field label={tr("Instruções de preparação")} voice={!isNew}>
           <textarea
             value={draft.instructions}
