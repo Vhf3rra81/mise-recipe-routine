@@ -49,7 +49,7 @@ import { VoiceInput, type VoiceControlProps } from "./voice-input";
 import { VoiceCommandButton } from "./voice-command-button";
 import { KitchenAssistant } from "./assistant";
 import { useServerFn } from "@tanstack/react-start";
-import { issueSectionAccounts, teamLoginStatus, unlockTeamAccess } from "./section-accounts.functions";
+import { issueSectionAccounts, listSectionAccounts, teamLoginStatus, unlockTeamAccess } from "./section-accounts.functions";
 import { usernamePattern } from "./username";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
@@ -244,19 +244,33 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [msg, setMsg] = useState("");
   const issue = useServerFn(issueSectionAccounts);
   const [issued, setIssued] = useState<{ section: string; username: string; password: string; expires: string }[]>([]);
+  const accessRequest = useRef(0);
   const [issuing, setIssuing] = useState(false);
+  const listAccess = useServerFn(listSectionAccounts);
   const loginStatus = useServerFn(teamLoginStatus);
   const unlock = useServerFn(unlockTeamAccess);
   const [failedLogins, setFailedLogins] = useState<{ label: string; blocked: boolean }[]>([]);
   async function loadLogins() { try { setFailedLogins((await loginStatus()).items); } catch { /* sem permissão */ } }
+  async function loadAccess() {
+    const request = ++accessRequest.current;
+    try {
+      const result = await listAccess();
+      if (request !== accessRequest.current) return;
+      setIssued(result.accounts);
+      if (result.error) setMsg(result.error);
+    } catch {
+      if (request === accessRequest.current) setIssued([]);
+    }
+  }
   async function unlockAccess() { try { await unlock(); setFailedLogins([]); setMsg("Acesso desbloqueado."); } catch { setMsg("Não foi possível desbloquear."); } }
   async function createAccess(section?: (typeof sectionNames)[number]) {
+    accessRequest.current += 1;
     setIssuing(true);
     try {
       const result = await issue({ data: { section } });
       setIssued(result.accounts);
       setMsg(result.error);
-      await load();
+      await Promise.all([load(), loadAccess()]);
     } catch { setMsg("Não foi possível criar os acessos."); }
     finally { setIssuing(false); }
   }
@@ -274,9 +288,10 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     if (!open || !uid) return;
     void load();
     void loadLogins();
-    // Mantém a lista de membros atualizada enquanto a janela está aberta.
-    const t = window.setInterval(() => void load(), 10000);
-    const refresh = () => void load();
+    void loadAccess();
+    // Mantém membros e acessos atualizados enquanto a janela está aberta.
+    const t = window.setInterval(() => { void load(); void loadAccess(); }, 10000);
+    const refresh = () => { void load(); void loadAccess(); };
     window.addEventListener("focus", refresh);
     return () => {
       window.clearInterval(t);
@@ -351,7 +366,7 @@ function TeamPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
           {isOwner && (
             <>
               <h3>{tr("Acessos das secções")}</h3>
-              <p>{tr("Entram apenas com a secção e a palavra-passe gerada, sem código do grupo. A palavra-passe só é mostrada agora; pode gerar uma nova a qualquer momento.")}</p>
+              <p>{tr("Entram apenas com a secção e a palavra-passe gerada, sem código do grupo. As palavras-passe ficam visíveis aqui durante os 7 dias de validade, mesmo depois de fechar sessão; pode gerar uma nova a qualquer momento.")}</p>
               <p>{tr("Só o administrador gera estas palavras-passe. Cada uma é válida durante {0} dias; depois o perfil deixa de entrar até gerar uma nova.", [String(ACCESS_DAYS)])}</p>
               <Button disabled={issuing} onClick={() => void createAccess()}>{tr(issuing ? "Aguarde…" : "Criar ou renovar os acessos da equipa")}</Button>
               {failedLogins.length > 0 && (

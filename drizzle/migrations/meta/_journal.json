@@ -169,6 +169,20 @@
       "when": 1797463663829,
       "tag": "0023_creators_edit_own_tasks_and_recipes",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797464386865,
+      "tag": "0024_persistent_team_access_credentials",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797464763873,
+      "tag": "0025_team_credential_account_identity",
+      "breakpoints": true
     }
   ]
 }

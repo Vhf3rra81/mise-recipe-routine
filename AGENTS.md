@@ -63,7 +63,7 @@ use the editor.
 - Team passwords expire (`access_expires_at`): `my_kitchen_owner()` returns NULL and both logins refuse.
 - Waste/count «Responsável» in `note` (`responsible.ts`), informative.
 - Section allergens: `mise_product_key` mirrors `productKey`; incremental sync includes products of changed visible ingredients/tasks; UI says «por confirmar» until confirmed, never a false «none».
-- Owner removing a member rotates the group code; only admin owners issue section accounts.
+- Member removal rotates the group code; only admin owners issue/read AES-GCM-encrypted team passwords until expiry.
 
 - Stock catalog and inventory PDFs derive from recipe products, while retaining historical ledger-only products; this avoids hiding past balances.
 - Invoices and consumption cycles use versioned kitchen entities in the same atomic batches as stock entries and product costs; this preserves kitchen scoping and conflict checks.

@@ -496,6 +496,51 @@ export type Database = {
         }
         Relationships: []
       }
+      team_access_credentials: {
+        Row: {
+          created_at: string
+          expires_at: string
+          group_id: string
+          id: string
+          password_ciphertext: string
+          section: string
+          updated_at: string
+          user_id: string | null
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          group_id: string
+          id?: string
+          password_ciphertext: string
+          section: string
+          updated_at?: string
+          user_id?: string | null
+          username: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          group_id?: string
+          id?: string
+          password_ciphertext?: string
+          section?: string
+          updated_at?: string
+          user_id?: string | null
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_access_credentials_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "kitchen_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
