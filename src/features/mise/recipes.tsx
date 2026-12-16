@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useMise, openFile } from "./store";
 import { useAuth, useAuthSection } from "./auth";
 import {
+  creatorProfiles,
   decimal,
   normalizeIngredient,
   recipeUnitLabel,
@@ -330,6 +331,8 @@ export function Recipes() {
   const [expanded, setExpanded] = useState("");
   const [remove, setRemove] = useState<Recipe | null>(null);
   const [tab, setTab] = useState("");
+  const profile = useAuthSection();
+  const canEdit = !profile || creatorProfiles.includes(profile);
   const printSheet = usePrintSheet();
   const input = useRef<HTMLInputElement>(null);
   const recipes = data.recipes.filter(
@@ -348,8 +351,8 @@ export function Recipes() {
         description={tr("As suas receitas, ingredientes e documentos. Sempre à mão.")}
         art="recipes"
       >
-        <Button onClick={() => setDraft(newRecipe())}>
-          <Plus />{tr("Nova ficha")}</Button>
+        {canEdit && <Button onClick={() => setDraft(newRecipe())}>
+          <Plus />{tr("Nova ficha")}</Button>}
       </PageHeading>
       <div className="recipe-tabs" role="tablist" aria-label={tr("Categorias")}>
         {["", ...RECIPE_CATEGORIES].map((c) => (
@@ -396,13 +399,13 @@ export function Recipes() {
                   </div>
                   <ChevronDown />
                 </Button>
-                <Actions edit={() => setDraft(r)} remove={() => { removeBase.current = capture?.(); setRemove(r); }} />
+                {canEdit && <Actions edit={() => setDraft(r)} remove={() => { removeBase.current = capture?.(); setRemove(r); }} />}
               </div>
               {expanded === r.id && (
                 <div className="item-detail">
                   <RecipeDetails recipe={r} />
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setDraft(r)}>{tr("Editar ficha")}</Button>
+                    {canEdit && <Button variant="outline" size="sm" onClick={() => setDraft(r)}>{tr("Editar ficha")}</Button>}
                     <Button variant="outline" size="sm" onClick={() => printSheet.print(<RecipeDetails recipe={r} printing />)}><Printer />{tr("Imprimir / PDF")}</Button>
                   </div>
                 </div>
@@ -413,17 +416,19 @@ export function Recipes() {
       ) : (
         <Empty
           icon={BookOpen}
-          title={search ? tr("Nenhuma ficha encontrada") : tr("O seu receituário começa aqui")}
+          title={search ? tr("Nenhuma ficha encontrada") : canEdit ? tr("O seu receituário começa aqui") : tr("Nenhuma ficha para consultar")}
           text={
             search
               ? tr("Experimente outro nome ou categoria.")
-              : tr("Crie uma ficha para registar uma receita da sua cozinha.")
+              : canEdit
+                ? tr("Crie uma ficha para registar uma receita da sua cozinha.")
+                : tr("As fichas do seu perfil aparecem aqui.")
           }
         />
       )}
-      {draft && <RecipeEditor initial={draft} onClose={() => setDraft(null)} />}
+      {draft && canEdit && <RecipeEditor initial={draft} onClose={() => setDraft(null)} />}
       <ConfirmDelete
-        open={!!remove}
+        open={!!remove && canEdit}
         onClose={() => setRemove(null)}
         text={tr("Eliminar “{0}”? Os anexos serão retirados da ficha.", [remove?.name])}
         onConfirm={() => {

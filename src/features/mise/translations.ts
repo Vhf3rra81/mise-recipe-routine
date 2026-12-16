@@ -118,6 +118,8 @@ export const translations: Record<string, readonly [string, string]> = {
   "Acesso desbloqueado.": ["Access unlocked.", "Acceso desbloqueado."],
   "Não foi possível desbloquear.": ["Could not unlock.", "No se pudo desbloquear."],
   "Este perfil só pode consultar.": ["This profile can only view.", "Este perfil solo puede consultar."],
+  "Nenhuma ficha para consultar": ["No recipe sheets to view", "Ninguna ficha para consultar"],
+  "As fichas do seu perfil aparecem aqui.": ["Your profile's recipe sheets appear here.", "Las fichas de tu perfil aparecen aquí."],
   "Este perfil só pode gerir as tarefas e fichas técnicas ao seu alcance.": ["This profile can only manage the tasks and recipe sheets within its reach.", "Este perfil solo puede gestionar las tareas y fichas técnicas a su alcance."],
   "A palavra-passe deste perfil expirou. Peça uma nova ao administrador.": ["This profile's password has expired. Ask the administrator for a new one.", "La contraseña de este perfil ha caducado. Pida una nueva al administrador."],
   "Só o administrador gera estas palavras-passe. Cada uma é válida durante {0} dias; depois o perfil deixa de entrar até gerar uma nova.": ["Only the administrator generates these passwords. Each is valid for {0} days; after that the profile cannot sign in until a new one is generated.", "Solo el administrador genera estas contraseñas. Cada una es válida durante {0} días; después el perfil no puede entrar hasta generar una nueva."],
