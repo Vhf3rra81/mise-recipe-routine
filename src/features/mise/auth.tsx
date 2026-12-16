@@ -64,6 +64,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState(false);
   const [section, setSection] = useState<string | null>(null);
   const sectionRef = useRef<string | null>(null);
+  /** When this profile's generated password stops being valid; null for accounts that never expire. */
+  const [expiry, setExpiry] = useState<number | null>(null);
+  const expiryRef = useRef<number | null>(null);
   const [deadline, setDeadline] = useState<number | null>(null);
   const [sessionMessage, setSessionMessage] = useState("");
   const [reauthEmail, setReauthEmail] = useState("");
@@ -120,7 +123,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (nextUser) {
         // Team passwords last a limited time; the server denies an expired profile, so end its session here.
         const { data: member } = await supabase.from("kitchen_members").select("access_expires_at").eq("user_id", nextUser.id).maybeSingle();
-        if (member?.access_expires_at && Date.parse(member.access_expires_at) <= Date.now()) {
+        const until = member?.access_expires_at ? Date.parse(member.access_expires_at) : null;
+        if (version === generation.current) { expiryRef.current = until; setExpiry(until); }
+        if (until !== null && until <= Date.now()) {
           if (version !== generation.current) return;
           generation.current += 1;
           access.current = { user: null, admin: false, deadline: null };
@@ -173,6 +178,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [admin, deadline, expire]);
   useEffect(() => {
+    // A profile already signed in loses access the moment its password expires.
+    if (!user || expiry === null) return;
+    const check = () => { if (expiry <= Date.now()) void validateSession(); };
+    const timer = window.setTimeout(check, Math.min(Math.max(0, expiry - Date.now()) + 500, 2_000_000_000));
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [user, expiry, validateSession]);
+  useEffect(() => {
     setTrial(window.sessionStorage.getItem(TRIAL_KEY) === "1");
     let queued: number | undefined;
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -214,7 +232,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     section: user ? section : null,
     canWrite() {
       const current = access.current;
-      return !!current.user && (!sectionRef.current || creatorProfiles.includes(sectionRef.current)) && (!current.admin || adminSessionActive(current.deadline));
+      return !!current.user && (expiryRef.current === null || expiryRef.current > Date.now()) && (!sectionRef.current || creatorProfiles.includes(sectionRef.current)) && (!current.admin || adminSessionActive(current.deadline));
     },
     startTrial() {
       window.sessionStorage.setItem(TRIAL_KEY, "1");
