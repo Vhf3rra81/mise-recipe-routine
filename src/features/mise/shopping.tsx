@@ -10,7 +10,6 @@ import { purchaseDisplay } from "./purchase-display";
 import { WeekNav } from "./planning";
 import { Shell, PageHeading, Empty } from "./shared";
 import { InvoiceDialog } from "./invoices";
-import { InventoryPdfButton } from "./inventory-pdf";
 import { currentUsage } from "./purchases-ledger";
 import { UsageHistory, UsageTable } from "./usage";
 import { usePrintSheet } from "./print-sheet";
@@ -67,7 +66,6 @@ export function Shopping() {
           <Printer />{tr("Imprimir / PDF por fornecedor")}</Button>
         <Button onClick={() => setStockOpen(true)}>
           <PackagePlus />{tr("Inserir fatura")}</Button>
-        <InventoryPdfButton />
       </PageHeading>
       <InvoiceDialog open={stockOpen} onClose={() => setStockOpen(false)} />
       <div className="toolbar no-print">
