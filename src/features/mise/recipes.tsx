@@ -381,13 +381,13 @@ export function RecipeEditor({
             </Button>
           </div>
         ))}
-        {/* Beside the save button: the form is long and this is where the cook is looking. */}
-        {error && (
-          <p className="warning" role="alert" ref={alert}>
-            {error}
-          </p>
-        )}
         <div className="form-actions">
+          {/* Beside the save button: the form is long and this is where the cook is looking. */}
+          {error && (
+            <p className="warning" role="alert" ref={alert}>
+              {error}
+            </p>
+          )}
           <Button type="button" variant="outline" onClick={onClose}>{tr("Cancelar")}</Button>
           <Button disabled={busy}>{busy ? tr("A guardar…") : tr("Guardar ficha")}</Button>
         </div>

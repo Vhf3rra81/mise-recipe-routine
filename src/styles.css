@@ -691,6 +691,16 @@ textarea {
   bottom: 0;
   background: var(--background);
   padding: 8px 0 10px;
+  z-index: 2;
+}
+.form-actions {
+  flex-wrap: wrap;
+}
+.form-actions > .warning {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12px;
 }
 .mise-modal .form-actions button {
   height: 34px;
