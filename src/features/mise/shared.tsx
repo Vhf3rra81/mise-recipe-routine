@@ -10,6 +10,7 @@ import {
   useRef,
   type ReactNode,
   type ReactElement,
+  type CSSProperties,
 } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "./auth";
@@ -517,6 +518,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const store = useMise();
   const auth = useAuth();
   const navigate = useNavigate();
+  const visibleNavigation = navigation.filter((n) => !auth.section || (n.to !== "/compras" && n.to !== "/inventario"));
+  const navMidpoint = visibleNavigation.length / 2;
   const [installed, setInstalled] = useState(false);
   useEffect(() => {
     const display = window.matchMedia(
@@ -560,10 +563,14 @@ export function Shell({ children }: { children: ReactNode }) {
           <Brand />
         </Link>
         <div className="sidebar-caption">{tr("A SUA COZINHA, EM ORDEM")}</div>
-        <nav className={auth.section ? "section-nav" : undefined} aria-label={tr("Navegação principal")}>
-          {navigation.filter((n) => !auth.section || (n.to !== "/compras" && n.to !== "/inventario")).map((n, i) => (
+        <nav
+          className={auth.section ? "section-nav" : undefined}
+          aria-label={tr("Navegação principal")}
+          style={{ "--nav-columns": visibleNavigation.length, "--nav-side-columns": navMidpoint } as CSSProperties}
+        >
+          {visibleNavigation.map((n, i) => (
             <Fragment key={n.to}>
-            {installed && i === (auth.section ? 2 : 3) && <VoiceCommandButton />}
+            {installed && i === navMidpoint && <VoiceCommandButton />}
             <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild>
               <Link
                 to={n.to}

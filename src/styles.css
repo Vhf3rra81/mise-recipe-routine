@@ -1084,7 +1084,7 @@ textarea {
   }
   .sidebar nav {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--nav-columns, 6), minmax(0, 1fr));
     gap: 2px;
     margin: 0;
   }
@@ -1297,7 +1297,7 @@ textarea {
 }
 .installed-app .sidebar nav {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--nav-side-columns, 3), minmax(0, 1fr)) 60px repeat(var(--nav-side-columns, 3), minmax(0, 1fr));
   gap: 4px;
   margin: 0;
   width: 100%;
@@ -1556,17 +1556,6 @@ textarea {
 }
 .mise-installed .voice-field-button {
   display: none;
-}
-.installed-app .sidebar nav {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 60px repeat(3, minmax(0, 1fr));
-}
-@media (max-width: 760px) {
-  .sidebar nav.section-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.installed-app .sidebar nav.section-nav {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) 60px repeat(2, minmax(0, 1fr));
 }
 .voice-command {
   align-self: center;
