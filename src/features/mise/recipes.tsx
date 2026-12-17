@@ -1,5 +1,5 @@
 import { useTranslation } from "./use-language";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Printer, BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, Sparkles, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -144,6 +144,8 @@ export function RecipeEditor({
   const [files, setFiles] = useState<{ id: string; file: File }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const alert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (error) alert.current?.scrollIntoView({ block: "nearest" }); }, [error]);
   const input = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
   const readPdf = useServerFn(readRecipePdf);
@@ -236,10 +238,11 @@ export function RecipeEditor({
           const ingredients = currentIngredients
                 .filter((item) => item.product.trim())
                 .map((item) => normalizeIngredient({ ...item, product: item.product.trim() }));
-          if (ingredients.some((i) => !standardIngredientUnit(i))) {
-            setError(
-              tr("Use g, Kg, ml, L ou Unid para os ingredientes."),
-            );
+          setError("");
+          const unitless = ingredients.filter((i) => !standardIngredientUnit(i));
+          if (unitless.length) {
+            // Name the lines, so a refusal after reading a file is never a silent one.
+            setError(tr("Falta escolher a unidade (g, Kg, ml, L ou Unid) em: {0}.", [unitless.map((i) => i.product).join(", ")]));
             setBusy(false);
             return;
           }
@@ -300,11 +303,6 @@ export function RecipeEditor({
           </Field>
         </div>
         </section>
-        {error && (
-          <p className="warning" role="alert">
-            {tr(error)}
-          </p>
-        )}
         <section className={!isNew ? "recipe-editor-part" : undefined} aria-label={tr("Ingredientes")}>
         <div className="section-title">
           <h2 className={!isNew ? "recipe-editor-part-title" : undefined}>{!isNew && <span>2</span>}{tr("Ingredientes")}</h2>
@@ -383,6 +381,12 @@ export function RecipeEditor({
             </Button>
           </div>
         ))}
+        {/* Beside the save button: the form is long and this is where the cook is looking. */}
+        {error && (
+          <p className="warning" role="alert" ref={alert}>
+            {error}
+          </p>
+        )}
         <div className="form-actions">
           <Button type="button" variant="outline" onClick={onClose}>{tr("Cancelar")}</Button>
           <Button disabled={busy}>{busy ? tr("A guardar…") : tr("Guardar ficha")}</Button>

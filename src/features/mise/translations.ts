@@ -114,6 +114,8 @@ export const translations: Record<string, readonly [string, string]> = {
   "Preço ou conversão por definir": ["Price or conversion not set", "Precio o conversión sin definir"],
   "Conteúdo da compra por definir": ["Purchase content not set", "Contenido de compra sin definir"],
   "CUSTO DA NECESSIDADE": ["COST OF REQUIREMENT", "COSTE DE LA NECESIDAD"],
+  "Falta escolher a unidade (g, Kg, ml, L ou Unid) em: {0}.": ["Choose the unit (g, Kg, ml, L or units) for: {0}.", "Falta elegir la unidad (g, Kg, ml, L o unidades) en: {0}."],
+  "Unidade por escolher": ["Unit not chosen", "Unidad por elegir"],
   "Use g, Kg, ml, L ou Unid para os ingredientes.": ["Use g, Kg, ml, L or units for ingredients.", "Use g, Kg, ml, L o unidades para los ingredientes."],
   "Escolha o produto e indique a quantidade antes de guardar.": ["Choose the product and enter the quantity before saving.", "Elija el producto e indique la cantidad antes de guardar."],
   "Indique uma quantidade válida e a conversão da compra.": ["Enter a valid quantity and purchase conversion.", "Indique una cantidad válida y la conversión de compra."],

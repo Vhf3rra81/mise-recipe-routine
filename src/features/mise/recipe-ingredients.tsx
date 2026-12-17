@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IngredientRows, emptyIngredient } from "./ingredient-rows";
-import { recipeUnitLabel, type Ingredient } from "./domain";
+import { recipeUnitLabel, standardIngredientUnit, type Ingredient } from "./domain";
 import { useTranslation } from "./use-language";
 
 export function RecipeIngredients({ ingredients, onChange, pending, onPendingChange }: {
@@ -22,11 +22,12 @@ export function RecipeIngredients({ ingredients, onChange, pending, onPendingCha
               <div className="min-w-0 flex-1">
                 <strong className="break-words">{item.product}</strong>
                 <span className="hint"> · {item.quantity} {recipeUnitLabel(item.unit)}</span>
+                {!standardIngredientUnit(item) && <span className="hint block text-(--terracotta)">{tr("Unidade por escolher")}</span>}
               </div>
               <Button type="button" variant="ghost" size="icon" title={tr("Editar")} aria-label={`${tr("Editar")} ${item.product}`} aria-expanded={editing === item.id} onClick={() => setEditing(editing === item.id ? null : item.id)}><Pencil /></Button>
               <Button type="button" variant="ghost" size="icon" title={tr("Remover ingrediente")} aria-label={`${tr("Remover ingrediente")} ${item.product}`} onClick={() => onChange(ingredients.filter((i) => i.id !== item.id))}><Trash2 /></Button>
             </div>
-            {editing === item.id && (
+            {(editing === item.id || !standardIngredientUnit(item)) && (
               <IngredientRows ingredients={[item]} showAdd={false} showRemove={false} inferUnit={false} onChange={(items) => {
                 const updated = items[0];
                 if (updated) onChange(ingredients.map((i) => i.id === item.id ? updated : i));
