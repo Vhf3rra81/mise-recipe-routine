@@ -14,7 +14,8 @@ import { today } from './domain';
 const SECTION_RESYNC_MS = 3 * 60_000;
 async function fetchAccount(_userId: string): Promise<Data> { return hydrate(applyRows({}, (await getChanges(null)).rows)); }
 const openDB = openSyncDB;
-export async function openFile(id: string, name: string, download: boolean) {
+/** The stored attachment, only for the signed-in kitchen that references it. */
+export async function readFile(id: string): Promise<Blob> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error(translateText("Entre na conta para abrir anexos."));
   const { data: ownerId, error } = await supabase.rpc("my_kitchen_owner");
@@ -39,6 +40,10 @@ export async function openFile(id: string, name: string, download: boolean) {
     req.onerror = () => reject(new Error(translateText("Não foi possível abrir o ficheiro.")));
   });
   db.close();
+  return blob;
+}
+export async function openFile(id: string, name: string, download: boolean) {
+  const blob = await readFile(id);
   const url = URL.createObjectURL(blob);
   if (download) {
     const a = document.createElement("a");

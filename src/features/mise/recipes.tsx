@@ -1,8 +1,11 @@
 import { useTranslation } from "./use-language";
 import { useRef, useState, type ReactNode } from "react";
-import { Printer, BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, X } from "lucide-react";
+import { Printer, BookOpen, Plus, Upload, FolderOpen, ChevronDown, Download, File, Sparkles, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { useMise, openFile } from "./store";
+import { useMise, openFile, readFile } from "./store";
+import { readRecipePdf } from "./recipe-import.functions";
+import { applyProposal, importKind, proposalFromSheet, MAX_PDF_BYTES, type RecipeProposal } from "./recipe-import";
 import { useAuth, useAuthSection } from "./auth";
 import {
   creatorProfiles,
@@ -143,6 +146,66 @@ export function RecipeEditor({
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
+  const readPdf = useServerFn(readRecipePdf);
+  // A reading takes seconds and the form stays editable: apply it to what the form holds when it arrives.
+  const latest = useRef({ draft, ingredientRows, pending: isNew ? "" : pendingIngredient.product });
+  latest.current = { draft, ingredientRows, pending: isNew ? "" : pendingIngredient.product };
+  const [reading, setReading] = useState<string | null>(null);
+  const [importNote, setImportNote] = useState("");
+  /** Reads a .xlsx on the device or a .pdf on the server and fills the open form; saving stays a separate step. */
+  async function fillFrom(attachment: { id: string; name: string; type: string }) {
+    const kind = importKind(attachment.name, attachment.type);
+    if (!kind || reading) return;
+    setReading(attachment.id);
+    setImportNote("");
+    try {
+      // A saved attachment lives on this device; say why when it cannot be opened here.
+      const blob: Blob | string = files.find((f) => f.id === attachment.id)?.file
+        ?? (await readFile(attachment.id).catch((e: unknown) => (e instanceof Error ? e.message : "")));
+      if (typeof blob === "string") return setImportNote(blob || tr("Não foi possível ler o ficheiro. Tente novamente."));
+      let proposal: RecipeProposal;
+      if (kind === "xlsx") {
+        const { default: readXlsxFile } = await import("read-excel-file/browser");
+        const sheets = (await readXlsxFile(blob)).map((sheet) => proposalFromSheet(sheet.data));
+        const found = sheets.find((sheet) => sheet.ingredients.length) ?? sheets[0];
+        if (!found) throw new Error("empty");
+        proposal = found;
+      } else {
+        if (blob.size > MAX_PDF_BYTES) return setImportNote(tr("O PDF excede 4 MB. Use um ficheiro mais pequeno."));
+        const url = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+        const result = await readPdf({ data: { name: attachment.name, file: url.slice(url.indexOf(",") + 1), categories: RECIPE_CATEGORIES } });
+        if (!result.ok)
+          return setImportNote(tr(
+            result.reason === "credits" ? "A leitura de PDF está indisponível por falta de créditos de inteligência artificial."
+              : result.reason === "busy" ? "Demasiados pedidos de leitura. Aguarde um momento e tente novamente."
+              : result.reason === "forbidden" ? "Este perfil não pode ler ficheiros para a ficha."
+              : "Não foi possível ler o ficheiro. Tente novamente.",
+          ));
+        proposal = result.proposal;
+      }
+      const now = latest.current;
+      const filled = applyProposal(now.draft, now.ingredientRows, proposal, RECIPE_CATEGORIES, now.pending);
+      const changed = filled.added > 0 || (["name", "category", "yield", "instructions", "notes"] as const).some((key) => filled.draft[key] !== now.draft[key]);
+      if (!changed)
+        return setImportNote(tr(filled.repeated ? "Os ingredientes deste ficheiro já estão na ficha." : "Não foi possível encontrar dados de ficha neste ficheiro. Preencha a ficha à mão."));
+      setDraft(filled.draft);
+      setIngredientRows(filled.rows);
+      setImportNote([
+        tr(filled.added === 1 ? "Ficha preenchida com 1 ingrediente. Reveja os campos antes de guardar." : "Ficha preenchida com {0} ingredientes. Reveja os campos antes de guardar.", [filled.added]),
+        filled.missingUnits ? tr(filled.missingUnits === 1 ? "1 ingrediente ficou sem unidade: escolha g, Kg, ml, L ou Unid." : "{0} ingredientes ficaram sem unidade: escolha g, Kg, ml, L ou Unid.", [filled.missingUnits]) : "",
+        filled.repeated ? tr(filled.repeated === 1 ? "1 ingrediente já existia na ficha e não foi repetido." : "{0} ingredientes já existiam na ficha e não foram repetidos.", [filled.repeated]) : "",
+      ].filter(Boolean).join(" "));
+    } catch {
+      setImportNote(tr("Não foi possível ler o ficheiro. Tente novamente."));
+    } finally {
+      setReading(null);
+    }
+  }
   function attach(list: FileList | null) {
     if (!list) return;
     const additions = Array.from(list).map((file) => ({ id: crypto.randomUUID(), file }));
@@ -293,7 +356,8 @@ export function RecipeEditor({
           {...{ webkitdirectory: "" }}
           onChange={(e) => attach(e.target.files)}
         />
-        <p className="hint">{tr("Todos os formatos. Seleção de pastas disponível nos navegadores compatíveis. O conteúdo dos ficheiros não é interpretado automaticamente.")}</p>
+        <p className="hint">{tr("Todos os formatos. Seleção de pastas disponível nos navegadores compatíveis. Os ficheiros .xlsx e .pdf podem preencher a ficha; nada é guardado antes de rever. O PDF é enviado para leitura por inteligência artificial.")}</p>
+        {importNote && <p className="hint" role="status">{importNote}</p>}
         {draft.attachments.map((f) => (
           <div className="file-entry" key={f.id}>
             <File size={14} />
@@ -301,6 +365,11 @@ export function RecipeEditor({
               {f.name} · {f.type} ·{" "}
               {files.some((x) => x.id === f.id) ? tr("Pronto para guardar") : tr("Guardado")}
             </span>
+            {importKind(f.name, f.type) && (
+              <Button type="button" variant="outline" size="sm" disabled={reading !== null} aria-label={tr("Preencher a ficha com {0}", [f.name])} onClick={() => void fillFrom(f)}>
+                <Sparkles />{reading === f.id ? tr("A ler o ficheiro…") : tr("Preencher a ficha")}
+              </Button>
+            )}
             <Button
               type="button"
               variant="ghost"

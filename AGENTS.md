@@ -33,7 +33,7 @@ use the editor.
 - Kitchen entities use versioned rows, atomic idempotent CAS batches and scoped IndexedDB queues; JSONB is an immutable backup. Editors capture opening versions, conflicts require a choice, polling uses server cursors and tombstones; this prevents concurrent overwrite. Cache/blobs remain user/kitchen-scoped, trial reads none and legacy blobs require authorised recipe references.
 - Shopping and ingredients use task headcount snapshots; new tasks capture the daily plan count after confirmation. Existing snapshots remain unchanged so planning edits preserve consumption.
 - Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
-- Recipes are created only through "Nova ficha"; the fichas screen exposes no file or web import.
+- Recipes are created only through "Nova ficha"; a .xlsx (read on device) or .pdf (authed server fn + Gateway) attachment only fills the open editor via pure `recipe-import.ts`, so every write stays behind the reviewed form.
 - New recipes use compact rows; existing recipes use an editable summary and a separate add row, preserving ingredient IDs and quantities.
 - Infer ingredient units through a pure known-food matcher, leaving ambiguous products for explicit selection; this avoids guessing weight or volume from an unknown name.
 - Preserve recipe utilization amounts and units; aggregate compatible measures only for calculations through shared pure conversion helpers, and require an explicit per-product equivalence across count and mass/volume to prevent invented quantities.
