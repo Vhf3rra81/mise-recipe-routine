@@ -560,10 +560,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <Brand />
         </Link>
         <div className="sidebar-caption">{tr("A SUA COZINHA, EM ORDEM")}</div>
-        <nav aria-label={tr("Navegação principal")}>
+        <nav className={auth.section ? "section-nav" : undefined} aria-label={tr("Navegação principal")}>
           {navigation.filter((n) => !auth.section || (n.to !== "/compras" && n.to !== "/inventario")).map((n, i) => (
             <Fragment key={n.to}>
-            {installed && i === 3 && <VoiceCommandButton />}
+            {installed && i === (auth.section ? 2 : 3) && <VoiceCommandButton />}
             <Button variant={pathname === n.to ? "secondary" : "ghost"} asChild>
               <Link
                 to={n.to}

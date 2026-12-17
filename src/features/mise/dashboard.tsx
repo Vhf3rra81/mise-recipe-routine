@@ -16,11 +16,13 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
+import { useAuth } from "./auth";
 import { today, formatDate, decimal, pendingTasks } from "./domain";
 import { Shell, PageHeading, Empty } from "./shared";
 import type { Snapshot } from "./sync-model";
 export function Dashboard() {
   const tr = useTranslation();
+  const { section } = useAuth();
   const { data, save, capture } = useMise();
   const headcountBase = useRef<Snapshot | undefined>(undefined);
   const saving = useRef(false);
@@ -250,10 +252,10 @@ export function Dashboard() {
             text: "Prepare os próximos serviços",
           },
           {
-            to: "/compras",
-            icon: CalendarDays,
-            name: "Compras",
-            text: "Ingredientes a partir do planeamento",
+            to: section ? "/tarefas" : "/compras",
+            icon: section ? ClipboardList : CalendarDays,
+            name: section ? "Tarefas diárias" : "Compras",
+            text: section ? "Distribuídas pelos dois turnos" : "Ingredientes a partir do planeamento",
           },
         ].map((n) => (
           <Link to={n.to} className="quick-link" key={n.to}>
