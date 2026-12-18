@@ -32,10 +32,10 @@ use the editor.
 ## Application architecture
 - Kitchen entities use versioned rows, atomic idempotent CAS batches and scoped IndexedDB queues; JSONB is an immutable backup. Editors capture opening versions, conflicts require a choice, polling uses server cursors and tombstones; this prevents concurrent overwrite. Cache/blobs remain user/kitchen-scoped, trial reads none and legacy blobs require authorised recipe references.
 - Shopping and ingredients use task headcount snapshots; new tasks capture the daily plan count after confirmation. Existing snapshots remain unchanged so planning edits preserve consumption.
-- Each application area has its own TanStack content route, sharing a client-side provider and navigation shell; this preserves navigation and live updates without introducing server dependencies.
+- Areas have separate TanStack content routes sharing a client provider and shell, preserving navigation and live updates without server dependencies.
 - Recipes are created only through "Nova ficha"; a .xlsx (read on device) or .pdf (authed server fn + Gateway) attachment only fills the open editor via pure `recipe-import.ts`, so every write stays behind the reviewed form.
-- New recipes use compact rows; existing recipes use an editable summary and a separate add row, preserving ingredient IDs and quantities.
-- Infer ingredient units through a pure known-food matcher, leaving ambiguous products for explicit selection; this avoids guessing weight or volume from an unknown name.
+- Recipes use compact creation rows and an editable summary plus add row on edit, preserving IDs/quantities.
+- A pure known-food matcher suggests ingredient units; ambiguous products require selection to avoid invented measures.
 - Preserve recipe utilization amounts and units; aggregate compatible measures only for calculations through shared pure conversion helpers, and require an explicit per-product equivalence across count and mass/volume to prevent invented quantities.
 
 - Accounts use Lovable Cloud email/password auth; the store refuses writes without a signed-in user (trial is read-only, flagged in sessionStorage); this keeps local mode while honouring the trial rule.
@@ -52,7 +52,7 @@ use the editor.
 - Stock is the sum of append-only `stock_movements` (synced as an insert-only entity through the same CAS batches, deterministic ids for the one-off legacy migration); task completion appends consumption and reopening its inverse, so history is never rewritten.
 - Product rules in `Data.products` retain legacy fields; optional `packContent` overrides automatic content after editing, including explicit blanks. Shared conversion drives costs, purchases and stock; receipts store physical snapshots so later packaging edits cannot change received stock.
 - Task completion is an optional boolean saved through the kitchen store; toggling it never removes tasks or changes ingredient calculations, preserving planning and consumption.
-- Device locale is read after hydration; translate only UI text, never stored values or user content.
+- Read locale after hydration; translate UI only, never stored/user content.
 - AI uses authenticated server functions and the Gateway SDK; no automatic kitchen writes or credentials in prompts.
 - Username/section logins resolve emails server-side; section login has no group code, one matching member only; ≤3 checks; the Sous-Chef uses a username.
 - Logins limited via server-only `login_attempts` (hashed; rules `login-limit.ts`; atomic `record_login_failure`; strikes reset 24h; account block only for IPs with recent failures; IP = `cf-connecting-ip` only); generic failure.
@@ -66,6 +66,8 @@ use the editor.
 - Member removal rotates the group code; only admin owners issue/read AES-GCM-encrypted team passwords until expiry.
 
 - Stock catalog and inventory PDFs derive from recipe products, while retaining historical ledger-only products; this avoids hiding past balances.
-- Invoices and consumption cycles use versioned kitchen entities in the same atomic batches as stock entries and product costs; this preserves kitchen scoping and conflict checks.
+- Versioned invoices/cycles share atomic batches with stock/costs, retaining kitchen scoping and conflicts.
 - Consumption reports sum net consumption movements and reset by archiving totals plus a versioned baseline, never deleting tasks or movements; this retains corrections after reopening.
-- Inventory PDFs import the PDF library only on download; this avoids browser-only dependencies during server rendering.
+- Inventory PDFs lazy-load the PDF library on download to protect SSR.
+
+- An authenticated Gateway function fills the reviewed invoice form; exact catalogue matches and explicit purchase units prevent invented products/conversions.

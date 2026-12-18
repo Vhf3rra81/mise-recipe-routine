@@ -8,10 +8,9 @@ import { today, monday, addDays, formatDate, shopping, shoppingQuantity, recipeU
 import type { ProductRule } from "./domain";
 import { purchaseDisplay } from "./purchase-display";
 import { WeekNav } from "./planning";
-import { Shell, PageHeading, Empty } from "./shared";
+import { Shell, PageHeading, Empty, Modal } from "./shared";
 import { InvoiceDialog } from "./invoices";
-import { currentUsage } from "./purchases-ledger";
-import { UsageHistory, UsageTable } from "./usage";
+import { UsageHistory } from "./usage";
 import { usePrintSheet } from "./print-sheet";
 export function Shopping() {
   const tr = useTranslation();
@@ -22,10 +21,12 @@ export function Shopping() {
   const result = shopping(data, start, end);
   const [stockOpen, setStockOpen] = useState(false);
   const printSheet = usePrintSheet();
-  function printBySupplier() {
+  const [printOpen, setPrintOpen] = useState(false);
+  function printList(bySupplier: boolean) {
+    setPrintOpen(false);
     const groups = new Map<string, typeof result.rows>();
     for (const r of result.rows) {
-      const supplier = data.products?.[productKey(r.product)]?.supplier?.trim() || tr("Sem fornecedor");
+      const supplier = bySupplier ? data.products?.[productKey(r.product)]?.supplier?.trim() || tr("Sem fornecedor") : "";
       groups.set(supplier, [...(groups.get(supplier) ?? []), r]);
     }
     printSheet.print(
@@ -33,7 +34,7 @@ export function Shopping() {
         <h1 className="font-display text-2xl">{tr("Compras")} · {`${formatDate(start)} — ${formatDate(end, true)}`}</h1>
         {[...groups.entries()].sort(([a], [b]) => a.localeCompare(b, "pt-PT")).map(([supplier, rows]) => (
           <section key={supplier} className="mt-4">
-            <h2 className="font-display text-lg">{supplier}</h2>
+            {bySupplier && <h2 className="font-display text-lg">{supplier}</h2>}
             <table className="shopping-table">
               <thead><tr><th>{tr("PRODUTO")}</th><th>{tr("NECESSIDADE")}</th><th>{tr("A COMPRAR")}</th></tr></thead>
               <tbody>
@@ -60,13 +61,18 @@ export function Shopping() {
         description={tr("Os ingredientes certos, nas quantidades que o serviço precisa.")}
         art="shopping"
       >
-        <Button variant="outline" onClick={() => printSheet.print(<><h1>{tr("Consumo de mise-en-place")}</h1><UsageTable rows={currentUsage(data)} /></>)}>
+        <Button variant="outline" onClick={() => setPrintOpen(true)} disabled={!result.rows.length}>
           <Printer />{tr("Imprimir lista")}</Button>
-        <Button variant="outline" onClick={printBySupplier} disabled={!result.rows.length}>
-          <Printer />{tr("Imprimir / PDF por fornecedor")}</Button>
         <Button onClick={() => setStockOpen(true)}>
           <PackagePlus />{tr("Inserir fatura")}</Button>
       </PageHeading>
+      <Modal open={printOpen} onClose={() => setPrintOpen(false)} title={tr("Imprimir lista")} description={tr("Como quer imprimir a lista de compras completa?")}>
+        <div className="grid gap-3">
+          <Button variant="outline" onClick={() => printList(false)}>{tr("Completa sem fornecedores")}</Button>
+          <Button variant="outline" onClick={() => printList(true)}>{tr("Completa dividida por fornecedores")}</Button>
+          <Button variant="ghost" onClick={() => setPrintOpen(false)}>{tr("Cancelar")}</Button>
+        </div>
+      </Modal>
       <InvoiceDialog open={stockOpen} onClose={() => setStockOpen(false)} />
       <div className="toolbar no-print">
         <WeekNav week={week} setWeek={setWeek} />
