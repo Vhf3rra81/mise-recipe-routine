@@ -1825,8 +1825,8 @@ textarea {
 
 .upcoming-title { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
 .upcoming-title h2 { min-width: 0; }
-.day-navigation { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
-.day-navigation span { font-size: 12px; color: var(--muted-foreground); }
+.day-navigation { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.day-navigation span { min-width: 82px; text-align: center; font-size: 12px; color: var(--muted-foreground); }
 .day-navigation button { width: 28px; height: 32px; }
 .guide-layout { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; }
 .guide-menu { display: flex; flex-direction: column; gap: 5px; }
@@ -1840,7 +1840,7 @@ textarea {
   .upcoming-title { gap: 4px; }
   .upcoming-title h2 { font-size: 15px; }
   .upcoming-title > a { font-size: 11px; padding-inline: 3px; }
-  .day-navigation span { font-size: 11px; }
+  .day-navigation span { min-width: 76px; font-size: 11px; }
   .day-navigation button { width: 24px; }
   .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .guide-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

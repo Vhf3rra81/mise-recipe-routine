@@ -140,7 +140,7 @@ export function Dashboard() {
             <h2>{tr("Próximas tarefas")}</h2>
             <div className="day-navigation" role="group" aria-label={tr("Dia do número de pessoas")}>
               <Button variant="ghost" size="icon" aria-label={tr("Dia anterior")} disabled={headcount !== null} onClick={() => setPeopleDate(addDays(peopleDate, -1))}><ChevronLeft /></Button>
-              <span aria-live="polite">{formatDate(peopleDate)}</span>
+              <span aria-live="polite">{peopleDate.split("-").reverse().join("/")}</span>
               <Button variant="ghost" size="icon" aria-label={tr("Dia seguinte")} disabled={headcount !== null} onClick={() => setPeopleDate(addDays(peopleDate, 1))}><ChevronRight /></Button>
             </div>
             <Button variant="link" size="sm" asChild>
