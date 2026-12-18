@@ -1848,7 +1848,7 @@ textarea {
 .guide-duration span { flex-basis: 100%; }
 .guide-duration button { height: 30px; padding-inline: 10px; }
 .guide-actions .guide-duration { flex-basis: 100%; margin-top: 2px; }
-.guide-spot { position: fixed; z-index: 72; pointer-events: none; border-radius: var(--radius-lg); outline: 2px solid color-mix(in oklab, var(--terracotta) 70%, transparent); box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--foreground) 22%, transparent); animation: guide-spot-in 0.3s ease-out; }
+.guide-spot { position: fixed; z-index: 72; pointer-events: none; border-radius: var(--radius-lg); outline: 2px solid color-mix(in oklab, var(--terracotta) 70%, transparent); box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--foreground) 65%, transparent); animation: guide-spot-in 0.3s ease-out; }
 @keyframes guide-spot-in { from { opacity: 0; } }
 .guide-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
 .guide-areas button { height: auto; min-height: 34px; white-space: normal; }
