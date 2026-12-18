@@ -98,7 +98,27 @@ export function Dashboard() {
         description={tr("{0}, {1} · Vamos preparar um bom serviço.", [new Date().toLocaleDateString(getLanguage(), { weekday: "long" }), formatDate(date, true)])}
       />
       <div className="stats-grid">
-        {stats.map((s) => (
+        {stats.map((s) => s.name === "Número de pessoas" ? (
+          <label className="stat" key={s.name}>
+            <div className="stat-top"><span>{tr(s.name)}</span><s.icon /></div>
+            <input
+              className="stat-number stat-input"
+              type="number"
+              min="1"
+              step="1"
+              inputMode="numeric"
+              placeholder="—"
+              aria-label={tr("Número de pessoas")}
+              value={headcount ?? data.people[peopleDate] ?? ""}
+              onChange={(event) => {
+                if (headcount === null) headcountBase.current = capture?.();
+                latestHeadcount.current = event.target.value;
+                setHeadcount(event.target.value);
+              }}
+            />
+            <div className="stat-bottom">{peopleHint}</div>
+          </label>
+        ) : (
           <Link to={s.to} className="stat" key={s.name}>
             <div className="stat-top">
               <span>{tr(s.name)}</span>
@@ -143,9 +163,6 @@ export function Dashboard() {
               text={tr("Ainda sem tarefas previstas para hoje.")}
             />
           )}
-          <div className="section-title">
-            <h2>{tr("Número de pessoas")}</h2>
-          </div>
           <div className="people-planner">
             <label className="people-planner-field">
               <span>{tr("Dia")}</span>
@@ -158,25 +175,6 @@ export function Dashboard() {
                 onChange={(event) => { if (event.target.value) setPeopleDate(event.target.value); }}
               />
             </label>
-            <label className="people-planner-field">
-              <span>{tr("Número de pessoas")}</span>
-              <input
-                className="stat-input people-planner-number"
-                type="number"
-                min="1"
-                step="1"
-                inputMode="numeric"
-                placeholder="—"
-                aria-label={tr("Número de pessoas")}
-                value={headcount ?? data.people[peopleDate] ?? ""}
-                onChange={(event) => {
-                  if (headcount === null) headcountBase.current = capture?.();
-                  latestHeadcount.current = event.target.value;
-                  setHeadcount(event.target.value);
-                }}
-              />
-            </label>
-            <p className="hint people-planner-hint">{peopleHint}</p>
           </div>
         </section>
         <section className="section-block">

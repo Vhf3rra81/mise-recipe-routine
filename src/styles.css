@@ -175,6 +175,33 @@
   gap: 12px;
   color: var(--primary);
 }
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.site-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  /* 65% of a 20px visual blur scale; CSS blur has no percentage unit. */
+  filter: blur(13px);
+}
+.site-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--background) 65%, transparent);
+}
+body {
+  isolation: isolate;
+}
+@media print {
+  .site-backdrop { display: none; }
+}
 .brand > svg {
   width: 36px;
   height: 36px;

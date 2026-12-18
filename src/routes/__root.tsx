@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MiseProvider } from "@/features/mise/store";
 import { AuthProvider } from "@/features/mise/auth";
+import kitchen from "@/assets/kitchen.jpg";
 
 function NotFoundComponent() {
   const tr = useTranslation();
@@ -120,6 +121,9 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <div className="site-backdrop" aria-hidden="true">
+          <img src={kitchen} alt="" width={1536} height={768} fetchPriority="high" />
+        </div>
         {children}
         <Scripts />
       </body>

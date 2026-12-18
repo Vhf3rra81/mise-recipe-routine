@@ -90,3 +90,5 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 
 - [x] Login: recuperação por e-mail, página para nova palavra-passe e mostrar/ocultar; ensaios simulados nas três versões (incluindo recarregar) e 231 testes passaram.
 - [ ] Recuperação: confirmar receção de e-mail e abertura de uma ligação real após publicar; depende de uma caixa de correio do utilizador.
+
+- [x] Edição das pessoas reposta no cartão superior, só a data por baixo de Próximas tarefas; imagem inicial como fundo global desfocado. Verificados computador, navegador móvel e instalada simulada com conta temporária, gravação independente por dia e 231 testes.
