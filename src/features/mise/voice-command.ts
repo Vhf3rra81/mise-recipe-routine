@@ -8,7 +8,14 @@ export type VoicePage = {
 };
 
 export const voicePages: VoicePage[] = [
-  { to: "/plano", label: "Plano de hoje", words: ["plano", "hoje", "plan", "today", "hoy"], fields: [] },
+  {
+    to: "/plano",
+    label: "Plano de hoje",
+    words: ["plano", "hoje", "plan", "today", "hoy"],
+    fields: [
+      { label: "Número de pessoas", words: ["pessoas", "people", "personas"] },
+    ],
+  },
   {
     to: "/tarefas",
     label: "Tarefas diárias",

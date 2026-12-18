@@ -85,3 +85,4 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [ ] Desbloqueio de acessos: ensaiar o aviso e o botão «Desbloquear acesso» com uma conta de administrador real.
 - [ ] Ensaiar login real (secção, Chefe-Executivo, Sous-Chef) e uma recusa nas três versões, após publicar.
 - [x] «Introduzir stock» aceita qualquer produto das fichas (linha «Outro produto das fichas»), mesmo sem tarefas na semana; verificado nas três versões.
+- [x] Plano de hoje: data do «Número de pessoas» retirada do cartão de topo e colocada por baixo de «Próximas tarefas»; «Os turnos de hoje» e o bloco «Mise-en-place» removidos; «Resumo semanal de tarefas» acrescentado. Verificado em desktop, telemóvel e app instalada simulada; 224 testes.

@@ -10,14 +10,12 @@ import {
   Users,
   ArrowRight,
   ArrowUpRight,
-  Sun,
-  Moon,
   Snowflake,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
 import { useAuth } from "./auth";
-import { today, formatDate, decimal, pendingTasks } from "./domain";
+import { today, formatDate, decimal, pendingTasks, monday, addDays, days } from "./domain";
 import { Shell, PageHeading, Empty } from "./shared";
 import type { Snapshot } from "./sync-model";
 export function Dashboard() {
@@ -31,7 +29,7 @@ export function Dashboard() {
   const date = today();
   const [peopleDate, setPeopleDate] = useState(date);
   const [headcount, setHeadcount] = useState<string | null>(null);
-  // Grava automaticamente o número de pessoas do dia, sem botão.
+  // Grava automaticamente o número de pessoas do dia escolhido, sem botão.
   useEffect(() => {
     if (headcount === null || saving.current) return;
     const number = decimal(headcount);
@@ -49,9 +47,14 @@ export function Dashboard() {
     return () => clearTimeout(timer);
   }, [headcount, peopleDate, data.people, save, saveCycle]);
   const tasks = pendingTasks(data, date);
-  const productions = data.productions.filter((p) => p.date === date);
   const peopleToday = Number(data.people[date]) || 0;
   const upcoming = tasks.slice().sort((a, b) => a.time.localeCompare(b.time));
+  const weekStart = monday(date);
+  const week = days.map((name, index) => {
+    const day = addDays(weekStart, index);
+    const list = data.tasks.filter((task) => task.date === day);
+    return { name, day, total: list.length, done: list.filter((task) => task.completed).length };
+  });
   const stats = [
     {
       name: "Tarefas do dia",
@@ -84,6 +87,9 @@ export function Dashboard() {
       to: "/tarefas",
     },
   ];
+  const peopleHint = data.people[peopleDate]
+    ? tr(peopleDate === date ? "Definido no plano diário" : "Definido para o dia escolhido")
+    : tr("Por definir no plano diário");
   return (
     <Shell>
       <PageHeading
@@ -92,38 +98,7 @@ export function Dashboard() {
         description={tr("{0}, {1} · Vamos preparar um bom serviço.", [new Date().toLocaleDateString(getLanguage(), { weekday: "long" }), formatDate(date, true)])}
       />
       <div className="stats-grid">
-        {stats.map((s) => s.name === "Número de pessoas" ? (
-          <label className="stat" key={s.name}>
-            <div className="stat-top">
-              <span>{tr(s.name)}</span>
-              <s.icon />
-            </div>
-            <input
-              className="stat-number stat-input"
-              type="number"
-              min="1"
-              step="1"
-              inputMode="numeric"
-              placeholder="—"
-              aria-label={tr("Número de pessoas")}
-              value={headcount ?? data.people[peopleDate] ?? ""}
-              onChange={(event) => {
-                if (headcount === null) headcountBase.current = capture?.();
-                latestHeadcount.current = event.target.value;
-                setHeadcount(event.target.value);
-              }}
-            />
-            <input
-              type="date"
-              className="stat-date"
-              aria-label={tr("Dia do número de pessoas")}
-              value={peopleDate}
-              disabled={headcount !== null}
-              onChange={(event) => { if (event.target.value) setPeopleDate(event.target.value); }}
-            />
-            <div className="stat-bottom">{tr(peopleDate === date ? s.detail : "Definido para o dia escolhido")}</div>
-          </label>
-        ) : (
+        {stats.map((s) => (
           <Link to={s.to} className="stat" key={s.name}>
             <div className="stat-top">
               <span>{tr(s.name)}</span>
@@ -168,69 +143,63 @@ export function Dashboard() {
               text={tr("Ainda sem tarefas previstas para hoje.")}
             />
           )}
+          <div className="section-title">
+            <h2>{tr("Número de pessoas")}</h2>
+          </div>
+          <div className="people-planner">
+            <label className="people-planner-field">
+              <span>{tr("Dia")}</span>
+              <input
+                type="date"
+                className="stat-date"
+                aria-label={tr("Dia do número de pessoas")}
+                value={peopleDate}
+                disabled={headcount !== null}
+                onChange={(event) => { if (event.target.value) setPeopleDate(event.target.value); }}
+              />
+            </label>
+            <label className="people-planner-field">
+              <span>{tr("Número de pessoas")}</span>
+              <input
+                className="stat-input people-planner-number"
+                type="number"
+                min="1"
+                step="1"
+                inputMode="numeric"
+                placeholder="—"
+                aria-label={tr("Número de pessoas")}
+                value={headcount ?? data.people[peopleDate] ?? ""}
+                onChange={(event) => {
+                  if (headcount === null) headcountBase.current = capture?.();
+                  latestHeadcount.current = event.target.value;
+                  setHeadcount(event.target.value);
+                }}
+              />
+            </label>
+            <p className="hint people-planner-hint">{peopleHint}</p>
+          </div>
         </section>
         <section className="section-block">
           <div className="section-title">
-            <h2>{tr("Os turnos de hoje")}</h2>
-            <span>{tr("Manhã e noite")}</span>
+            <h2>{tr("Resumo semanal de tarefas")}</h2>
+            <span>{`${formatDate(weekStart)} — ${formatDate(addDays(weekStart, 6), true)}`}</span>
           </div>
-          {["Manhã", "Noite"].map((s) => (
-            <details className="item" key={s}>
-              <summary className="item-header cursor-pointer">
-                {s === "Manhã" ? (
-                  <Sun size={19} className="text-terracotta" />
-                ) : (
-                  <Moon size={19} className="text-primary" />
-                )}
-                <span className="item-name">{tr(s)}</span>
-                <span className="item-meta ml-auto">
-                  {tasks.filter((t) => t.shift === s).length}{tr(" tarefas")}</span>
-              </summary>
-              <div className="item-detail">
-                {tasks
-                  .filter((t) => t.shift === s)
-                  .map((t) => (
-                    <p key={t.id}>
-                      {t.time} · {t.name} · {tr(t.type)}
-                    </p>
-                  ))}
-                {!tasks.some((t) => t.shift === s) && (
-                  <p>{tr("Ainda sem tarefas neste turno. Organize-o em Tarefas diárias.")}</p>
-                )}
-                <Button asChild variant="link" size="sm">
-                  <Link to="/tarefas">{tr("Abrir tarefas ")}<ArrowRight />
-                  </Link>
-                </Button>
-              </div>
-            </details>
-          ))}
-          <div className="section-title">
-            <h2>{tr("Mise-en-place")}</h2>
-            <Button variant="link" size="sm" asChild>
-              <Link to="/mise">{tr("Abrir ")}<ArrowRight />
-              </Link>
-            </Button>
-          </div>
-          {productions.length ? (
-            productions.map((p) => (
-              <details className="item" key={p.id}>
-                <summary className="item-header cursor-pointer">
-                  <CookingPot size={17} />
-                  {p.name}
-                </summary>
-                <div className="item-detail">
-                  {p.time || tr("Hora por definir")} · {tr(p.type)}
-                  <p>
-                    {data.recipes.find((r) => r.id === p.recipeId)?.name || tr("Ficha por associar")}
-                  </p>
-                  <p>{p.notes}</p>
-                  <Link className="text-primary underline" to="/mise">{tr("Ver preparação")}</Link>
-                </div>
-              </details>
-            ))
-          ) : (
-            <p className="hint">{tr("Ainda sem preparação planeada para hoje.")}</p>
-          )}
+          <ul className="week-summary">
+            {week.map((d) => (
+              <li className={d.day === date ? "week-summary-row is-today" : "week-summary-row"} key={d.day}>
+                <span className="week-summary-day">{tr(d.name)}</span>
+                <span className="week-summary-date">{formatDate(d.day)}</span>
+                <span className="week-summary-count">
+                  {d.total ? `${d.total}${tr(" tarefas")}` : tr("Sem tarefas")}
+                  {d.total ? ` · ${d.done}${tr(" concluídas")}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Button asChild variant="link" size="sm">
+            <Link to="/tarefas">{tr("Abrir tarefas ")}<ArrowRight />
+            </Link>
+          </Button>
         </section>
       </div>
       <div className="section-title">

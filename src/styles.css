@@ -1749,6 +1749,23 @@ textarea {
 }
 
 .stat-date { font: inherit; font-size: 0.75rem; border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 2px 6px; background: transparent; color: inherit; max-width: 100%; }
+
+.people-planner { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.people-planner-field { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--muted-foreground); }
+.people-planner-number { font-family: var(--font-display); font-size: 26px; min-width: 120px; }
+.people-planner-hint { margin: 0; flex-basis: 100%; }
+.week-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.week-summary-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); padding: 9px 12px; }
+.week-summary-row.is-today { border-color: var(--primary); background: var(--secondary); }
+.week-summary-day { font-size: 12px; font-weight: 500; min-width: 96px; }
+.week-summary-date { font-size: 11px; color: var(--muted-foreground); min-width: 72px; }
+.week-summary-count { margin-left: auto; font-size: 11px; color: var(--muted-foreground); text-align: right; }
+@media (max-width: 760px) {
+  .week-summary-day { min-width: 0; flex: 1; }
+  .week-summary-date { min-width: 0; }
+  .week-summary-count { min-width: 0; }
+  .people-planner-number { min-width: 90px; }
+}
 .allergen-info { display: inline-flex; vertical-align: middle; margin: 0 0.3rem; padding: 0.15rem; border-radius: 999px; color: var(--muted-foreground, #6b6b6b); }
 .allergen-info:hover, .allergen-info:focus-visible { color: inherit; background: rgba(0,0,0,0.06); }
 .allergen-symbol { display: inline-block; width: 28px; height: 28px; vertical-align: middle; margin-right: 0.25rem; }
