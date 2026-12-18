@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import { areaStart, guideAreas, guidePending, guideSteps, pathStart } from "./guide-tour";
+import { areaStart, guideAreas, guidePending, guideSteps, pathStart, unionBox } from "./guide-tour";
 
 const ids = (section: string | null, admin: boolean) => guideSteps(section, admin).map((step) => step.id);
 
 it("walks the admin through every area, ending with the team", () => {
-  expect(ids(null, true)).toEqual(["plano", "pessoas", "tarefas", "fichas", "anexos", "mise", "compras", "imprimir", "stock", "equipa"]);
+  expect(ids(null, true)).toEqual(["plano", "pessoas", "tarefas", "voz", "fichas", "anexos", "mise", "mise-ficha", "compras", "imprimir", "stock", "equipa"]);
   expect(guideAreas(guideSteps(null, true))).toEqual(["Plano de hoje", "Tarefas diárias", "Fichas técnicas", "Mise-en-place", "Compras", "Stock", "Equipa e acesso"]);
 });
 it("never sends a section profile to shopping, stock, people planning or team access", () => {
@@ -41,4 +41,14 @@ it("opens automatically on first entry until the account completes the guide", (
   expect(guidePending({})).toBe(true);
   expect(guidePending({ mise_guide_pending: true })).toBe(true);
   expect(guidePending({ mise_guide_pending: false })).toBe(false);
+});
+it("keeps the whole presented area bright: joins the visible controls and ignores hidden ones", () => {
+  expect(unionBox([{ top: 100, left: 20, width: 200, height: 40 }, { top: 160, left: 50, width: 300, height: 60 }, { top: 0, left: 0, width: 0, height: 0 }], 8)).toEqual({ top: 92, left: 12, width: 346, height: 136 });
+  expect(unionBox([{ top: 0, left: 0, width: 0, height: 0 }])).toBeNull();
+  expect(unionBox([])).toBeNull();
+});
+it("explains voice input and linking a recipe only to profiles that can create tasks", () => {
+  expect(ids("Staff", false)).not.toContain("voz");
+  expect(ids("Staff", false)).not.toContain("mise-ficha");
+  expect(ids("Sous-Chef", false)).toEqual(expect.arrayContaining(["voz", "mise-ficha"]));
 });

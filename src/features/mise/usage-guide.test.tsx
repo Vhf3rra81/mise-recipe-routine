@@ -16,7 +16,7 @@ vi.mock("@tanstack/react-router", () => ({ useLocation: () => ({ pathname: state
 beforeEach(() => {
   state.pending = true; state.section = null; state.path = "/plano";
   state.navigate.mockReset(); state.update.mockReset(); state.update.mockResolvedValue({ error: null });
-  sessionStorage.clear(); guideStore.reset(); vi.useRealTimers();
+  sessionStorage.clear(); localStorage.clear(); guideStore.reset(); vi.useRealTimers();
 });
 afterEach(() => { cleanup(); document.body.innerHTML = ""; });
 const panel = () => screen.queryByRole("region", { name: "Guia interativo" });
@@ -42,7 +42,7 @@ it("starts at the chosen area by opening its real tab", () => {
   click("Iniciar guia");
   expect(state.navigate).toHaveBeenCalledWith({ to: "/compras" });
   expect(screen.getByRole("heading", { name: "Lista de compras" })).toBeTruthy();
-  expect(screen.getByText("Passo 7 de 9")).toBeTruthy();
+  expect(screen.getByText("Passo 9 de 11")).toBeTruthy();
 });
 it("highlights the real control of the step and removes the highlight when moving on", () => {
   document.body.innerHTML = '<div class="stats-grid"></div><div class="upcoming-title"></div>';
@@ -129,4 +129,38 @@ it("can be collapsed and shown again without losing the step", () => {
   expect(panel()).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /Mostrar guia/ }));
   expect(screen.getByRole("heading", { name: "Mise-en-place" })).toBeTruthy();
+});
+it("dims the rest of the screen around the presented area and removes the dimming on close", () => {
+  document.body.innerHTML = '<div class="stats-grid"></div>';
+  Element.prototype.scrollIntoView = vi.fn();
+  const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    return (this.classList.contains("stats-grid") ? { top: 100, left: 40, width: 600, height: 120 } : { top: 0, left: 0, width: 0, height: 0 }) as DOMRect;
+  });
+  render(<UsageGuide />);
+  expect(document.querySelector(".guide-spot")).toBeNull();
+  click("Iniciar guia");
+  const spot = document.querySelector<HTMLElement>(".guide-spot");
+  expect(spot?.style.top).toBe("92px");
+  expect(spot?.style.width).toBe("616px");
+  click("Fechar");
+  expect(document.querySelector(".guide-spot")).toBeNull();
+  rect.mockRestore();
+});
+it("uses the chosen time per step, shows the time left and resumes from it after a pause", () => {
+  vi.useFakeTimers();
+  render(<UsageGuide />);
+  fireEvent.click(screen.getByRole("button", { name: "10 s" }));
+  click("Apresentação automática");
+  act(() => { vi.advanceTimersByTime(6000); });
+  expect(screen.getByRole("heading", { name: "Plano de hoje" })).toBeTruthy();
+  expect(screen.getByText(/Faltam 4 s/)).toBeTruthy();
+  click("Pausar");
+  act(() => { vi.advanceTimersByTime(60000); });
+  expect(screen.getByText(/Faltam 4 s/)).toBeTruthy();
+  click("Continuar");
+  act(() => { vi.advanceTimersByTime(3900); });
+  expect(screen.getByRole("heading", { name: "Plano de hoje" })).toBeTruthy();
+  act(() => { vi.advanceTimersByTime(200); });
+  expect(screen.getByRole("heading", { name: "Pessoas por dia" })).toBeTruthy();
+  expect(localStorage.getItem("mise-guide-seconds")).toBe("10");
 });

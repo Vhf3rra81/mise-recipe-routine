@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, ChevronUp, CircleHelp, Pause, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
 import { useTranslation } from "./use-language";
-import { AUTO_SECONDS, areaStart, guideAreas, guidePending, guideSteps, guideStore, pathStart, type GuideStep } from "./guide-tour";
+import { AUTO_CHOICES, areaStart, createButton, guideAreas, guidePending, guideSteps, guideStore, pathStart, unionBox, type Box, type GuideStep } from "./guide-tour";
 
 
 function findTarget(step: GuideStep): HTMLElement | null {
@@ -15,6 +16,14 @@ function findTarget(step: GuideStep): HTMLElement | null {
   }
   return null;
 }
+/** The area kept bright: every region control on screen, or the highlighted control itself. */
+function findRegion(step: GuideStep): Box | null {
+  const parts = (step.region ?? []).flatMap((selector) => [...document.querySelectorAll<HTMLElement>(selector)]);
+  const target = findTarget(step);
+  return unionBox(parts.map((part) => part.getBoundingClientRect())) ?? (target ? unionBox([target.getBoundingClientRect()]) : null);
+}
+const sameBox = (a: Box | null, b: Box | null) => a === b || (!!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height);
+const secondsKey = "mise-guide-seconds";
 const formOpen = () => document.querySelector(".mise-modal") !== null;
 
 /** Opens the guide from anywhere in the app, optionally on the first step of a tab. */
@@ -31,6 +40,7 @@ export function UsageGuide() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [canTry, setCanTry] = useState(false);
+  const [spot, setSpot] = useState<Box | null>(null);
   const userId = auth.user?.id ?? "";
   const items = useMemo(() => guideSteps(auth.section, auth.admin), [auth.section, auth.admin]);
   const areas = useMemo(() => guideAreas(items), [items]);
@@ -43,7 +53,7 @@ export function UsageGuide() {
     const next = items[index];
     if (!next) return;
     const moves = next.to !== pathname;
-    guideStore.set({ open: true, mode: "tour", index, area: next.area, collapsed: false, trying: false, pendingPath: moves ? next.to : null, ...extra });
+    guideStore.set({ open: true, mode: "tour", index, area: next.area, collapsed: false, trying: false, remaining: guideStore.get().seconds * 1000, pendingPath: moves ? next.to : null, ...extra });
     if (moves) void navigate({ to: next.to });
   }, [items, pathname, navigate]);
 
@@ -52,6 +62,18 @@ export function UsageGuide() {
     const here = items.find((item) => item.to === pathname);
     guideStore.set({ open: true, mode: "menu", auto: false, paused: false, collapsed: false, trying: false, pendingPath: null, area: here?.area ?? areas[0] ?? "" });
   }, [items, areas, pathname]);
+
+  // The chosen step duration is a preference of this device.
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(secondsKey));
+      if ((AUTO_CHOICES as readonly number[]).includes(saved) && saved !== guideStore.get().seconds && guideStore.get().mode === "menu") guideStore.set({ seconds: saved, remaining: saved * 1000 });
+    } catch { /* The default duration applies. */ }
+  }, []);
+  function chooseSeconds(seconds: number) {
+    guideStore.set({ seconds, remaining: seconds * 1000 });
+    try { localStorage.setItem(secondsKey, String(seconds)); } catch { /* Kept for this visit only. */ }
+  }
 
   // First entry: open the menu once per page load, unless it was closed in this session.
   useEffect(() => {
@@ -83,7 +105,7 @@ export function UsageGuide() {
     if (!current.open || current.mode !== "tour") return;
     if (items[current.index]?.to === pathname) return;
     const start = pathStart(items, pathname);
-    if (start >= 0) guideStore.set({ index: start, area: items[start]?.area ?? current.area });
+    if (start >= 0) guideStore.set({ index: start, area: items[start]?.area ?? current.area, remaining: current.seconds * 1000 });
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Highlight the real control once the tab has rendered it.
@@ -99,29 +121,58 @@ export function UsageGuide() {
       if (!target) return false;
       target.classList.add("guide-highlight");
       target.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
-      setCanTry(!!step!.tryIt && target.matches("button:not(:disabled)"));
+      setCanTry(!!step!.tryIt && document.querySelector(`${createButton}:not(:disabled)`) !== null);
       return true;
     }
+    // A tab change can reset the scroll after the first attempt: bring the control back above the panel.
+    const settle = [400, 1000].map((delay) => window.setTimeout(() => {
+      const top = target?.getBoundingClientRect().top;
+      if (top !== undefined && (top < 0 || top > window.innerHeight * 0.45)) target?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+    }, delay));
     let timer: number | undefined;
     if (!mark()) {
       setCanTry(false);
       timer = window.setInterval(() => { if (mark() || ++tries > 40) window.clearInterval(timer); }, 250);
     }
-    return () => { window.clearInterval(timer); target?.classList.remove("guide-highlight"); };
+    return () => { window.clearInterval(timer); settle.forEach((id) => window.clearTimeout(id)); target?.classList.remove("guide-highlight"); };
   }, [touring, stepId, onTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Automatic presentation: one step every 5 seconds, stopped by Pausar, a form or the last step.
+  // Dim everything except the presented area, following it through scrolling and resizing.
+  const lit = touring && onTab && !guide.trying;
+  useEffect(() => {
+    if (!lit || !step) { setSpot(null); return; }
+    let frame = 0;
+    const measure = () => {
+      const next = formOpen() ? null : findRegion(step);
+      setSpot((old) => (sameBox(old, next) ? old : next));
+    };
+    const soon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
+    measure();
+    const timer = window.setInterval(measure, 200);
+    window.addEventListener("scroll", soon, true);
+    window.addEventListener("resize", soon);
+    return () => { window.clearInterval(timer); cancelAnimationFrame(frame); window.removeEventListener("scroll", soon, true); window.removeEventListener("resize", soon); };
+  }, [lit, stepId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Automatic presentation: counts down the chosen time per step; Pausar freezes what is left.
   const playing = touring && guide.auto && !guide.paused && !guide.trying && !guide.collapsed;
+  const goRef = useRef(go);
+  goRef.current = go;
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setTimeout(() => {
+    let last = Date.now();
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      const current = guideStore.get();
+      const left = current.remaining - (now - last);
+      last = now;
+      if (left > 0) { guideStore.set({ remaining: left }); return; }
       // Never leave a page while the user has a form open: unsaved input would be lost.
-      if (formOpen()) { guideStore.set({ paused: true }); return; }
-      const current = guideStore.get().index;
-      if (current < items.length - 1) go(current + 1); else guideStore.set({ auto: false });
-    }, AUTO_SECONDS * 1000);
-    return () => window.clearTimeout(timer);
-  }, [playing, guide.index, items.length, go]);
+      if (formOpen()) { guideStore.set({ paused: true, remaining: 0 }); return; }
+      if (current.index < items.length - 1) goRef.current(current.index + 1); else guideStore.set({ auto: false, remaining: 0 });
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [playing, items.length]);
 
   // Experimentar: the panel stays out of the way while the real form is open.
   useEffect(() => {
@@ -151,19 +202,29 @@ export function UsageGuide() {
   }
   function tryIt() {
     if (!step) return;
-    const target = findTarget(step);
+    const target = document.querySelector<HTMLElement>(`${createButton}:not(:disabled)`);
     if (!target) return;
-    guideStore.set({ trying: true, collapsed: true });
+    guideStore.set({ trying: true, collapsed: true, paused: guide.auto });
     target.click();
   }
 
   if (!step || !auth.user) return null;
   const last = guide.index >= items.length - 1;
   const position = tr("Passo {0} de {1}", [guide.index + 1, items.length]);
+  const total = guide.seconds * 1000;
+  const duration = (
+    <div className="guide-duration" role="group" aria-label={tr("Duração de cada passo")}>
+      <span>{tr("Duração de cada passo")}</span>
+      {AUTO_CHOICES.map((seconds) => <Button key={seconds} size="sm" variant={seconds === guide.seconds ? "secondary" : "outline"} aria-pressed={seconds === guide.seconds} onClick={() => chooseSeconds(seconds)}>{`${seconds} s`}</Button>)}
+    </div>
+  );
   return <>
     <Button variant="ghost" size="sm" className="guide-button" aria-label={tr("Guia interativo")} title={tr("Guia interativo")} aria-expanded={guide.open} onClick={() => (guide.open && guide.collapsed ? guideStore.set({ collapsed: false, trying: false }) : openMenu())}>
       <CircleHelp /><span>{tr("Guia interativo")}</span>
     </Button>
+    {/* Rendered at the page root so the dimming and the panel sit above every part of the shell. */}
+    {(spot || guide.open) && createPortal(<>
+    {spot && <div className="guide-spot no-print" aria-hidden="true" style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height }} />}
     {guide.open && guide.collapsed && (
       <Button className="guide-pill no-print" onClick={() => guideStore.set({ collapsed: false, trying: false })}>
         <ChevronUp />{tr("Mostrar guia")}{guide.mode === "tour" ? ` · ${position}` : ""}
@@ -186,14 +247,15 @@ export function UsageGuide() {
             <summary>{tr("Perguntas frequentes")}</summary>
             {items.map((item, index) => item.question && <Button key={item.id} variant="link" size="sm" onClick={() => go(index, { auto: false, paused: false })}>{tr(item.question)}</Button>)}
           </details>
+          {duration}
           <div className="guide-actions">
             <Button onClick={() => go(areaStart(items, guide.area), { auto: false, paused: false })}>{tr("Iniciar guia")}</Button>
             <Button variant="outline" onClick={() => go(areaStart(items, guide.area), { auto: true, paused: false })}><Play />{tr("Apresentação automática")}</Button>
             <Button variant="ghost" onClick={close}>{tr("Fechar")}</Button>
           </div>
         </> : <>
-          <div className="guide-progress" aria-live="polite">{position}{guide.auto ? ` · ${tr(guide.paused ? "Em pausa" : "Apresentação automática")}` : ""}</div>
-          {guide.auto && <div className="guide-timer" aria-hidden="true"><span key={`${guide.index}-${guide.paused}`} className={playing ? "running" : undefined} /></div>}
+          <div className="guide-progress" aria-live="polite">{position}{guide.auto ? ` · ${tr(guide.paused ? "Em pausa" : "Apresentação automática")} · ${tr("Faltam {0} s", [Math.ceil(guide.remaining / 1000)])}` : ""}</div>
+          {guide.auto && <div className="guide-timer" aria-hidden="true"><span className={playing ? "running" : undefined} style={{ width: `${Math.min(100, Math.max(0, 100 - (guide.remaining / total) * 100))}%` }} /></div>}
           <h2>{tr(step.title)}</h2>
           <p className="guide-text" aria-live="polite">{tr(step.text)}</p>
           {error && <p role="alert" className="warning">{error}</p>}
@@ -207,11 +269,13 @@ export function UsageGuide() {
               ? <Button variant="outline" onClick={() => guideStore.set({ paused: false })}><Play />{tr("Continuar")}</Button>
               : <Button variant="outline" onClick={() => guideStore.set({ paused: true })}><Pause />{tr("Pausar")}</Button>)}
             {canTry && <Button variant="secondary" onClick={tryIt}>{tr("Experimentar")}</Button>}
+            {guide.auto && duration}
             <Button variant="ghost" disabled={busy} onClick={close}>{tr("Fechar")}</Button>
           </div>
         </>}
       </aside>
     )}
+    </>, document.body)}
   </>;
 }
 

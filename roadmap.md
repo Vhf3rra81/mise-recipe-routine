@@ -96,3 +96,5 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [ ] Recuperação: confirmar receção de e-mail e abertura de uma ligação real após publicar; depende de uma caixa de correio do utilizador.
 
 - [x] Edição das pessoas reposta no cartão superior, só a data por baixo de Próximas tarefas; imagem inicial como fundo global desfocado. Verificados computador, navegador móvel e instalada simulada com conta temporária, gravação independente por dia e 231 testes.
+
+- [x] Guia interativo (2.ª versão do documento): resto do ecrã escurecido a 22% com a área apresentada nítida, duração por passo de 5, 10, 15 ou 20 s (inicial 5 s), tempo restante visível, Pausar congela a contagem, passos «Inserção por voz» e «Associar uma ficha». Verificado em computador, telemóvel e app instalada simulada com conta temporária; 252 testes.
