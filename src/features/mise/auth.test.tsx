@@ -7,6 +7,7 @@ const cloud = vi.hoisted(() => ({
   role: true,
   listener: (_event: string) => {},
   signOut: vi.fn(async () => ({ error: null })),
+  signUp: vi.fn(async (_input: unknown) => ({ error: null })),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -20,6 +21,7 @@ vi.mock("@/integrations/supabase/client", () => ({
         return { data: { subscription: { unsubscribe: () => {} } } };
       },
       signOut: cloud.signOut,
+      signUp: cloud.signUp,
     },
     from: () => ({
       select: () => ({
@@ -150,4 +152,13 @@ describe("Cloud-verified administrator session", () => {
     expect(localStorage.getItem("mise-password-recovery-user")).toBeNull();
   });
 
+});
+
+it("marks self-registered accounts for their first-use guide", async () => {
+  await mount();
+  await observed?.signUp("Maria", "Silva", "new@example.com", "test-password");
+  expect(cloud.signUp).toHaveBeenCalledWith(expect.objectContaining({
+    options: expect.objectContaining({ data: expect.objectContaining({ mise_guide_pending: true }) }),
+  }));
+  cleanup();
 });

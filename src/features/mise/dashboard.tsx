@@ -11,6 +11,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Snowflake,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMise } from "./store";
@@ -134,8 +136,13 @@ export function Dashboard() {
       </div>
       <div className="dashboard-columns">
         <section className="section-block">
-          <div className="section-title">
+          <div className="section-title upcoming-title">
             <h2>{tr("Próximas tarefas")}</h2>
+            <div className="day-navigation" role="group" aria-label={tr("Dia do número de pessoas")}>
+              <Button variant="ghost" size="icon" aria-label={tr("Dia anterior")} disabled={headcount !== null} onClick={() => setPeopleDate(addDays(peopleDate, -1))}><ChevronLeft /></Button>
+              <span aria-live="polite">{formatDate(peopleDate)}</span>
+              <Button variant="ghost" size="icon" aria-label={tr("Dia seguinte")} disabled={headcount !== null} onClick={() => setPeopleDate(addDays(peopleDate, 1))}><ChevronRight /></Button>
+            </div>
             <Button variant="link" size="sm" asChild>
               <Link to="/tarefas">{tr("Ver todas ")}<ArrowRight />
               </Link>
@@ -163,19 +170,6 @@ export function Dashboard() {
               text={tr("Ainda sem tarefas previstas para hoje.")}
             />
           )}
-          <div className="people-planner">
-            <label className="people-planner-field">
-              <span>{tr("Dia")}</span>
-              <input
-                type="date"
-                className="stat-date"
-                aria-label={tr("Dia do número de pessoas")}
-                value={peopleDate}
-                disabled={headcount !== null}
-                onChange={(event) => { if (event.target.value) setPeopleDate(event.target.value); }}
-              />
-            </label>
-          </div>
         </section>
         <section className="section-block">
           <div className="section-title">

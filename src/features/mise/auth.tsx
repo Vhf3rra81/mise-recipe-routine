@@ -313,7 +313,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password,
         options: {
           emailRedirectTo: window.location.origin,
-          data: { first_name: first, last_name: last, username: `${first} ${last}`.trim() },
+          data: { first_name: first, last_name: last, username: `${first} ${last}`.trim(), mise_guide_pending: true },
         },
       });
       return message(error);

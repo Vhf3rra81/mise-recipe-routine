@@ -52,6 +52,7 @@ import { KitchenAssistant } from "./assistant";
 import { useServerFn } from "@tanstack/react-start";
 import { issueSectionAccounts, listSectionAccounts, teamLoginStatus, unlockTeamAccess } from "./section-accounts.functions";
 import { usernamePattern } from "./username";
+import { UsageGuide } from "./usage-guide";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
   { to: "/tarefas", label: "Tarefas diárias", shortLabel: "Tarefas", icon: ClipboardList },
@@ -619,6 +620,7 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className="topbar-actions">
+            <UsageGuide />
             <KitchenAssistant />
             <ProfileMenu />
           </div>

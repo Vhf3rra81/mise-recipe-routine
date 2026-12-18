@@ -1,4 +1,6 @@
 # Mise
+- [x] Guia interativo para contas novas, etapas segundo as regras da Mise, adiar/reabrir e conclusão guardada na conta; abertura automática, conclusão e recarregamento verificados com conta temporária nas três versões. Registo real com confirmação por e-mail não ensaiado.
+- [x] Data entre Próximas tarefas e Ver todas, com setas diárias e sem selecionador; verificada nas três versões, mantendo pessoas no cartão de topo.
 - [x] Impressão única em Compras, com pop-up para lista completa simples ou por fornecedor; conteúdo e chamada de impressão verificados nas três versões. A janela de impressão do sistema não é observável no ensaio.
 - [x] Faturas PDF/imagem em Compras e Stock, revisão e associação ao catálogo, entradas e custos sem conversões inventadas; 224 testes passaram, leitura real de PDF e PNG e gravação com conta temporária verificadas nas três versões. Não ensaiados: JPG/WebP, fotografias desfocadas, documentos perto de 4 MB e com muitos artigos.
 - [x] Preencher a ficha a partir de um anexo .xlsx (lido no aparelho) ou .pdf (lido por inteligência artificial), só campos vazios, sem repetir ingredientes e com revisão antes de guardar; 219 testes e ensaio com conta temporária em computador, navegador móvel e instalada simulada. Por ensaiar: PDF digitalizado e PDF perto dos 4 MB.
