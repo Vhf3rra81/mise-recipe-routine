@@ -70,4 +70,4 @@ use the editor.
 - Consumption reports sum net consumption movements and reset by archiving totals plus a versioned baseline, never deleting tasks or movements; this retains corrections after reopening.
 - Inventory PDFs lazy-load the PDF library on download for SSR.
 
-- An authenticated Gateway function fills the reviewed invoice form; exact catalogue matches and explicit purchase units prevent invented products/conversions.
+- Authenticated Gateway invoice import uses exact catalogue matches and explicit purchase units to avoid invented products/conversions.

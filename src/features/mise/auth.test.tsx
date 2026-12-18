@@ -59,6 +59,8 @@ describe("Cloud-verified administrator session", () => {
     cloud.signOut.mockClear();
     observed = undefined;
     sessionStorage.clear();
+    localStorage.clear();
+    window.history.replaceState(null, "", "/");
   });
   afterEach(() => {
     cleanup();
@@ -115,4 +117,37 @@ describe("Cloud-verified administrator session", () => {
     expect(observed?.admin).toBe(false);
     expect(observed?.canWrite()).toBe(true);
   });
+  it("keeps recovery outside the kitchen and admin password-session expiry", async () => {
+    cloud.deadline = "";
+    window.history.replaceState(null, "", "/reset-password#type=recovery&access_token=test-only");
+    await mount();
+    expect(observed?.recovery).toBe(true);
+    expect(observed?.user).toBeNull();
+    expect(observed?.canWrite()).toBe(false);
+    expect(cloud.signOut).not.toHaveBeenCalled();
+    window.history.replaceState(null, "", "/");
+  });
+  it("revokes kitchen UI access when a recovery event arrives", async () => {
+    await mount();
+    await act(async () => { cloud.listener("PASSWORD_RECOVERY"); vi.advanceTimersByTime(0); });
+    expect(observed?.recovery).toBe(true);
+    expect(observed?.user).toBeNull();
+    expect(observed?.canWrite()).toBe(false);
+    expect(cloud.signOut).not.toHaveBeenCalled();
+  });
+
+  it("restores recovery isolation on reload after the token hash is cleared", async () => {
+    localStorage.setItem("mise-password-recovery-user", "test-user");
+    await mount();
+    expect(observed?.recovery).toBe(true);
+    expect(observed?.canWrite()).toBe(false);
+    cleanup();
+    await mount();
+    expect(observed?.recovery).toBe(true);
+    expect(observed?.user).toBeNull();
+    expect(cloud.signOut).not.toHaveBeenCalled();
+    await act(async () => { await observed?.signOut(); });
+    expect(localStorage.getItem("mise-password-recovery-user")).toBeNull();
+  });
+
 });

@@ -1,5 +1,23 @@
 /** Interface translations; never apply to user-entered content. */
 export const translations: Record<string, readonly [string, string]> = {
+  "Mostrar palavra-passe": ["Show password", "Mostrar contraseña"],
+  "Ocultar palavra-passe": ["Hide password", "Ocultar contraseña"],
+  "Esqueceu-se da palavra-passe?": ["Forgot your password?", "¿Olvidó su contraseña?"],
+  "Recuperar palavra-passe": ["Recover password", "Recuperar contraseña"],
+  "Enviar ligação de recuperação": ["Send recovery link", "Enviar enlace de recuperación"],
+  "Use o e-mail de registo. Para acessos de secção, peça ao Admin uma nova palavra-passe.": ["Use your registered email. For section access, ask Admin for a new password.", "Use el correo de registro. Para acceder como sección, pida al Admin una nueva contraseña."],
+  "Não foi possível enviar a ligação. Tente novamente dentro de alguns minutos.": ["Could not send the link. Try again in a few minutes.", "No se pudo enviar el enlace. Inténtelo de nuevo en unos minutos."],
+  "Se existir uma conta com este e-mail, receberá uma ligação para recuperar a palavra-passe. Verifique também o correio indesejado.": ["If an account exists with this email, you will receive a password recovery link. Check your spam folder too.", "Si existe una cuenta con este correo, recibirá un enlace para recuperar la contraseña. Revise también el correo no deseado."],
+  "Definir nova palavra-passe": ["Set new password", "Definir nueva contraseña"],
+  "Nova palavra-passe": ["New password", "Nueva contraseña"],
+  "Confirmar palavra-passe": ["Confirm password", "Confirmar contraseña"],
+  "Guardar nova palavra-passe": ["Save new password", "Guardar nueva contraseña"],
+  "A palavra-passe deve ter entre 6 e 72 caracteres.": ["The password must have between 6 and 72 characters.", "La contraseña debe tener entre 6 y 72 caracteres."],
+  "As palavras-passe não coincidem.": ["Passwords do not match.", "Las contraseñas no coinciden."],
+  "Não foi possível alterar a palavra-passe. Peça uma nova ligação ou escolha outra palavra-passe.": ["Could not change the password. Request a new link or choose another password.", "No se pudo cambiar la contraseña. Solicite un nuevo enlace o elija otra contraseña."],
+  "Palavra-passe alterada. Entre com a nova palavra-passe.": ["Password changed. Sign in with your new password.", "Contraseña cambiada. Entre con la nueva contraseña."],
+  "A ligação de recuperação é inválida ou expirou. Volte ao início e peça uma nova ligação.": ["The recovery link is invalid or expired. Go back to the start and request a new link.", "El enlace de recuperación no es válido o ha caducado. Vuelva al inicio y solicite un nuevo enlace."],
+
   "Pré-visualização do inventário": ["Inventory preview", "Vista previa del inventario"],
   "Reveja os produtos e saldos antes de descarregar o PDF.": ["Review products and balances before downloading the PDF.", "Revise los productos y saldos antes de descargar el PDF."],
   "Sem produtos no inventário.": ["No products in the inventory.", "No hay productos en el inventario."],

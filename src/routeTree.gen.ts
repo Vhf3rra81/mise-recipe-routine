@@ -15,6 +15,7 @@ import { Route as FichasRouteImport } from './routes/fichas'
 import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as MiseRouteImport } from './routes/mise'
 import { Route as PlanoRouteImport } from './routes/plano'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TarefasRouteImport } from './routes/tarefas'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const PlanoRoute = PlanoRouteImport.update({
   path: '/plano',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TarefasRoute = TarefasRouteImport.update({
   id: '/tarefas',
   path: '/tarefas',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/inventario': typeof InventarioRoute
   '/mise': typeof MiseRoute
   '/plano': typeof PlanoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/tarefas': typeof TarefasRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/inventario': typeof InventarioRoute
   '/mise': typeof MiseRoute
   '/plano': typeof PlanoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/tarefas': typeof TarefasRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/inventario': typeof InventarioRoute
   '/mise': typeof MiseRoute
   '/plano': typeof PlanoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/tarefas': typeof TarefasRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/mise'
     | '/plano'
+    | '/reset-password'
     | '/tarefas'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/mise'
     | '/plano'
+    | '/reset-password'
     | '/tarefas'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/mise'
     | '/plano'
+    | '/reset-password'
     | '/tarefas'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   InventarioRoute: typeof InventarioRoute
   MiseRoute: typeof MiseRoute
   PlanoRoute: typeof PlanoRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TarefasRoute: typeof TarefasRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlanoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tarefas': {
       id: '/tarefas'
       path: '/tarefas'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   InventarioRoute: InventarioRoute,
   MiseRoute: MiseRoute,
   PlanoRoute: PlanoRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   TarefasRoute: TarefasRoute,
 }
 export const routeTree = rootRouteImport

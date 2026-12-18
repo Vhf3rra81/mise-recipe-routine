@@ -1,0 +1,1 @@
+- Recovery uses a public reset page and a verified-user, denial-only browser marker cleared on password login/sign-out; this preserves recovery across reloads without granting kitchen access or extending admin sessions.

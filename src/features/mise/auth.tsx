@@ -18,9 +18,21 @@ import { signInWithSection } from "./section-sign-in.functions";
 import { isEmailLogin } from "./username";
 
 const TRIAL_KEY = "mise-trial";
+// A denial-only marker: it never grants access and is checked against the verified user.
+const RECOVERY_KEY = "mise-password-recovery-user";
+function recoveryUser() {
+  try { return window.localStorage.getItem(RECOVERY_KEY); } catch { return null; }
+}
+function markRecovery(userId: string | null) {
+  try {
+    if (userId) window.localStorage.setItem(RECOVERY_KEY, userId);
+    else window.localStorage.removeItem(RECOVERY_KEY);
+  } catch { /* The current page still isolates recovery if storage is unavailable. */ }
+}
 const EXPIRED = "A palavra-passe deste perfil expirou. Peça uma nova ao administrador.";
 type Auth = {
   ready: boolean;
+  recovery: boolean;
   user: User | null;
   trial: boolean;
   name: string;
@@ -59,6 +71,8 @@ function message(e: { message: string } | null) {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const tr = useTranslation();
   const [ready, setReady] = useState(false);
+  const [recovery, setRecovery] = useState(false);
+  const recoveryRef = useRef(false);
   const [user, setUser] = useState<User | null>(null);
   const [trial, setTrial] = useState(false);
   const [admin, setAdmin] = useState(false);
@@ -97,6 +111,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextUser = identityError ? null : identity.user;
       let nextAdmin = false;
       let nextDeadline: number | null = null;
+      if (nextUser && recoveryUser() === nextUser.id) recoveryRef.current = true;
+      if (recoveryRef.current) {
+        if (version === generation.current) {
+          if (nextUser) markRecovery(nextUser.id);
+          access.current = { user: null, admin: false, deadline: null };
+          setUser(null); setAdmin(false); setDeadline(null);
+          setRecovery(!!nextUser); setReady(true);
+        }
+        return;
+      }
       if (nextUser) {
         const { data: role, error: roleError } = await supabase
           .from("user_roles")
@@ -141,7 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (sectionError) throw sectionError;
         nextSection = (s as string | null) || null;
       }
-      if (version !== generation.current) return;
+      if (version !== generation.current || recoveryRef.current) return;
       sectionRef.current = nextSection;
       setSection(nextSection);
       access.current = { user: nextUser, admin: nextAdmin, deadline: nextDeadline };
@@ -192,10 +216,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, expiry, validateSession]);
   useEffect(() => {
     setTrial(window.sessionStorage.getItem(TRIAL_KEY) === "1");
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    recoveryRef.current = window.location.pathname === "/reset-password" && hash.get("type") === "recovery" && !!hash.get("access_token");
     let queued: number | undefined;
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "INITIAL_SESSION") return;
+      if (event === "PASSWORD_RECOVERY") {
+        recoveryRef.current = true;
+        generation.current += 1;
+        access.current = { user: null, admin: false, deadline: null };
+        setUser(null); setAdmin(false); setDeadline(null);
+        window.clearTimeout(queued);
+        queued = window.setTimeout(() => void validateSession(), 0);
+        return;
+      }
       if (event === "SIGNED_OUT") {
+        recoveryRef.current = false; setRecovery(false); markRecovery(null);
         generation.current += 1;
         access.current = { user: null, admin: false, deadline: null };
         setUser(null);
@@ -217,6 +253,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [validateSession]);
   const value: Auth = {
     ready,
+    recovery,
     user,
     trial: !user && trial,
     name:
@@ -232,7 +269,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     section: user ? section : null,
     canWrite() {
       const current = access.current;
-      return !!current.user && (expiryRef.current === null || expiryRef.current > Date.now()) && (!sectionRef.current || creatorProfiles.includes(sectionRef.current)) && (!current.admin || adminSessionActive(current.deadline));
+      return !recoveryRef.current && !!current.user && (expiryRef.current === null || expiryRef.current > Date.now()) && (!sectionRef.current || creatorProfiles.includes(sectionRef.current)) && (!current.admin || adminSessionActive(current.deadline));
     },
     startTrial() {
       window.sessionStorage.setItem(TRIAL_KEY, "1");
@@ -251,6 +288,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch { error = { message: "invalid login" }; }
       }
       if (!error) {
+        recoveryRef.current = false; setRecovery(false); markRecovery(null);
         window.sessionStorage.removeItem(TRIAL_KEY);
         await validateSession();
       }
@@ -263,6 +301,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!result.ok) return tr(result.retryLater ? "Tente novamente dentro de alguns minutos." : "Secção ou palavra-passe incorretas.");
         const { error } = await supabase.auth.setSession({ access_token: result.access_token, refresh_token: result.refresh_token });
         if (error) return tr("Secção ou palavra-passe incorretas.");
+        recoveryRef.current = false; setRecovery(false); markRecovery(null);
         window.sessionStorage.removeItem(TRIAL_KEY);
         await validateSession();
         return "";
@@ -291,6 +330,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return "";
     },
     async signOut() {
+      recoveryRef.current = false; setRecovery(false); markRecovery(null);
       generation.current += 1;
       access.current = { user: null, admin: false, deadline: null };
       setUser(null);
