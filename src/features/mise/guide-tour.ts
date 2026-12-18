@@ -102,4 +102,4 @@ export const guideStore = {
   },
   reset() { state = closedGuide; listeners.forEach((listener) => listener()); },
 };
-export const AUTO_SECONDS = 10;
+export const AUTO_SECONDS = 5;

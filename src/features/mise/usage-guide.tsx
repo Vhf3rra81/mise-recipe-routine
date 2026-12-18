@@ -110,7 +110,7 @@ export function UsageGuide() {
     return () => { window.clearInterval(timer); target?.classList.remove("guide-highlight"); };
   }, [touring, stepId, onTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Automatic presentation: one step every 10 seconds, stopped by Pausar, a form or the last step.
+  // Automatic presentation: one step every 5 seconds, stopped by Pausar, a form or the last step.
   const playing = touring && guide.auto && !guide.paused && !guide.trying && !guide.collapsed;
   useEffect(() => {
     if (!playing) return;

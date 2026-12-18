@@ -1843,7 +1843,7 @@ textarea {
 .guide-progress { font-size: 12px; color: var(--muted-foreground); margin-bottom: 6px; }
 .guide-timer { height: 3px; border-radius: 3px; background: var(--muted); overflow: hidden; margin-bottom: 10px; }
 .guide-timer span { display: block; height: 100%; width: 0; background: var(--terracotta); }
-.guide-timer span.running { animation: guide-timer 10s linear forwards; }
+.guide-timer span.running { animation: guide-timer 5s linear forwards; }
 .guide-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
 .guide-areas button { height: auto; min-height: 34px; white-space: normal; }
 .guide-questions { margin-top: 12px; font-size: 13px; }

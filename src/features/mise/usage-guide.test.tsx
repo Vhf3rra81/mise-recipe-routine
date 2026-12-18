@@ -54,12 +54,12 @@ it("highlights the real control of the step and removes the highlight when movin
   expect(document.querySelector(".stats-grid")?.classList.contains("guide-highlight")).toBe(false);
   expect(document.querySelector(".upcoming-title")?.classList.contains("guide-highlight")).toBe(true);
 });
-it("advances every 10 seconds in the automatic presentation and stops while paused", () => {
+it("advances every 5 seconds in the automatic presentation and stops while paused", () => {
   vi.useFakeTimers();
   render(<UsageGuide />);
   click("Apresentação automática");
   expect(screen.getByRole("heading", { name: "Plano de hoje" })).toBeTruthy();
-  act(() => { vi.advanceTimersByTime(9000); });
+  act(() => { vi.advanceTimersByTime(4000); });
   expect(screen.getByRole("heading", { name: "Plano de hoje" })).toBeTruthy();
   act(() => { vi.advanceTimersByTime(1000); });
   expect(screen.getByRole("heading", { name: "Pessoas por dia" })).toBeTruthy();
@@ -68,12 +68,12 @@ it("advances every 10 seconds in the automatic presentation and stops while paus
   expect(screen.getByRole("heading", { name: "Pessoas por dia" })).toBeTruthy();
   const form = document.createElement("div"); form.className = "mise-modal"; document.body.appendChild(form);
   click("Continuar");
-  act(() => { vi.advanceTimersByTime(10000); });
+  act(() => { vi.advanceTimersByTime(5000); });
   expect(state.navigate).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "Continuar" })).toBeTruthy();
   document.querySelector(".mise-modal")?.remove();
   click("Continuar");
-  act(() => { vi.advanceTimersByTime(10000); });
+  act(() => { vi.advanceTimersByTime(5000); });
   expect(state.navigate).toHaveBeenCalledWith({ to: "/tarefas" });
 });
 it("follows the tab the user opens by hand", () => {
