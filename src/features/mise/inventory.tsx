@@ -9,7 +9,6 @@ import { decimal, exactQuantity, shoppingQuantity, stockInPurchaseUnit, today, p
 import { balances, clearMovements, movement, toStockUnit, type StockBalance, type StockMovement } from "./movements";
 import { Shell, PageHeading, Empty, Modal, Field } from "./shared";
 import { stockCatalog } from "./purchases-ledger";
-import { InvoiceDialog } from "./invoices";
 import { InventoryPdfButton } from "./inventory-pdf";
 import { purchaseDisplay } from "./purchase-display";
 import { withResponsible, splitResponsible, loadLastResponsible, rememberResponsible } from "./responsible";
@@ -234,7 +233,6 @@ export function Inventory() {
   const { data, save } = useMise();
   const [clearOpen, setClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
-  const [stockOpen, setStockOpen] = useState(false);
   const [action, setAction] = useState<{ target: StockBalance; mode: "waste" | "count" } | null>(null);
   const rows = stockCatalog(data);
   const week = monday(today());
@@ -257,10 +255,8 @@ export function Inventory() {
         art="shopping"
       >
         <InventoryPdfButton />
-        <Button onClick={() => setStockOpen(true)}><PackagePlus />{tr("Inserir fatura")}</Button>
       </PageHeading>
 
-      <InvoiceDialog open={stockOpen} onClose={() => setStockOpen(false)} />
       {rows.length ? (
         <div className="table-wrap">
           <table className="shopping-table">

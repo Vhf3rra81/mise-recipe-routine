@@ -1,5 +1,9 @@
 /** Interface translations; never apply to user-entered content. */
 export const translations: Record<string, readonly [string, string]> = {
+  "Pré-visualização do inventário": ["Inventory preview", "Vista previa del inventario"],
+  "Reveja os produtos e saldos antes de descarregar o PDF.": ["Review products and balances before downloading the PDF.", "Revise los productos y saldos antes de descargar el PDF."],
+  "Sem produtos no inventário.": ["No products in the inventory.", "No hay productos en el inventario."],
+  "Descarregar PDF": ["Download PDF", "Descargar PDF"],
   "Como quer imprimir a lista de compras completa?": ["How would you like to print the complete shopping list?", "¿Cómo quiere imprimir la lista de compras completa?"],
   "Completa sem fornecedores": ["Complete without suppliers", "Completa sin proveedores"],
   "Completa dividida por fornecedores": ["Complete grouped by supplier", "Completa dividida por proveedores"],

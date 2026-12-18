@@ -86,3 +86,4 @@ Limites verificados: modo local sem contas/sincronização; anexos sem extraçã
 - [ ] Ensaiar login real (secção, Chefe-Executivo, Sous-Chef) e uma recusa nas três versões, após publicar.
 - [x] «Introduzir stock» aceita qualquer produto das fichas (linha «Outro produto das fichas»), mesmo sem tarefas na semana; verificado nas três versões.
 - [x] Plano de hoje: data do «Número de pessoas» retirada do cartão de topo e colocada por baixo de «Próximas tarefas»; «Os turnos de hoje» e o bloco «Mise-en-place» removidos; «Resumo semanal de tarefas» acrescentado. Verificado em desktop, telemóvel e app instalada simulada; 224 testes.
+- [x] Stock: retirado «Inserir fatura», mantendo-o em Compras; «Criar inventário» abre pré-visualização antes de descarregar o PDF. Verificado em desktop, telemóvel e app instalada simulada, incluindo o conteúdo do PDF; 224 testes passaram.
