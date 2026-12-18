@@ -66,6 +66,12 @@ it("advances every 10 seconds in the automatic presentation and stops while paus
   click("Pausar");
   act(() => { vi.advanceTimersByTime(30000); });
   expect(screen.getByRole("heading", { name: "Pessoas por dia" })).toBeTruthy();
+  const form = document.createElement("div"); form.className = "mise-modal"; document.body.appendChild(form);
+  click("Continuar");
+  act(() => { vi.advanceTimersByTime(10000); });
+  expect(state.navigate).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Continuar" })).toBeTruthy();
+  document.querySelector(".mise-modal")?.remove();
   click("Continuar");
   act(() => { vi.advanceTimersByTime(10000); });
   expect(state.navigate).toHaveBeenCalledWith({ to: "/tarefas" });

@@ -7,7 +7,6 @@ import { useAuth } from "./auth";
 import { useTranslation } from "./use-language";
 import { AUTO_SECONDS, areaStart, guideAreas, guidePending, guideSteps, guideStore, pathStart, type GuideStep } from "./guide-tour";
 
-export { guidePending, guideSteps };
 
 function findTarget(step: GuideStep): HTMLElement | null {
   for (const selector of step.targets) {
@@ -19,7 +18,7 @@ function findTarget(step: GuideStep): HTMLElement | null {
 const formOpen = () => document.querySelector(".mise-modal") !== null;
 
 /** Opens the guide from anywhere in the app, optionally on the first step of a tab. */
-export function openGuide(pathname?: string) {
+function openGuide(pathname?: string) {
   window.dispatchEvent(new CustomEvent("mise-guide", { detail: pathname }));
 }
 
@@ -116,6 +115,8 @@ export function UsageGuide() {
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => {
+      // Never leave a page while the user has a form open: unsaved input would be lost.
+      if (formOpen()) { guideStore.set({ paused: true }); return; }
       const current = guideStore.get().index;
       if (current < items.length - 1) go(current + 1); else guideStore.set({ auto: false });
     }, AUTO_SECONDS * 1000);

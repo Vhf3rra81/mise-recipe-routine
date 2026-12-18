@@ -17,7 +17,10 @@ it("never sends a section profile to shopping, stock, people planning or team ac
   }
 });
 it("explains filling a recipe from a file only to profiles that can create recipes", () => {
-  expect(ids("Garde-manger", false)).toEqual(["plano", "tarefas", "fichas", "mise"]);
+  expect(ids("Garde-manger", false)).toEqual(["plano", "tarefas-consulta", "fichas-consulta", "mise"]);
+  expect(guideSteps("Staff", false).some((step) => step.tryIt)).toBe(false);
+  expect(ids("Patisserie", false)).toContain("tarefas");
+  expect(ids(null, false)).not.toContain("tarefas-consulta");
   expect(ids("Staff", false)).not.toContain("anexos");
   expect(ids("Patisserie", false)).toContain("anexos");
   expect(ids("Sous-Chef", false)).toContain("anexos");

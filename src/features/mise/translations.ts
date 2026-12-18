@@ -1,5 +1,10 @@
 /** Interface translations; never apply to user-entered content. */
 export const translations: Record<string, readonly [string, string]> = {
+  "Consultar fichas técnicas": ["View recipes", "Consultar fichas técnicas"],
+  "Como consultar as minhas tarefas?": ["How do I view my tasks?", "¿Cómo consultar mis tareas?"],
+  "Como consultar uma ficha técnica?": ["How do I view a recipe?", "¿Cómo consultar una ficha técnica?"],
+  "Aqui consulta as tarefas destinadas à sua secção, por data e turno. Toque numa tarefa para ver os detalhes e os ingredientes. Este perfil só consulta: criar e alterar tarefas cabe ao Admin, ao Sous-Chef e ao Chef de Pâtisserie.": ["Here you view the tasks assigned to your section, by date and shift. Tap a task to see its details and ingredients. This profile is view-only: creating and changing tasks is for the Admin, the Sous-Chef and the Chef de Pâtisserie.", "Aquí consulta las tareas destinadas a su sección, por fecha y turno. Toque una tarea para ver los detalles y los ingredientes. Este perfil solo consulta: crear y modificar tareas corresponde al Admin, al Sous-Chef y al Chef de Pâtisserie."],
+  "Aqui consulta as fichas técnicas ligadas às suas tarefas: rendimento, ingredientes, quantidades, modo de preparação e alérgenos. Toque numa ficha para expandir os detalhes e imprimir. Este perfil só consulta; as fichas são criadas e alteradas por quem gere a cozinha.": ["Here you view the recipes linked to your tasks: yield, ingredients, quantities, preparation method and allergens. Tap a recipe to expand its details and print. This profile is view-only; recipes are created and changed by those who manage the kitchen.", "Aquí consulta las fichas técnicas ligadas a sus tareas: rendimiento, ingredientes, cantidades, modo de preparación y alérgenos. Toque una ficha para ampliar los detalles e imprimir. Este perfil solo consulta; las fichas las crean y modifican quienes gestionan la cocina."],
   "Anterior": ["Previous", "Anterior"],
   "Seguinte": ["Next", "Siguiente"],
   "Guia interativo": ["Interactive guide", "Guía interactiva"],

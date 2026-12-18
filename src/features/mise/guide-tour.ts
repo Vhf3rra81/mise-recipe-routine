@@ -13,7 +13,7 @@ export type GuideStep = {
   tryIt?: boolean;
   /** Contextual help question that opens this step. */
   question?: string;
-  only?: "managers" | "creators" | "admin";
+  only?: "managers" | "creators" | "readers" | "admin";
 };
 
 const createButton = ".heading-actions button";
@@ -23,10 +23,14 @@ const steps: GuideStep[] = [
     text: "O Plano resume o serviço do dia: tarefas, produção, descongelações e número de pessoas. Toque num cartão para abrir a área correspondente e nas próximas tarefas para expandir os detalhes. Enquanto não houver tarefas, o resumo fica vazio: comece por criar uma em Tarefas diárias." },
   { id: "pessoas", to: "/plano", area: "Plano de hoje", title: "Pessoas por dia", targets: [".upcoming-title", ".stats-grid"], only: "managers", question: "Como definir o número de pessoas?",
     text: "Use as setas da data entre Próximas tarefas e Ver todas para escolher o dia. Edite Número de pessoas no cartão de topo para esse dia. Ao criar uma tarefa com ficha, confirme que pretende assumir esse número; as tarefas anteriores mantêm o número que tinham." },
-  { id: "tarefas", to: "/tarefas", area: "Tarefas diárias", title: "Criar tarefas", targets: [createButton, ".page-heading"], tryIt: true, question: "Como criar uma tarefa?",
+  { id: "tarefas", to: "/tarefas", area: "Tarefas diárias", title: "Criar tarefas", targets: [createButton, ".page-heading"], tryIt: true, only: "creators", question: "Como criar uma tarefa?",
     text: "Em Nova tarefa, indique o nome, a data, o turno, a secção, o tipo e, quando necessário, a ficha técnica associada. No navegador, o microfone de cada campo permite ditar; na app instalada, use o microfone central das abas. Reveja sempre o texto antes de guardar. Entremetier, Saucier, Garde-manger e Staff só consultam as tarefas que lhes são destinadas." },
-  { id: "fichas", to: "/fichas", area: "Fichas técnicas", title: "Fichas técnicas", targets: [createButton, ".recipe-grid", ".page-heading"], tryIt: true, question: "Como criar uma ficha técnica?",
+  { id: "fichas", to: "/fichas", area: "Fichas técnicas", title: "Fichas técnicas", targets: [createButton, ".recipe-grid", ".page-heading"], tryIt: true, only: "creators", question: "Como criar uma ficha técnica?",
     text: "Nova ficha é a única forma de criar fichas: indique o rendimento base, os ingredientes, as quantidades, as unidades de utilização e o modo de preparação. Nas regras de cada produto, defina a compra, o conteúdo da embalagem, o fornecedor e os alérgenos, sem inventar conversões. Toque numa ficha existente para expandir os detalhes. Sem fichas, comece por criar a primeira." },
+  { id: "tarefas-consulta", to: "/tarefas", area: "Tarefas diárias", title: "Consultar tarefas", targets: [".toolbar", ".page-heading"], only: "readers", question: "Como consultar as minhas tarefas?",
+    text: "Aqui consulta as tarefas destinadas à sua secção, por data e turno. Toque numa tarefa para ver os detalhes e os ingredientes. Este perfil só consulta: criar e alterar tarefas cabe ao Admin, ao Sous-Chef e ao Chef de Pâtisserie." },
+  { id: "fichas-consulta", to: "/fichas", area: "Fichas técnicas", title: "Consultar fichas técnicas", targets: [".recipe-grid", ".page-heading"], only: "readers", question: "Como consultar uma ficha técnica?",
+    text: "Aqui consulta as fichas técnicas ligadas às suas tarefas: rendimento, ingredientes, quantidades, modo de preparação e alérgenos. Toque numa ficha para expandir os detalhes e imprimir. Este perfil só consulta; as fichas são criadas e alteradas por quem gere a cozinha." },
   { id: "anexos", to: "/fichas", area: "Fichas técnicas", title: "Preencher a ficha com um ficheiro", targets: [createButton, ".page-heading"], tryIt: true, only: "creators", question: "Como preencher uma ficha a partir de um ficheiro?",
     text: "Dentro de Nova ficha, em Anexos, junte um PDF ou Excel e escolha Preencher a ficha. A Mise preenche apenas os campos vazios e não repete ingredientes. Reveja os dados e escolha as unidades em falta: nada é guardado antes de carregar em guardar. Os anexos ficam neste aparelho." },
   { id: "mise", to: "/mise", area: "Mise-en-place", title: "Mise-en-place", targets: [".week-days", ".page-heading"], question: "Como associar uma ficha ao mise-en-place?",
@@ -47,6 +51,7 @@ export function guideSteps(section: string | null, admin: boolean): GuideStep[] 
     if (step.only === "managers") return !section;
     if (step.only === "creators") return !section || creatorProfiles.includes(section);
     if (step.only === "admin") return admin;
+    if (step.only === "readers") return !!section && !creatorProfiles.includes(section);
     return true;
   });
 }
