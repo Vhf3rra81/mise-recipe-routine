@@ -1,53 +1,126 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { guidePending, guideSteps, UsageGuide } from "./usage-guide";
-const state = vi.hoisted(() => ({ pending: true as boolean | undefined, update: vi.fn(async () => ({ error: null as unknown })) }));
-vi.mock("./auth", () => ({ useAuth: () => ({ user: { id: "new-user", user_metadata: { mise_guide_pending: state.pending } }, section: null, admin: false }) }));
-vi.mock("./use-language", () => ({ useTranslation: () => (text: string) => text }));
+import { guideStore } from "./guide-tour";
+import { UsageGuide } from "./usage-guide";
+const state = vi.hoisted(() => ({
+  pending: true as boolean | undefined,
+  section: null as string | null,
+  path: "/plano",
+  navigate: vi.fn(),
+  update: vi.fn(async () => ({ error: null as unknown })),
+}));
+vi.mock("./auth", () => ({ useAuth: () => ({ user: { id: "new-user", user_metadata: { mise_guide_pending: state.pending } }, section: state.section, admin: false }) }));
+vi.mock("./use-language", () => ({ useTranslation: () => (text: string, values: (string | number)[] = []) => values.reduce<string>((out, value, i) => out.replace(`{${i}}`, String(value)), text) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { updateUser: state.update } } }));
-beforeEach(() => { state.pending = true; state.update.mockReset(); state.update.mockResolvedValue({ error: null }); sessionStorage.clear(); });
-afterEach(cleanup);
-it("auto-opens on first entry unless the account has completed the guide", () => {
-  expect(guidePending(undefined)).toBe(true);
-  expect(guidePending({})).toBe(true);
-  expect(guidePending({ mise_guide_pending: true })).toBe(true);
-  expect(guidePending({ mise_guide_pending: false })).toBe(false);
+vi.mock("@tanstack/react-router", () => ({ useLocation: () => ({ pathname: state.path }), useNavigate: () => state.navigate }));
+beforeEach(() => {
+  state.pending = true; state.section = null; state.path = "/plano";
+  state.navigate.mockReset(); state.update.mockReset(); state.update.mockResolvedValue({ error: null });
+  sessionStorage.clear(); guideStore.reset(); vi.useRealTimers();
 });
-it("automatically opens for an account without a guide marker, including generated team accounts", async () => {
+afterEach(() => { cleanup(); document.body.innerHTML = ""; });
+const panel = () => screen.queryByRole("region", { name: "Guia interativo" });
+const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
+it("opens the areas menu automatically on first entry, including accounts without a marker", () => {
   state.pending = undefined;
   render(<UsageGuide />);
-  expect(await screen.findByRole("dialog")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Bem-vindo à Mise" })).toBeTruthy();
+  expect(panel()).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Como trabalhar na Mise" })).toBeTruthy();
+  for (const area of ["Plano de hoje", "Tarefas diárias", "Fichas técnicas", "Mise-en-place", "Compras", "Stock"]) expect(screen.getByRole("button", { name: area })).toBeTruthy();
 });
-it("does not offer shopping, stock or people planning to section profiles", () => {
-  const titles = guideSteps("Garde-manger", false).map(s => s.title);
-  expect(titles).not.toContain("5. Compras e faturas");
-  expect(titles).not.toContain("6. Stock");
-  expect(titles).not.toContain("2. Pessoas por dia");
-  expect(titles).toContain("4. Mise-en-place");
-  expect(guideSteps(null, true).map(s => s.title)).toContain("7. Equipa e acesso");
-});
-it("allows interactive steps and saves completion in the account", async () => {
-  render(<UsageGuide />);
-  expect(await screen.findByRole("dialog")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "6. Stock" }));
-  expect(screen.getByRole("heading", { name: "6. Stock" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Concluir guia" }));
-  await waitFor(() => expect(state.update).toHaveBeenCalledWith({ data: { mise_guide_pending: false } }));
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-});
-it("does not mark completion when saving fails", async () => {
-  state.update.mockResolvedValue({ error: { message: "failed" } });
-  render(<UsageGuide />);
-  fireEvent.click(await screen.findByRole("button", { name: "6. Stock" }));
-  fireEvent.click(screen.getByRole("button", { name: "Concluir guia" }));
-  expect(await screen.findByRole("alert")).toBeTruthy();
-  expect(screen.getByRole("dialog")).toBeTruthy();
-});
-it("lets existing accounts reopen the guide without automatic opening", async () => {
+it("does not reopen automatically after completion, but the permanent button opens it", () => {
   state.pending = false;
   render(<UsageGuide />);
-  expect(screen.queryByRole("dialog")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Como utilizar a Mise" }));
-  expect(await screen.findByRole("dialog")).toBeTruthy();
+  expect(panel()).toBeNull();
+  click("Guia interativo");
+  expect(panel()).toBeTruthy();
+});
+it("starts at the chosen area by opening its real tab", () => {
+  render(<UsageGuide />);
+  click("Compras");
+  click("Iniciar guia");
+  expect(state.navigate).toHaveBeenCalledWith({ to: "/compras" });
+  expect(screen.getByRole("heading", { name: "Lista de compras" })).toBeTruthy();
+  expect(screen.getByText("Passo 7 de 9")).toBeTruthy();
+});
+it("highlights the real control of the step and removes the highlight when moving on", () => {
+  document.body.innerHTML = '<div class="stats-grid"></div><div class="upcoming-title"></div>';
+  Element.prototype.scrollIntoView = vi.fn();
+  render(<UsageGuide />);
+  click("Iniciar guia");
+  expect(document.querySelector(".stats-grid")?.classList.contains("guide-highlight")).toBe(true);
+  click("Seguinte");
+  expect(document.querySelector(".stats-grid")?.classList.contains("guide-highlight")).toBe(false);
+  expect(document.querySelector(".upcoming-title")?.classList.contains("guide-highlight")).toBe(true);
+});
+it("advances every 10 seconds in the automatic presentation and stops while paused", () => {
+  vi.useFakeTimers();
+  render(<UsageGuide />);
+  click("Apresentação automática");
+  expect(screen.getByRole("heading", { name: "Plano de hoje" })).toBeTruthy();
+  act(() => { vi.advanceTimersByTime(9000); });
+  expect(screen.getByRole("heading", { name: "Plano de hoje" })).toBeTruthy();
+  act(() => { vi.advanceTimersByTime(1000); });
+  expect(screen.getByRole("heading", { name: "Pessoas por dia" })).toBeTruthy();
+  click("Pausar");
+  act(() => { vi.advanceTimersByTime(30000); });
+  expect(screen.getByRole("heading", { name: "Pessoas por dia" })).toBeTruthy();
+  click("Continuar");
+  act(() => { vi.advanceTimersByTime(10000); });
+  expect(state.navigate).toHaveBeenCalledWith({ to: "/tarefas" });
+});
+it("follows the tab the user opens by hand", () => {
+  const view = render(<UsageGuide />);
+  click("Iniciar guia");
+  state.path = "/fichas";
+  view.rerender(<UsageGuide />);
+  expect(screen.getByRole("heading", { name: "Fichas técnicas" })).toBeTruthy();
+});
+it("Experimentar opens the real form through the page's own button and never saves anything", async () => {
+  state.path = "/tarefas";
+  const opener = vi.fn();
+  document.body.innerHTML = '<div class="heading-actions"><button id="real">Nova tarefa</button></div>';
+  document.getElementById("real")?.addEventListener("click", opener);
+  Element.prototype.scrollIntoView = vi.fn();
+  render(<UsageGuide />);
+  click("Tarefas diárias");
+  click("Iniciar guia");
+  fireEvent.click(await screen.findByRole("button", { name: "Experimentar" }));
+  expect(opener).toHaveBeenCalledTimes(1);
+  expect(panel()).toBeNull();
+  expect(state.update).not.toHaveBeenCalled();
+  await waitFor(() => expect(panel()).toBeTruthy(), { timeout: 4000 });
+  expect(screen.getByRole("heading", { name: "Criar tarefas" })).toBeTruthy();
+});
+it("does not offer Experimentar to a profile without the create button", () => {
+  state.section = "Staff"; state.path = "/fichas";
+  document.body.innerHTML = '<div class="page-heading"></div>';
+  Element.prototype.scrollIntoView = vi.fn();
+  render(<UsageGuide />);
+  click("Fichas técnicas");
+  click("Iniciar guia");
+  expect(screen.queryByRole("button", { name: "Experimentar" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Compras" })).toBeNull();
+});
+it("saves completion in the account at the last step and keeps the guide open when saving fails", async () => {
+  state.update.mockResolvedValueOnce({ error: { message: "failed" } });
+  render(<UsageGuide />);
+  click("Stock");
+  click("Iniciar guia");
+  click("Concluir guia");
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(panel()).toBeTruthy();
+  click("Concluir guia");
+  await waitFor(() => expect(state.update).toHaveBeenLastCalledWith({ data: { mise_guide_pending: false } }));
+  await waitFor(() => expect(panel()).toBeNull());
+});
+it("can be collapsed and shown again without losing the step", () => {
+  render(<UsageGuide />);
+  click("Mise-en-place");
+  click("Iniciar guia");
+  click("Recolher guia");
+  expect(panel()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Mostrar guia/ }));
+  expect(screen.getByRole("heading", { name: "Mise-en-place" })).toBeTruthy();
 });

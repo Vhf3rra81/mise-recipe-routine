@@ -1,1 +1,2 @@
 - Recovery uses a public reset page and a verified-user, denial-only browser marker cleared on password login/sign-out; this preserves recovery across reloads without granting kitchen access or extending admin sessions.
+- The interactive guide keeps progress in a module store (`guide-tour.ts`) and targets pages by their existing CSS hooks, because `Shell` remounts on every tab change; it only navigates and clicks the page's own create button, never writes data.

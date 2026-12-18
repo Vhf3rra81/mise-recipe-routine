@@ -1,4 +1,5 @@
 # Mise
+- [x] Guia interativo como visita acompanhada: painel flutuante, menu de áreas, abertura das abas reais com destaque, apresentação automática de 10 s com pausa, Experimentar, recolher, ajuda por área e passos por perfil. 248 testes e ensaio com conta temporária em computador, navegador móvel e instalada simulada. Por fazer, se o utilizador quiser: pequenas explicações fixas junto de cada campo dos formulários. Não ensaiado no ecrã: perfis de secção e inglês/espanhol.
 - [x] Guia abre automaticamente na primeira entrada, incluindo contas sem marcador e perfis gerados; conclusão guardada na conta impede nova abertura automática. Seis testes e ensaio com conta temporária nas três versões passaram.
 - [x] Guia interativo para contas novas, etapas segundo as regras da Mise, adiar/reabrir e conclusão guardada na conta; abertura automática, conclusão e recarregamento verificados com conta temporária nas três versões. Registo real com confirmação por e-mail não ensaiado.
 - [x] Data entre Próximas tarefas e Ver todas, com setas diárias e sem selecionador; verificada nas três versões, mantendo pessoas no cartão de topo.

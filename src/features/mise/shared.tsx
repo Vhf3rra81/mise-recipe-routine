@@ -52,7 +52,7 @@ import { KitchenAssistant } from "./assistant";
 import { useServerFn } from "@tanstack/react-start";
 import { issueSectionAccounts, listSectionAccounts, teamLoginStatus, unlockTeamAccess } from "./section-accounts.functions";
 import { usernamePattern } from "./username";
-import { UsageGuide } from "./usage-guide";
+import { UsageGuide, GuideHelpLink } from "./usage-guide";
 export const navigation = [
   { to: "/plano", label: "Plano de hoje", shortLabel: "Hoje", icon: CalendarDays },
   { to: "/tarefas", label: "Tarefas diárias", shortLabel: "Tarefas", icon: ClipboardList },
@@ -686,6 +686,7 @@ export function PageHeading({
           <div className="eyebrow">{tr(eyebrow)}</div>
           <h1>{tr(title)}</h1>
           <p>{tr(description)}</p>
+          <GuideHelpLink />
         </div>
         <div className="heading-actions no-print">{children}</div>
       </div>

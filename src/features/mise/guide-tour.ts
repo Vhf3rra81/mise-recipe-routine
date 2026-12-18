@@ -1,0 +1,100 @@
+import { creatorProfiles } from "./domain";
+
+export type GuidePath = "/plano" | "/tarefas" | "/fichas" | "/mise" | "/compras" | "/inventario";
+export type GuideStep = {
+  id: string;
+  to: GuidePath;
+  area: string;
+  title: string;
+  text: string;
+  /** Real controls of the page, tried in order; the first one present is highlighted. */
+  targets: string[];
+  /** Opens the real form through the page's own create button. */
+  tryIt?: boolean;
+  /** Contextual help question that opens this step. */
+  question?: string;
+  only?: "managers" | "creators" | "admin";
+};
+
+const createButton = ".heading-actions button";
+
+const steps: GuideStep[] = [
+  { id: "plano", to: "/plano", area: "Plano de hoje", title: "Plano de hoje", targets: [".stats-grid"],
+    text: "O Plano resume o serviço do dia: tarefas, produção, descongelações e número de pessoas. Toque num cartão para abrir a área correspondente e nas próximas tarefas para expandir os detalhes. Enquanto não houver tarefas, o resumo fica vazio: comece por criar uma em Tarefas diárias." },
+  { id: "pessoas", to: "/plano", area: "Plano de hoje", title: "Pessoas por dia", targets: [".upcoming-title", ".stats-grid"], only: "managers", question: "Como definir o número de pessoas?",
+    text: "Use as setas da data entre Próximas tarefas e Ver todas para escolher o dia. Edite Número de pessoas no cartão de topo para esse dia. Ao criar uma tarefa com ficha, confirme que pretende assumir esse número; as tarefas anteriores mantêm o número que tinham." },
+  { id: "tarefas", to: "/tarefas", area: "Tarefas diárias", title: "Criar tarefas", targets: [createButton, ".page-heading"], tryIt: true, question: "Como criar uma tarefa?",
+    text: "Em Nova tarefa, indique o nome, a data, o turno, a secção, o tipo e, quando necessário, a ficha técnica associada. No navegador, o microfone de cada campo permite ditar; na app instalada, use o microfone central das abas. Reveja sempre o texto antes de guardar. Entremetier, Saucier, Garde-manger e Staff só consultam as tarefas que lhes são destinadas." },
+  { id: "fichas", to: "/fichas", area: "Fichas técnicas", title: "Fichas técnicas", targets: [createButton, ".recipe-grid", ".page-heading"], tryIt: true, question: "Como criar uma ficha técnica?",
+    text: "Nova ficha é a única forma de criar fichas: indique o rendimento base, os ingredientes, as quantidades, as unidades de utilização e o modo de preparação. Nas regras de cada produto, defina a compra, o conteúdo da embalagem, o fornecedor e os alérgenos, sem inventar conversões. Toque numa ficha existente para expandir os detalhes. Sem fichas, comece por criar a primeira." },
+  { id: "anexos", to: "/fichas", area: "Fichas técnicas", title: "Preencher a ficha com um ficheiro", targets: [createButton, ".page-heading"], tryIt: true, only: "creators", question: "Como preencher uma ficha a partir de um ficheiro?",
+    text: "Dentro de Nova ficha, em Anexos, junte um PDF ou Excel e escolha Preencher a ficha. A Mise preenche apenas os campos vazios e não repete ingredientes. Reveja os dados e escolha as unidades em falta: nada é guardado antes de carregar em guardar. Os anexos ficam neste aparelho." },
+  { id: "mise", to: "/mise", area: "Mise-en-place", title: "Mise-en-place", targets: [".week-days", ".page-heading"], question: "Como associar uma ficha ao mise-en-place?",
+    text: "Escolha a semana e o dia: a data de produção acompanha o dia escolhido. Cada tarefa com ficha mostra os ingredientes necessários, calculados pelo rendimento da ficha e pelo número de pessoas confirmado. A ficha associa-se na própria tarefa, em Tarefas diárias. As unidades de utilização mantêm-se e os alérgenos não aparecem aqui." },
+  { id: "compras", to: "/compras", area: "Compras", title: "Lista de compras", targets: [".people-strip", ".toolbar"], only: "managers", question: "Como é calculada a lista de compras?",
+    text: "Escolha a semana. A lista junta os ingredientes das tarefas com ficha, sem água, segundo as fichas técnicas e o número de pessoas. A necessidade real aparece separada da quantidade a comprar: cada produto tem unidade, embalagem e arredondamento próprios. Nenhum produto é marcado como comprado." },
+  { id: "imprimir", to: "/compras", area: "Compras", title: "Imprimir e inserir faturas", targets: [".heading-actions"], only: "managers", question: "Como imprimir a lista e inserir uma fatura?",
+    text: "Imprimir lista pergunta se quer a lista completa simples ou dividida por fornecedores e abre a janela de impressão, onde também pode guardar em PDF. Em Inserir fatura, importe um PDF ou imagem, associe os produtos ao catálogo e reveja quantidades, preços e unidades: só depois de guardar entram no Stock. Reiniciar lista arquiva os totais sem apagar tarefas nem movimentos." },
+  { id: "stock", to: "/inventario", area: "Stock", title: "Stock", targets: [".table-wrap", ".heading-actions"], only: "managers", question: "Como entra e sai o stock?",
+    text: "O catálogo vem das fichas técnicas. O stock soma entradas por fatura, consumos, desperdícios e contagens físicas, na unidade de compra. Concluir uma tarefa regista o consumo dos ingredientes da ficha; reabrir cria o movimento inverso. Em cada produto pode registar desperdício, fazer a contagem física e consultar o histórico, que nunca é apagado. Criar inventário mostra uma pré-visualização antes do PDF." },
+  { id: "equipa", to: "/plano", area: "Equipa e acesso", title: "Equipa e acesso", targets: [".team-button"], only: "admin",
+    text: "Em Equipa, só o Admin gera e renova as palavras-passe da brigada, válidas e visíveis durante 7 dias. O Sous-Chef entra por nome de utilizador; as restantes secções entram com secção e palavra-passe. Os perfis não têm acesso a Compras nem Stock. Os dados da cozinha sincronizam entre aparelhos; sem conta, a experiência é apenas de leitura." },
+];
+
+/** Steps the signed-in profile can actually follow: no area it cannot open, no control it does not have. */
+export function guideSteps(section: string | null, admin: boolean): GuideStep[] {
+  return steps.filter((step) => {
+    if (step.only === "managers") return !section;
+    if (step.only === "creators") return !section || creatorProfiles.includes(section);
+    if (step.only === "admin") return admin;
+    return true;
+  });
+}
+export function guideAreas(items: GuideStep[]): string[] {
+  return [...new Set(items.map((step) => step.area))];
+}
+export function areaStart(items: GuideStep[], area: string): number {
+  return Math.max(0, items.findIndex((step) => step.area === area));
+}
+/** First step of the tab the user opened, or -1 when the guide has nothing for it. */
+export function pathStart(items: GuideStep[], pathname: string): number {
+  return items.findIndex((step) => step.to === pathname);
+}
+export function guidePending(metadata: Record<string, unknown> | undefined) {
+  return metadata?.["mise_guide_pending"] !== false;
+}
+
+export type GuideState = {
+  open: boolean;
+  mode: "menu" | "tour";
+  index: number;
+  area: string;
+  auto: boolean;
+  paused: boolean;
+  collapsed: boolean;
+  trying: boolean;
+  /** Route the guide itself asked for; a different route means the user changed tab. */
+  pendingPath: string | null;
+  /** Account that already got its automatic first opening in this page load. */
+  greeted: string | null;
+};
+export const closedGuide: GuideState = { open: false, mode: "menu", index: 0, area: "", auto: false, paused: false, collapsed: false, trying: false, pendingPath: null, greeted: null };
+
+// The shell remounts on every tab change, so the guide's progress lives outside React.
+// Only browser events write here; the server always renders the closed snapshot.
+let state = closedGuide;
+const listeners = new Set<() => void>();
+export const guideStore = {
+  get: () => state,
+  server: () => closedGuide,
+  set(patch: Partial<GuideState>) {
+    state = { ...state, ...patch };
+    listeners.forEach((listener) => listener());
+  },
+  subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  },
+  reset() { state = closedGuide; listeners.forEach((listener) => listener()); },
+};
+export const AUTO_SECONDS = 10;
