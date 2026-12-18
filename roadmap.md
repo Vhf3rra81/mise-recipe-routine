@@ -1,4 +1,5 @@
 # Mise
+- [x] Guia abre automaticamente na primeira entrada, incluindo contas sem marcador e perfis gerados; conclusão guardada na conta impede nova abertura automática. Seis testes e ensaio com conta temporária nas três versões passaram.
 - [x] Guia interativo para contas novas, etapas segundo as regras da Mise, adiar/reabrir e conclusão guardada na conta; abertura automática, conclusão e recarregamento verificados com conta temporária nas três versões. Registo real com confirmação por e-mail não ensaiado.
 - [x] Data entre Próximas tarefas e Ver todas, com setas diárias e sem selecionador; verificada nas três versões, mantendo pessoas no cartão de topo.
 - [x] Impressão única em Compras, com pop-up para lista completa simples ou por fornecedor; conteúdo e chamada de impressão verificados nas três versões. A janela de impressão do sistema não é observável no ensaio.

@@ -1,17 +1,23 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { guidePending, guideSteps, UsageGuide } from "./usage-guide";
-const state = vi.hoisted(() => ({ pending: true, update: vi.fn(async () => ({ error: null as unknown })) }));
+const state = vi.hoisted(() => ({ pending: true as boolean | undefined, update: vi.fn(async () => ({ error: null as unknown })) }));
 vi.mock("./auth", () => ({ useAuth: () => ({ user: { id: "new-user", user_metadata: { mise_guide_pending: state.pending } }, section: null, admin: false }) }));
 vi.mock("./use-language", () => ({ useTranslation: () => (text: string) => text }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { updateUser: state.update } } }));
 beforeEach(() => { state.pending = true; state.update.mockReset(); state.update.mockResolvedValue({ error: null }); sessionStorage.clear(); });
 afterEach(cleanup);
-it("only auto-opens for accounts registered with a pending guide", () => {
-  expect(guidePending(undefined)).toBe(false);
-  expect(guidePending({})).toBe(false);
+it("auto-opens on first entry unless the account has completed the guide", () => {
+  expect(guidePending(undefined)).toBe(true);
+  expect(guidePending({})).toBe(true);
   expect(guidePending({ mise_guide_pending: true })).toBe(true);
   expect(guidePending({ mise_guide_pending: false })).toBe(false);
+});
+it("automatically opens for an account without a guide marker, including generated team accounts", async () => {
+  state.pending = undefined;
+  render(<UsageGuide />);
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Bem-vindo à Mise" })).toBeTruthy();
 });
 it("does not offer shopping, stock or people planning to section profiles", () => {
   const titles = guideSteps("Garde-manger", false).map(s => s.title);

@@ -20,7 +20,7 @@ export function guideSteps(section: string | null, admin: boolean) {
   return steps.filter((_step, index) => (!section || ![2, 5, 6].includes(index)) && (admin || index !== 7));
 }
 export function guidePending(metadata: Record<string, unknown> | undefined) {
-  return metadata?.["mise_guide_pending"] === true;
+  return metadata?.["mise_guide_pending"] !== false;
 }
 export function UsageGuide() {
   const auth = useAuth();
