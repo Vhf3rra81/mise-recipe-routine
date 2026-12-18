@@ -1,6 +1,6 @@
 # Mise
-- [ ] Unificar impressão de Compras com escolha de lista completa simples ou por fornecedor.
-- [ ] Importar faturas PDF/imagem, rever produtos e medidas, guardar entradas e custos no Stock; testar nas três versões.
+- [x] Impressão única em Compras, com pop-up para lista completa simples ou por fornecedor; conteúdo e chamada de impressão verificados nas três versões. A janela de impressão do sistema não é observável no ensaio.
+- [x] Faturas PDF/imagem em Compras e Stock, revisão e associação ao catálogo, entradas e custos sem conversões inventadas; 224 testes passaram, leitura real de PDF e PNG e gravação com conta temporária verificadas nas três versões. Não ensaiados: JPG/WebP, fotografias desfocadas, documentos perto de 4 MB e com muitos artigos.
 - [x] Preencher a ficha a partir de um anexo .xlsx (lido no aparelho) ou .pdf (lido por inteligência artificial), só campos vazios, sem repetir ingredientes e com revisão antes de guardar; 219 testes e ensaio com conta temporária em computador, navegador móvel e instalada simulada. Por ensaiar: PDF digitalizado e PDF perto dos 4 MB.
 - [x] Quatro abas dos perfis de secção distribuídas sem espaços vazios, microfone centrado na instalada e atalho de Compras substituído por Tarefas; seis perfis e menu completo verificados com conta temporária e secções simuladas em computador, navegador móvel e instalada. 211 testes passaram; apresentação do Admin preservada.
 - [x] Fichas técnicas da brigada: Entremetier, Saucier, Garde-manger e Staff consultam e imprimem, sem «Nova ficha», editar ou eliminar; Sous-Chef e Chef de Pâtisserie mantêm os controlos permitidos. 211 testes e verificação dos quatro perfis em computador, navegador móvel e app instalada simulada.

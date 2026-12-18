@@ -96,14 +96,15 @@ export function InvoiceDialog({ open, onClose }: { open: boolean; onClose: () =>
         </Field>
         {(() => {
           const product = catalog.find(r => r.product === line.product);
-          const expected = product ? toStockUnit(0, product.unit, data.products?.[productKey(product.product)])?.unit : null;
+          const rule = product ? data.products?.[productKey(product.product)] : undefined;
+          const expected = product ? rule?.packUnit || toStockUnit(0, product.unit, rule)?.unit : null;
           return !product ? <p className="warning">{tr('Associe este artigo a um produto das fichas técnicas.')}</p> : expected && expected !== line.unit ? <p className="warning">{tr('A compra deste produto usa {0}. Confirme a quantidade e o preço nessa unidade; não são convertidos automaticamente.', [expected])}</p> : null;
         })()}
         <Field label={tr('Quantidade recebida de {0}', [line.product])} voice={false}><input type="number" min="0" step="any" value={Number.isFinite(line.qty) ? line.qty || '' : ''} onChange={e => setLines(lines.map((x,j) => j === i ? { ...x, qty: e.target.value === '' ? NaN : Number(e.target.value) } : x))} /></Field>
         <Field label={tr('Preço unitário de {0} (€)', [line.product])} voice={false}><input type="number" min="0" step="any" value={Number.isFinite(line.price) ? line.price : ''} onChange={e => setLines(lines.map((x,j) => j === i ? { ...x, price: e.target.value === '' ? NaN : Number(e.target.value) } : x))} /></Field>
         <Button variant="ghost" disabled={busy} onClick={() => setLines(lines.filter((_,j) => j !== i))}>{tr('Remover')}</Button>
       </div>)}
-      <p>{tr('Total')} · {money(lines.reduce((sum,l) => sum + l.qty * l.price, 0))}</p>
+      <p>{tr('Total')} · {lines.every(l => Number.isFinite(l.qty) && Number.isFinite(l.price)) ? money(lines.reduce((sum,l) => sum + l.qty * l.price, 0)) : '—'}</p>
       {error && <p role="alert" className="warning">{error}</p>}
       <div className="form-actions"><Button variant="outline" disabled={busy} onClick={onClose}>{tr('Cancelar')}</Button><Button disabled={busy} onClick={submit}>{tr('Guardar fatura')}</Button></div>
     </fieldset>

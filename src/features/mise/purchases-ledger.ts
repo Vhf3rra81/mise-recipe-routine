@@ -57,10 +57,11 @@ export function receiveInvoice(data: Data, invoice: Invoice): Data {
   const products = { ...(data.products ?? {}) };
   const entries = invoice.lines.map((line, index) => {
     const key = productKey(line.product);
-    if (!stockProducts(data).some(r => productKey(r.product) === key)) throw new Error('Escolha um produto das fichas técnicas.');
+    const product = stockProducts(data).find(r => productKey(r.product) === key);
+    if (!product) throw new Error('Escolha um produto das fichas técnicas.');
     if (!Number.isFinite(line.qty) || line.qty <= 0 || !Number.isFinite(line.price) || line.price < 0) throw new Error('Indique quantidades positivas e preços válidos.');
     const rule = products[key];
-    const stockUnit = rule?.packUnit || (line.unit === 'g' ? 'kg' : line.unit === 'ml' ? 'L' : line.unit);
+    const stockUnit = rule?.packUnit || toStockUnit(0, product.unit, rule)?.unit;
     if (line.unit !== stockUnit) throw new Error('A unidade da fatura deve corresponder à unidade de compra.');
     const unit = (stockUnit === 'kg' || stockUnit === 'L' || stockUnit === 'un' ? stockUnit : rule?.unit) as ProductRule['unit'] | undefined;
     if (!unit) throw new Error('Defina a unidade de compra na ficha técnica.');

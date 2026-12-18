@@ -68,6 +68,6 @@ use the editor.
 - Stock catalog and inventory PDFs derive from recipe products, while retaining historical ledger-only products; this avoids hiding past balances.
 - Versioned invoices/cycles share atomic batches with stock/costs, retaining kitchen scoping and conflicts.
 - Consumption reports sum net consumption movements and reset by archiving totals plus a versioned baseline, never deleting tasks or movements; this retains corrections after reopening.
-- Inventory PDFs lazy-load the PDF library on download to protect SSR.
+- Inventory PDFs lazy-load the PDF library on download for SSR.
 
 - An authenticated Gateway function fills the reviewed invoice form; exact catalogue matches and explicit purchase units prevent invented products/conversions.

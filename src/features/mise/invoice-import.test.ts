@@ -27,3 +27,10 @@ it('refuses unknown products or mismatched purchase units instead of inventing s
   expect(() => receiveInvoice(data, invoice)).toThrow('Escolha um produto das fichas técnicas.');
   expect(() => receiveInvoice(data, { ...invoice, lines: [{ ...invoice.lines[0]!, product: 'Farinha', unit: 'caixa' }] })).toThrow('A unidade da fatura deve corresponder à unidade de compra.');
 });
+
+it('without a purchase rule, rejects litres for a mass recipe rather than deriving a unit from the invoice', () => {
+  const withoutRules = { ...data, products: {} };
+  const invoice = { id: 'invoice', supplier: 'Fornecedor', number: 'F1', date: '2026-12-18', lines: [{ product: 'Farinha', qty: 2, price: 3, unit: 'L' }] };
+  expect(() => receiveInvoice(withoutRules, invoice)).toThrow('A unidade da fatura deve corresponder à unidade de compra.');
+  expect(receiveInvoice(withoutRules, { ...invoice, lines: [{ ...invoice.lines[0]!, unit: 'kg' }] }).movements?.[0]).toMatchObject({ qty: 2, unit: 'kg' });
+});
