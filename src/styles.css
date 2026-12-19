@@ -1848,7 +1848,7 @@ textarea {
 .guide-duration span { flex-basis: 100%; }
 .guide-duration button { height: 30px; padding-inline: 10px; }
 .guide-actions .guide-duration { flex-basis: 100%; margin-top: 2px; }
-.guide-spot { position: fixed; z-index: 72; pointer-events: none; border-radius: var(--radius-lg); outline: 2px solid color-mix(in oklab, var(--terracotta) 70%, transparent); box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--foreground) 65%, transparent); animation: guide-spot-in 0.3s ease-out; }
+.guide-spot { position: fixed; z-index: 72; pointer-events: none; border-radius: var(--radius-lg); outline: 2px solid color-mix(in oklab, var(--terracotta) 70%, transparent);  animation: guide-spot-in 0.3s ease-out; }
 @keyframes guide-spot-in { from { opacity: 0; } }
 .guide-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
 .guide-areas button { height: auto; min-height: 34px; white-space: normal; }
@@ -1874,3 +1874,29 @@ textarea {
   .guide-actions button { height: 34px; padding-inline: 10px; font-size: 13px; }
 }
 .mise-installed .guide-panel, .mise-installed .guide-pill { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+
+/* Anchored presentation: the backdrop never filters the spotlight or the tooltip. */
+.guide-backdrop, .guide-shade { position: fixed; inset: 0; z-index: 71; pointer-events: none; }
+.guide-backdrop { backdrop-filter: blur(3px); }
+.guide-shade-fill { fill: color-mix(in oklab, var(--foreground) 65%, transparent); }
+.guide-panel.guide-popover { width: min(360px, calc(100vw - 32px)); overflow: visible; left: auto; }
+.guide-popover .guide-panel-head { margin-bottom: 0; }
+.guide-popover h2 { font-size: 18px; font-weight: 700; }
+.guide-popover .guide-brief { font-size: 13px; line-height: 1.5; }
+.guide-popover .guide-tour-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; }
+.guide-popover button { min-height: 44px; }
+.guide-popover .guide-skip { justify-self: start; padding-inline: 6px; color: var(--muted-foreground); }
+.guide-options { margin-top: 8px; font-size: 12px; color: var(--muted-foreground); max-height: 180px; overflow: auto; }
+.guide-options summary { cursor: pointer; }
+.guide-arrow { position: absolute; width: 12px; height: 12px; background: var(--card); transform: translateX(-50%) rotate(45deg); pointer-events: none; }
+.guide-popover[data-side="bottom"] .guide-arrow { top: -7px; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+.guide-popover[data-side="top"] .guide-arrow { bottom: -7px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+.guide-popover[data-side="right"] .guide-arrow { left: -7px; transform: translateY(-50%) rotate(45deg); border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); }
+.guide-popover[data-side="left"] .guide-arrow { right: -7px; transform: translateY(-50%) rotate(45deg); border-top: 1px solid var(--border); border-right: 1px solid var(--border); }
+@media (max-width: 760px) { .guide-panel.guide-popover { padding: 10px 12px 12px; } }
+
+.guide-panel.guide-popover { padding: 0; }
+.guide-popover .guide-panel-content { padding: 14px 18px 16px; max-height: inherit; overflow-y: auto; border-radius: inherit; }
+@media (max-width: 760px) { .guide-panel.guide-popover { padding: 0; } .guide-popover .guide-panel-content { padding: 10px 12px 12px; } }
+
+@media (max-height: 500px) and (min-width: 600px) { .guide-panel.guide-popover { width: 300px; } }

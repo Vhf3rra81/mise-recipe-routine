@@ -2,25 +2,35 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, ChevronUp, CircleHelp, Pause, Play, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
 import { useTranslation } from "./use-language";
-import { AUTO_CHOICES, areaStart, createButton, guideAreas, guidePending, guideSteps, guideStore, pathStart, unionBox, type Box, type GuideStep } from "./guide-tour";
+import { AUTO_CHOICES, areaStart, createButton, guideAreas, guidePending, guideSteps, guideStore, pathStart, tourPlacement, unionBox, type Box, type GuideStep } from "./guide-tour";
 
+
+const brief: Record<string, string> = {
+  plano: "Veja o serviço do dia num só lugar.", pessoas: "Ajuste as pessoas para planear a produção.",
+  tarefas: "Organize o trabalho por dia, turno e secção.", voz: "Dite tarefas em vez de escrever.",
+  fichas: "Reúna receitas e quantidades consistentes.", "tarefas-consulta": "Consulte o trabalho da sua secção.",
+  "fichas-consulta": "Veja as receitas ligadas às suas tarefas.", anexos: "Preencha a ficha com um PDF ou Excel e reveja.",
+  mise: "Veja os ingredientes a preparar em cada dia.", "mise-ficha": "Associe a receita na tarefa para calcular ingredientes.",
+  compras: "Planeie compras com as regras de cada produto.", imprimir: "Imprima a lista ou registe uma fatura recebida.",
+  stock: "Acompanhe saldos e movimentos dos produtos.", equipa: "Gira os acessos da equipa por sete dias.",
+};
 
 function findTarget(step: GuideStep): HTMLElement | null {
   for (const selector of step.targets) {
     const found = document.querySelector<HTMLElement>(selector);
-    if (found) return found;
+    if (found && found.getBoundingClientRect().width > 0 && found.getBoundingClientRect().height > 0) return found;
   }
   return null;
 }
-/** The area kept bright: every region control on screen, or the highlighted control itself. */
+/** Only the current control stays sharp, never the entire surrounding page. */
 function findRegion(step: GuideStep): Box | null {
-  const parts = (step.region ?? []).flatMap((selector) => [...document.querySelectorAll<HTMLElement>(selector)]);
   const target = findTarget(step);
-  return unionBox(parts.map((part) => part.getBoundingClientRect())) ?? (target ? unionBox([target.getBoundingClientRect()]) : null);
+  return target ? unionBox([target.getBoundingClientRect()]) : null;
 }
 const sameBox = (a: Box | null, b: Box | null) => a === b || (!!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height);
 const secondsKey = "mise-guide-seconds";
@@ -34,6 +44,7 @@ function openGuide(pathname?: string) {
 export function UsageGuide() {
   const auth = useAuth();
   const tr = useTranslation();
+  const translationRef = useRef(tr); translationRef.current = tr;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const guide = useSyncExternalStore(guideStore.subscribe, guideStore.get, guideStore.server);
@@ -41,12 +52,17 @@ export function UsageGuide() {
   const [error, setError] = useState("");
   const [canTry, setCanTry] = useState(false);
   const [spot, setSpot] = useState<Box | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const [anchor, setAnchor] = useState<ReturnType<typeof tourPlacement> | null>(null);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const userId = auth.user?.id ?? "";
   const items = useMemo(() => guideSteps(auth.section, auth.admin), [auth.section, auth.admin]);
   const areas = useMemo(() => guideAreas(items), [items]);
   const step = items[guide.index] ?? items[0];
   const pending = guidePending(auth.user?.user_metadata);
   const key = `mise-guide-dismissed:${userId}`;
+  const doneKey = `mise-guide-completed:${userId}`;
+  const retryKey = `mise-guide-dismissal-pending:${userId}`;
   const touring = guide.open && guide.mode === "tour";
 
   const go = useCallback((index: number, extra: Partial<ReturnType<typeof guideStore.get>> = {}) => {
@@ -80,9 +96,9 @@ export function UsageGuide() {
     if (!userId || !pending || guideStore.get().greeted === userId) return;
     guideStore.set({ greeted: userId });
     let dismissed = false;
-    try { dismissed = sessionStorage.getItem(key) === "yes"; } catch { /* Storage is optional for temporary dismissal. */ }
-    if (!dismissed) openMenu();
-  }, [userId, pending, key, openMenu]);
+    try { dismissed = sessionStorage.getItem(key) === "yes" || localStorage.getItem(doneKey) === "yes"; } catch { /* Storage is optional for temporary dismissal. */ }
+    if (!dismissed) go(0, { auto: false, paused: false });
+  }, [userId, pending, key, doneKey, go]);
 
   // Contextual help buttons in the pages open the guide on their own tab.
   useEffect(() => {
@@ -120,14 +136,15 @@ export function UsageGuide() {
       target = findTarget(step!);
       if (!target) return false;
       target.classList.add("guide-highlight");
-      target.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      const box = target.getBoundingClientRect();
+      if (box.top < 80 || box.bottom > window.innerHeight * 0.6) target.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
       setCanTry(!!step!.tryIt && document.querySelector(`${createButton}:not(:disabled)`) !== null);
       return true;
     }
     // A tab change can reset the scroll after the first attempt: bring the control back above the panel.
     const settle = [400, 1000].map((delay) => window.setTimeout(() => {
       const top = target?.getBoundingClientRect().top;
-      if (top !== undefined && (top < 0 || top > window.innerHeight * 0.45)) target?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      if (top !== undefined && (top < 0 || top > window.innerHeight * 0.45)) target?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
     }, delay));
     let timer: number | undefined;
     if (!mark()) {
@@ -145,6 +162,20 @@ export function UsageGuide() {
     const measure = () => {
       const next = formOpen() ? null : findRegion(step);
       setSpot((old) => (sameBox(old, next) ? old : next));
+      setViewport(old => old.width === window.innerWidth && old.height === window.innerHeight ? old : { width: window.innerWidth, height: window.innerHeight });
+      const panel = panelRef.current;
+      if (next && panel) {
+        const visual = window.visualViewport;
+        const mobile = window.innerWidth <= 760 || document.documentElement.classList.contains("mise-installed");
+        const nav = document.querySelector(".sidebar nav")?.getBoundingClientRect();
+        const top = visual?.offsetTop ?? 0;
+        const bottom = Math.min(top + (visual?.height ?? window.innerHeight), mobile && nav && nav.top > 0 ? nav.top - 8 : window.innerHeight);
+        const usable = { top, left: visual?.offsetLeft ?? 0, width: visual?.width ?? window.innerWidth, height: bottom - top };
+        panel.style.maxHeight = `${Math.max(120, usable.height - 32)}px`;
+        const size = panel.getBoundingClientRect();
+        const position = tourPlacement(next, size, usable, mobile && usable.width < 600);
+        setAnchor(old => JSON.stringify(old) === JSON.stringify(position) ? old : position);
+      } else setAnchor(null);
     };
     const soon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
     measure();
@@ -187,6 +218,28 @@ export function UsageGuide() {
     return () => window.clearInterval(timer);
   }, [guide.trying]);
 
+  const saveDismissal = useCallback(async () => {
+    try {
+      const { error: failed } = await supabase.auth.updateUser({ data: { mise_guide_pending: false } });
+      if (failed) throw failed;
+      try { localStorage.removeItem(retryKey); } catch { /* Account marker saved. */ }
+    } catch {
+      toast.error(translationRef.current("Guia fechado neste aparelho. Falta guardar na conta."), {
+        action: { label: translationRef.current("Tentar novamente"), onClick: () => { void saveDismissal(); } },
+      });
+    }
+  }, [retryKey]);
+  useEffect(() => {
+    const retry = () => {
+      try { if (userId && localStorage.getItem(retryKey) === "yes") void saveDismissal(); } catch { /* Storage unavailable. */ }
+    };
+    retry(); window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [userId, retryKey, saveDismissal]);
+  function skip() {
+    try { localStorage.setItem(doneKey, "yes"); localStorage.setItem(retryKey, "yes"); } catch { /* Account fallback. */ }
+    close(); void saveDismissal();
+  }
   function close() {
     try { sessionStorage.setItem(key, "yes"); } catch { /* Does not affect account completion. */ }
     guideStore.set({ open: false, auto: false, paused: false, trying: false, collapsed: false, pendingPath: null });
@@ -196,7 +249,7 @@ export function UsageGuide() {
     try {
       const { error: failed } = await supabase.auth.updateUser({ data: { mise_guide_pending: false } });
       if (failed) setError(tr("Não foi possível concluir o guia. Tente novamente."));
-      else close();
+      else { try { localStorage.setItem(doneKey, "yes"); } catch { /* Account marker saved. */ } close(); }
     } catch { setError(tr("Não foi possível concluir o guia. Tente novamente.")); }
     finally { setBusy(false); }
   }
@@ -224,14 +277,23 @@ export function UsageGuide() {
     </Button>
     {/* Rendered at the page root so the dimming and the panel sit above every part of the shell. */}
     {(spot || guide.open) && createPortal(<>
-    {spot && <div className="guide-spot no-print" aria-hidden="true" style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height }} />}
+    {spot && <>
+      <div className="guide-backdrop no-print" aria-hidden="true" style={{ clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${spot.left}px ${spot.top}px, ${spot.left}px ${spot.top + spot.height}px, ${spot.left + spot.width}px ${spot.top + spot.height}px, ${spot.left + spot.width}px ${spot.top}px, ${spot.left}px ${spot.top}px)` }} />
+      <svg className="guide-shade no-print" aria-hidden="true" width={viewport.width} height={viewport.height}>
+        <defs><mask id="mise-tour-hole"><rect width="100%" height="100%" fill="white"/><rect x={spot.left} y={spot.top} width={spot.width} height={spot.height} rx="12" fill="black"/></mask></defs>
+        <rect width="100%" height="100%" className="guide-shade-fill" mask="url(#mise-tour-hole)"/>
+      </svg>
+      <div className="guide-spot no-print" aria-hidden="true" style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height }} />
+    </>}
     {guide.open && guide.collapsed && (
       <Button className="guide-pill no-print" onClick={() => guideStore.set({ collapsed: false, trying: false })}>
         <ChevronUp />{tr("Mostrar guia")}{guide.mode === "tour" ? ` · ${position}` : ""}
       </Button>
     )}
     {guide.open && !guide.collapsed && (
-      <aside className="guide-panel no-print" role="region" aria-label={tr("Guia interativo")}>
+      <aside ref={panelRef} className={`guide-panel no-print ${touring ? "guide-popover" : ""}`} data-side={touring ? anchor?.side : undefined} style={touring && anchor ? { left: anchor.left, top: anchor.top, right: "auto", bottom: "auto" } : undefined} role="region" aria-label={tr("Guia interativo")}>
+        {touring && anchor && <span className="guide-arrow" aria-hidden="true" style={anchor.side === "top" || anchor.side === "bottom" ? { left: anchor.arrow } : { top: anchor.arrow }} />}
+        <div className="guide-panel-content">
         <header className="guide-panel-head">
           <span className="guide-panel-eyebrow">{guide.mode === "menu" ? tr("Guia interativo") : tr(step.area)}</span>
           <Button variant="ghost" size="icon" aria-label={tr("Recolher guia")} title={tr("Recolher guia")} onClick={() => guideStore.set({ collapsed: true })}><ChevronDown /></Button>
@@ -257,23 +319,28 @@ export function UsageGuide() {
           <div className="guide-progress" aria-live="polite">{position}{guide.auto ? ` · ${tr(guide.paused ? "Em pausa" : "Apresentação automática")} · ${tr("Faltam {0} s", [Math.ceil(guide.remaining / 1000)])}` : ""}</div>
           {guide.auto && <div className="guide-timer" aria-hidden="true"><span className={playing ? "running" : undefined} style={{ width: `${Math.min(100, Math.max(0, 100 - (guide.remaining / total) * 100))}%` }} /></div>}
           <h2>{tr(step.title)}</h2>
-          <p className="guide-text" aria-live="polite">{tr(step.text)}</p>
+          <p className="guide-text guide-brief" aria-live="polite">{tr(brief[step.id] ?? step.title)}</p>
           {error && <p role="alert" className="warning">{error}</p>}
-          <div className="guide-actions">
+          <div className="guide-actions guide-tour-actions">
+            <Button variant="ghost" className="guide-skip" disabled={busy} onClick={skip}>{tr("Saltar")}</Button>
             <Button variant="outline" disabled={guide.index === 0 || busy} onClick={() => go(guide.index - 1)}>{tr("Anterior")}</Button>
             {last
-              ? <Button disabled={busy} onClick={() => void finish()}>{tr(busy ? "A guardar…" : "Concluir guia")}</Button>
+              ? <Button disabled={busy} onClick={() => void finish()}>{tr(busy ? "A guardar…" : "Concluir")}</Button>
               : <Button onClick={() => go(guide.index + 1)}>{tr("Seguinte")}</Button>}
-            <Button variant="ghost" disabled={busy} onClick={openMenu}>{tr("Áreas")}</Button>
+            </div>
             {guide.auto && (guide.paused
               ? <Button variant="outline" onClick={() => guideStore.set({ paused: false })}><Play />{tr("Continuar")}</Button>
               : <Button variant="outline" onClick={() => guideStore.set({ paused: true })}><Pause />{tr("Pausar")}</Button>)}
+          <details className="guide-options"><summary>{tr("Mais opções")}</summary>
+          <p className="guide-text">{tr(step.text)}</p>
+          <div className="guide-actions">
+            <Button variant="ghost" disabled={busy} onClick={openMenu}>{tr("Áreas")}</Button>
             {canTry && <Button variant="secondary" onClick={tryIt}>{tr("Experimentar")}</Button>}
             {guide.auto && duration}
             <Button variant="ghost" disabled={busy} onClick={close}>{tr("Fechar")}</Button>
-          </div>
+          </div></details>
         </>}
-      </aside>
+      </div></aside>
     )}
     </>, document.body)}
   </>;

@@ -21,7 +21,7 @@ export type GuideStep = {
 export const createButton = ".heading-actions button";
 
 const steps: GuideStep[] = [
-  { id: "plano", to: "/plano", area: "Plano de hoje", title: "Plano de hoje", targets: [".stats-grid"], region: [".stats-grid"],
+  { id: "plano", to: "/plano", area: "Plano de hoje", title: "Plano de hoje", targets: [".stats-grid .stat", ".stats-grid"], region: [".stats-grid"],
     text: "O Plano resume o serviço do dia: tarefas, produção, descongelações e número de pessoas. Toque num cartão para abrir a área correspondente e nas próximas tarefas para expandir os detalhes. Enquanto não houver tarefas, o resumo fica vazio: comece por criar uma em Tarefas diárias." },
   { id: "pessoas", to: "/plano", area: "Plano de hoje", title: "Pessoas por dia", targets: [".stats-grid label.stat", ".upcoming-title", ".stats-grid"], region: [".stats-grid", ".upcoming-title"], only: "managers", question: "Como definir o número de pessoas?",
     text: "Use as setas da data entre Próximas tarefas e Ver todas para escolher o dia. Edite Número de pessoas no cartão de topo para esse dia. Ao criar uma tarefa com ficha, confirme que pretende assumir esse número; as tarefas anteriores mantêm o número que tinham." },
@@ -128,3 +128,32 @@ export const guideStore = {
   reset() { state = closedGuide; listeners.forEach((listener) => listener()); },
 };
 
+
+/** Keeps the tooltip inside the usable viewport and chooses a side without covering its target. */
+export function tourPlacement(target: Box, panel: { width: number; height: number }, viewport: Box, mobile: boolean) {
+  const gap = 16, margin = 16;
+  const minX = viewport.left + margin, minY = viewport.top + margin;
+  const maxX = viewport.left + viewport.width - panel.width - margin;
+  const maxY = viewport.top + viewport.height - panel.height - margin;
+  const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, Math.max(min, max)));
+  const candidates = [
+    { side: "bottom", left: target.left + (target.width - panel.width) / 2, top: target.top + target.height + gap },
+    { side: "top", left: target.left + (target.width - panel.width) / 2, top: target.top - panel.height - gap },
+    ...mobile ? [] : [
+      { side: "right", left: target.left + target.width + gap, top: target.top + (target.height - panel.height) / 2 },
+      { side: "left", left: target.left - panel.width - gap, top: target.top + (target.height - panel.height) / 2 },
+    ],
+  ];
+  const overlap = (c: { left: number; top: number }) => {
+    const x = clamp(c.left, minX, maxX), y = clamp(c.top, minY, maxY);
+    return Math.max(0, Math.min(x + panel.width, target.left + target.width) - Math.max(x, target.left))
+      * Math.max(0, Math.min(y + panel.height, target.top + target.height) - Math.max(y, target.top));
+  };
+  const chosen = candidates.find(c => c.left >= minX && c.left <= maxX && c.top >= minY && c.top <= maxY)
+    ?? candidates.reduce((best, c) => overlap(c) < overlap(best) ? c : best, candidates[0]!);
+  const left = clamp(chosen.left, minX, maxX), top = clamp(chosen.top, minY, maxY);
+  const vertical = chosen.side === "top" || chosen.side === "bottom";
+  return { left, top, side: chosen.side, arrow: vertical
+    ? clamp(target.left + target.width / 2 - left, 20, panel.width - 20)
+    : clamp(target.top + target.height / 2 - top, 20, panel.height - 20) };
+}

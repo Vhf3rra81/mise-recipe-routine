@@ -1,5 +1,23 @@
 /** Interface translations; never apply to user-entered content. */
 export const translations: Record<string, readonly [string, string]> = {
+  "Guia fechado neste aparelho. Falta guardar na conta.": ["Guide closed on this device. Account save is pending.", "Guía cerrada en este dispositivo. Falta guardar en la cuenta."],
+  "Saltar": ["Skip", "Saltar"],
+  "Mais opções": ["More options", "Más opciones"],
+  "Veja o serviço do dia num só lugar.": ["See the day’s service in one place.", "Vea el servicio del día en un solo lugar."],
+  "Ajuste as pessoas para planear a produção.": ["Set guest numbers to plan production.", "Ajuste las personas para planificar la producción."],
+  "Organize o trabalho por dia, turno e secção.": ["Organise work by day, shift and section.", "Organice el trabajo por día, turno y sección."],
+  "Dite tarefas em vez de escrever.": ["Dictate tasks instead of typing.", "Dicte tareas en lugar de escribir."],
+  "Reúna receitas e quantidades consistentes.": ["Keep recipes and quantities consistent.", "Reúna recetas y cantidades coherentes."],
+  "Consulte o trabalho da sua secção.": ["View your section’s work.", "Consulte el trabajo de su sección."],
+  "Veja as receitas ligadas às suas tarefas.": ["View recipes linked to your tasks.", "Vea las recetas vinculadas a sus tareas."],
+  "Preencha a ficha com um PDF ou Excel e reveja.": ["Fill a recipe from PDF or Excel, then review.", "Complete la ficha con PDF o Excel y revise."],
+  "Veja os ingredientes a preparar em cada dia.": ["See ingredients to prepare each day.", "Vea los ingredientes que preparar cada día."],
+  "Associe a receita na tarefa para calcular ingredientes.": ["Link a recipe in the task to calculate ingredients.", "Vincule la receta a la tarea para calcular ingredientes."],
+  "Planeie compras com as regras de cada produto.": ["Plan purchases using each product’s rules.", "Planifique compras con las reglas de cada producto."],
+  "Imprima a lista ou registe uma fatura recebida.": ["Print the list or record a received invoice.", "Imprima la lista o registre una factura recibida."],
+  "Acompanhe saldos e movimentos dos produtos.": ["Track product balances and movements.", "Consulte saldos y movimientos de productos."],
+  "Gira os acessos da equipa por sete dias.": ["Manage team access for seven days.", "Gestione el acceso del equipo durante siete días."],
+
   "Consultar fichas técnicas": ["View recipes", "Consultar fichas técnicas"],
   "Como consultar as minhas tarefas?": ["How do I view my tasks?", "¿Cómo consultar mis tareas?"],
   "Como consultar uma ficha técnica?": ["How do I view a recipe?", "¿Cómo consultar una ficha técnica?"],

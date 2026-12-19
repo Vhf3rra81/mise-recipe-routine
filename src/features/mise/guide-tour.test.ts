@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { areaStart, guideAreas, guidePending, guideSteps, pathStart, unionBox } from "./guide-tour";
+import { areaStart, guideAreas, guidePending, guideSteps, pathStart, tourPlacement, unionBox } from "./guide-tour";
 
 const ids = (section: string | null, admin: boolean) => guideSteps(section, admin).map((step) => step.id);
 
@@ -51,4 +51,19 @@ it("explains voice input and linking a recipe only to profiles that can create t
   expect(ids("Staff", false)).not.toContain("voz");
   expect(ids("Staff", false)).not.toContain("mise-ficha");
   expect(ids("Sous-Chef", false)).toEqual(expect.arrayContaining(["voz", "mise-ficha"]));
+});
+
+it("anchors beside a desktop target without covering it", () => {
+  const p = tourPlacement({ left: 100, top: 100, width: 200, height: 50 }, { width: 360, height: 210 }, { left: 0, top: 0, width: 1280, height: 1800 }, false);
+  expect(p.top).toBe(166); expect(p.left).toBeGreaterThanOrEqual(16);
+});
+it("keeps phone tooltips above the bottom tabs, including installed mode", () => {
+  const p = tourPlacement({ left: 16, top: 500, width: 160, height: 44 }, { width: 358, height: 220 }, { left: 0, top: 0, width: 390, height: 680 }, true);
+  expect(p.side).toBe("top"); expect(p.top + 220).toBeLessThanOrEqual(664);
+  expect(p.left).toBe(16); expect(p.arrow).toBeGreaterThanOrEqual(20);
+});
+
+it("uses a side on a short landscape screen instead of covering the target", () => {
+ const p = tourPlacement({ left: 12, top: 169, width: 292, height: 144 }, { width: 300, height: 218 }, { left: 0, top: 0, width: 667, height: 302 }, false);
+ expect(p.side).toBe("right"); expect(p.left).toBeGreaterThanOrEqual(304); expect(p.top + 218).toBeLessThanOrEqual(286);
 });
