@@ -280,7 +280,7 @@ export function UsageGuide() {
     {spot && <>
       <div className="guide-backdrop no-print" aria-hidden="true" style={{ clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${spot.left}px ${spot.top}px, ${spot.left}px ${spot.top + spot.height}px, ${spot.left + spot.width}px ${spot.top + spot.height}px, ${spot.left + spot.width}px ${spot.top}px, ${spot.left}px ${spot.top}px)` }} />
       <svg className="guide-shade no-print" aria-hidden="true" width={viewport.width} height={viewport.height}>
-        <defs><mask id="mise-tour-hole"><rect width="100%" height="100%" fill="white"/><rect x={spot.left} y={spot.top} width={spot.width} height={spot.height} rx="12" fill="black"/></mask></defs>
+        <defs><mask id="mise-tour-hole"><rect width="100%" height="100%" fill="white"/><rect className="guide-cutout" x={spot.left} y={spot.top} width={spot.width} height={spot.height} rx="12" fill="black"/></mask></defs>
         <rect width="100%" height="100%" className="guide-shade-fill" mask="url(#mise-tour-hole)"/>
       </svg>
       <div className="guide-spot no-print" aria-hidden="true" style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height }} />
@@ -318,8 +318,8 @@ export function UsageGuide() {
         </> : <>
           <div className="guide-progress" aria-live="polite">{position}{guide.auto ? ` · ${tr(guide.paused ? "Em pausa" : "Apresentação automática")} · ${tr("Faltam {0} s", [Math.ceil(guide.remaining / 1000)])}` : ""}</div>
           {guide.auto && <div className="guide-timer" aria-hidden="true"><span className={playing ? "running" : undefined} style={{ width: `${Math.min(100, Math.max(0, 100 - (guide.remaining / total) * 100))}%` }} /></div>}
-          <h2>{tr(step.title)}</h2>
-          <p className="guide-text guide-brief" aria-live="polite">{tr(brief[step.id] ?? step.title)}</p>
+          <h2 key={`${step.id}-title`} className="guide-step-copy">{tr(step.title)}</h2>
+          <p key={`${step.id}-brief`} className="guide-text guide-brief guide-step-copy" aria-live="polite">{tr(brief[step.id] ?? step.title)}</p>
           {error && <p role="alert" className="warning">{error}</p>}
           <div className="guide-actions guide-tour-actions">
             <Button variant="ghost" className="guide-skip" disabled={busy} onClick={skip}>{tr("Saltar")}</Button>
